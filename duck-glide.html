@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#049cd8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="build-id" content="DUCK-20261128-1518Z">
-<meta name="built-utc" content="2026-11-28T15:18:11Z">
+<meta name="build-id" content="DUCK-20261128-1947Z">
+<meta name="built-utc" content="2026-11-28T19:47:30Z">
 <title>Duck Glide — Fly Good, Land Gooder</title>
-<!-- Build DUCK-20261128-1518Z · shipped 2026-11-28T15:18:11Z · Three.js r128 (MIT) from vendor/ · fully offline -->
+<!-- Build DUCK-20261128-1947Z · shipped 2026-11-28T19:47:30Z · Three.js r128 (MIT) from vendor/ · fully offline -->
 <style>
 :root{--red:#e52521;--yel:#fbd000;--blu:#049cd8;--grn:#43b047;--ink:#1b1b2f;--card:#fffdf4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -27,6 +27,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tpanel{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;max-width:46vw}
 #task{font-size:13px;text-align:center}
 #pathdev{font-size:13px}
+#made{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:6;font-size:13px;white-space:nowrap;pointer-events:none}
 #stall{background:var(--red);font-size:18px;animation:blink .35s infinite alternate}
 @keyframes blink{from{opacity:1}to{opacity:.35}}
 #mini{pointer-events:auto;cursor:pointer;position:absolute;right:max(10px,env(safe-area-inset-right));top:10px;width:160px;height:160px;border-radius:16px;background:rgba(20,24,48,.55)}
@@ -158,6 +159,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
       <div class="row"><span>Trim</span><span id="trm">0</span></div>
       <div class="row"><span>Bank</span><span id="bnk">0°</span></div></div>
   </div>
+  <div class="pill hide" id="made">✓ MADE</div>
   <div id="tpanel">
     <div class="pill" id="task">—</div>
     <div class="pill" id="pathdev">PATH —</div>
@@ -244,6 +246,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
         <b>Landing</b><span>Flaps only once the pond is made; full flaps on final at the "Tgt" speed; round out ~25 ft, hold it off ~10 ft, touch near stall speed (~44 kt in the Mallard with full flaps).</span>
         <b>Bread trail</b><span>🍞 Coins mark a glide path with margin. Collect them = right place, right energy. The PATH readout tells you high/low.</span>
         <b>Profile view</b><span>Tap the minimap to flip between the top-down map and an approach-plate-style side profile: the bread-trail glidepath (dashed), terrain along the route, your duck, and your glide-reach line to the target.</span>
+        <b>Target, aim point, made</b><span>The bullseye (magenta line on a runway) is where the wheels should touch: 0 to +200 ft past it counts, never short. The yellow AIM bar and cones (where the bread trail ends) sit about one float-distance before it; put the magenta ⊖ there, round out about 20–25 ft, float in ground effect (the blue band on the altitude tape, about one wingspan high) and touch down near +100 ft. MADE ✓ shows when the glide you still have beats what you need with margin: Need = distance left ÷ height, Have = your current glide ratio. Add drag only while it stays MADE.</span>
         <b>Green ring</b><span>Minimap glide reach at best glide in the current configuration, shifted by wind. Target inside ring = you can make it.</span>
         <b>Flight-path marker</b><span>The magenta ⊖ is where you're actually going. Put it just short of the bullseye on final — that's your aim point.</span>
         <b>About the model</b><span>Read before teaching with it. (1) The Mallard is tuned to Cessna 172S POH numbers at 2,550 lb: Vg 68, Vs1 48, Vs0 40 KIAS, about 9:1 glide; the approach "Tgt" speeds are 68 / 65 / 63 / 61 KIAS. Speeds are shown as KIAS with no instrument or position error. The Cub and Goose are generic, not any specific aircraft. (2) The stall horn sounds about 5–6 kt above stall; real horns vary by airplane. (3) It is a point-mass model: no pitch dynamics, no flap balloon, no adverse yaw. Sideslip is real (a rudder input creates sideslip, side force and drag), so crab and wing-low techniques work. There is no yaw/roll coupling, and the gear has no cornering forces. (4) Water stands in for a runway; this is not seaplane technique. (5) Auto-trim is a game aid, and it is off for checkrides. (6) The engine-out restart checklist follows the C172S POH order. Its failure causes are simplified, and power after a restart is a fixed partial setting. (7) Wind is given in true degrees; heights are shown above the target, not MSL. Practice here is no substitute for dual instruction or the POH.</span>
@@ -334,7 +337,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
 <script>
 (function(){
 'use strict';
-const BUILD_ID='DUCK-20261128-1518Z', BUILT_UTC='2026-11-28T15:18:11Z';
+const BUILD_ID='DUCK-20261128-1947Z', BUILT_UTC='2026-11-28T19:47:30Z';
 const KT=1.943844, FT=3.28084, FPM=196.8504, D2R=Math.PI/180, R2D=180/Math.PI, G=9.80665, RHO0=1.225;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -721,6 +724,11 @@ function makeDuck(p){
   const outer=new THREE.Group(),inner=new THREE.Group();inner.add(g);g.position.y=.085;outer.add(inner);inner.scale.setScalar(p.b);
   outer.userData={wings,flaps,feet,inner,g,fpHide};return outer;
 }
+function aimMark(grp,leg,y,wid){const aim=Math.max(0,floatM(profile)-100/FT),p=at(leg.target,leg.hdg,-aim,0),mat=new THREE.MeshBasicMaterial({color:0xffd21a});
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(wid,.15,4),mat);bar.position.set(p[0],y+.12,p[1]);bar.rotation.y=-leg.hdg;grp.add(bar);
+  for(const r of[-wid/2-3,wid/2+3]){const q=at(leg.target,leg.hdg,-aim,r),c=new THREE.Mesh(new THREE.ConeGeometry(2,5,4),mat);c.position.set(q[0],y+1.7,q[1]);grp.add(c);}
+  const cv=document.createElement('canvas');cv.width=128;cv.height=48;const g=cv.getContext('2d');g.fillStyle='#ffd21a';g.fillRect(0,0,128,48);g.fillStyle='#1b1b2f';g.font='bold 34px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('AIM',64,26);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));const q=at(leg.target,leg.hdg,-aim,wid/2+3);sp.position.set(q[0],y+9,q[1]);sp.scale.set(16,6,1);grp.add(sp);}
 function makeTarget(leg){if(leg.rwy!==undefined)return makeRwyTarget(leg);
   const grp=new THREE.Group(),y=legY(leg)+.15,T=leg.target;
   const cols=[0xe52521,0xffffff,0xe52521,0xffffff,0xe52521];
@@ -731,6 +739,7 @@ function makeTarget(leg){if(leg.rwy!==undefined)return makeRwyTarget(leg);
   const pd0=W.ponds[leg.pond];for(let f=-100;f<=320;f+=40)for(const r of[-35,35]){const pp=at(T,leg.hdg,f,r);if(pondE(pd0,pp[0],pp[1])>.97)continue;const inW=f>=lo&&f<=hi;const b=new THREE.Mesh(bg,inW?gm:bm);b.position.set(pp[0],y+.5,pp[1]);grp.add(b);}
   for(const f of[lo,hi]){const pp=at(T,leg.hdg,f,0),pa=at(T,leg.hdg,f,-30),pb=at(T,leg.hdg,f,30);
     const ln=new THREE.Mesh(new THREE.BoxGeometry(60,.1,1.2),new THREE.MeshBasicMaterial({color:0x43d047}));ln.position.set(pp[0],y+.05,pp[1]);ln.rotation.y=-leg.hdg;grp.add(ln);}
+  aimMark(grp,leg,y,60);
   const fp=at(T,leg.hdg,0,-48);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,16,6),new THREE.MeshLambertMaterial({color:0xffffff}));pole.position.set(fp[0],y+8,fp[1]);grp.add(pole);
   const fl=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new V3(0,0,0),new V3(0,-4,0),new V3(7,-2,0)]),new THREE.MeshBasicMaterial({color:0xe52521,side:THREE.DoubleSide}));fl.position.set(fp[0],y+16,fp[1]);grp.add(fl);
   // windsock on shore
@@ -831,7 +840,7 @@ function buildRunways(w){if(!w.runways)return;for(const rw of w.runways){const g
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:rwyTexture(rw)}));m.rotation.y=-rw.hdg;m.position.set(rw.cx,rw.y+.06,rw.cz);scene.add(m);}}
 function makeRwyTarget(leg){const grp=new THREE.Group(),rw=W.runways[leg.rwy],y=rw.y+.1,T=leg.target,lo=leg.window[0]/FT,hi=leg.window[1]/FT;
   const bar=(f,c)=>{const p=at(T,leg.hdg,f,0),b=new THREE.Mesh(new THREE.BoxGeometry(rw.wid,.08,1.4),new THREE.MeshBasicMaterial({color:c}));b.position.set(p[0],y,p[1]);b.rotation.y=-leg.hdg;grp.add(b);};
-  bar(lo,0xff2bd6);bar(hi,0x43d047);
+  bar(lo,0xff2bd6);bar(hi,0x43d047);aimMark(grp,leg,y,rw.wid);
   const cone=new THREE.ConeGeometry(.9,2.4,8),cm=new THREE.MeshLambertMaterial({color:0xff7a00});for(const f of[lo,hi])for(const r of[-rw.wid/2-4,rw.wid/2+4]){const p=at(T,leg.hdg,f,r),c=new THREE.Mesh(cone,cm);c.position.set(p[0],y+1.2,p[1]);grp.add(c);}
   const sp=at(T,leg.hdg,-400,rw.wid/2+45),sy=surfaceAt(sp[0],sp[1]).y,ws=new THREE.Group();ws.position.set(sp[0],sy,sp[1]);const wp=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,10,6),new THREE.MeshLambertMaterial({color:0xdddddd}));wp.position.y=5;ws.add(wp);
   const cn=new THREE.Mesh(new THREE.ConeGeometry(1.1,6,8,1,true),new THREE.MeshLambertMaterial({color:0xff6a00,side:THREE.DoubleSide}));cn.rotation.x=Math.PI/2;cn.position.set(0,9.6,3);const cg=new THREE.Group();cg.add(cn);ws.add(cg);ws.userData.cg=cg;windsocks.push(ws);grp.add(ws);
@@ -1162,6 +1171,7 @@ function updateHUD(dt){
   pe.textContent=off>600?'PATH — off track':`PATH ${dev>=0?'▲ +':'▼ '}${dev.toFixed(0)} ft ${Math.abs(dev)<100?'✓':dev>0?'high':'low'}`;pe.style.background=Math.abs(dev)<100?'rgba(40,140,60,.75)':dev<0?'rgba(190,40,40,.75)':'rgba(20,24,48,.62)';
   if(off<600&&pd[bi].rem>150){stats.maxHi=Math.max(stats.maxHi,dev);stats.maxLo=Math.max(stats.maxLo,-dev);}}
   $('stall').classList.toggle('hide',!(s.CLlin>HORN*s.CLm));
+  {const mb=$('made'),ok=need<have*.9;mb.classList.toggle('hide',hT<100||state!=='fly'||!!drill);mb.textContent=ok?'✓ MADE':need<have?'⚠ MARGINAL · no more drag':'✗ NOT MADE · best glide';mb.style.background=ok?'rgba(40,140,60,.85)':need<have?'rgba(170,130,0,.85)':'rgba(190,40,40,.85)';}
   $('crumbs').textContent=`🍞 ${stats.crumbs}/${stats.total}`+(ZEN()?` · ⚡${Math.round(s.energy*100)}%`:'');
   if(SAVE.set.mapProf)drawProfile(need,have);else drawMini(need,have);
   if(SAVE.set.tapes)drawTapes(ias,hT,vsi,tg);
@@ -1216,6 +1226,7 @@ function drawTapes(ias,hT,vsi,tg){const s=ph,P=profile,dtt=Math.max(.02,s.t-pvT)
     const tG=((s.sf?s.sf.y:ty)-ty)*FT,yg=Y(tG);if(yg<h){g.fillStyle='rgba(150,90,40,.9)';g.fillRect(0,Math.max(0,yg),tw,h-Math.max(0,yg));g.strokeStyle='rgba(255,220,160,.6)';g.lineWidth=d;for(let k=-h;k<h;k+=10*d){g.beginPath();g.moveTo(k,Math.max(0,yg)+0);g.lineTo(k+h,Math.max(0,yg)+h);g.stroke();}}
     g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=1.5*d;g.font=`bold ${12*d}px system-ui`;g.textAlign='left';g.textBaseline='middle';
     for(let a=Math.floor((hT-560)/50)*50;a<=hT+560;a+=50){const y=Y(a);g.beginPath();g.moveTo(0,y);g.lineTo((a%100?6:11)*d,y);g.stroke();if(a%100===0)g.fillText(a,14*d,y);}
+    {const ytop=Y(tG+profile.b*FT),ybot=Y(tG);if(ytop<h){g.fillStyle='rgba(63,208,255,.22)';g.fillRect(0,Math.max(0,ytop),tw,Math.min(h,ybot)-Math.max(0,ytop));g.fillStyle='#bdf0ff';g.font=`bold ${9*d}px system-ui`;g.textAlign='left';if(ytop>8*d)g.fillText('GROUND EFFECT',3*d,ytop+7*d);g.font=`bold ${12*d}px system-ui`;}}
     {const y=Y(0);if(y>0&&y<h){g.strokeStyle='#3fd0ff';g.lineWidth=2.5*d;g.beginPath();g.moveTo(0,y);g.lineTo(tw,y);g.stroke();g.fillStyle='#3fd0ff';g.font=`bold ${10*d}px system-ui`;g.fillText('TGT',tw-26*d,y-7*d);}}
     if(PATH&&pathOff<600){const pa=(PATH.dense[pathIdx].y-ty)*FT,y=Y(pa);if(y>0&&y<h){g.fillStyle='#ffcc22';g.beginPath();g.moveTo(0,y);g.lineTo(9*d,y-7*d);g.lineTo(9*d,y+7*d);g.closePath();g.fill();}}
     g.strokeStyle='#ff2bd6';g.lineWidth=3*d;g.beginPath();g.moveTo(2*d,cy);g.lineTo(2*d,clamp(Y(hT+trA*6),0,h));g.stroke();

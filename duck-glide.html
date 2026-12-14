@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#049cd8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="build-id" content="DUCK-20261214-2245Z">
-<meta name="built-utc" content="2026-12-14T22:45:15Z">
+<meta name="build-id" content="DUCK-20261214-2252Z">
+<meta name="built-utc" content="2026-12-14T22:52:30Z">
 <title>Duck Glide — Fly Good, Land Gooder</title>
-<!-- Build DUCK-20261214-2245Z · shipped 2026-12-14T22:45:15Z · Three.js r128 (MIT) from vendor/ · fully offline -->
+<!-- Build DUCK-20261214-2252Z · shipped 2026-12-14T22:52:30Z · Three.js r128 (MIT) from vendor/ · fully offline -->
 <style>
 :root{--red:#e52521;--yel:#fbd000;--blu:#049cd8;--grn:#43b047;--ink:#1b1b2f;--card:#fffdf4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -152,7 +152,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
 <div id="hud" class="hide">
   <div id="lpanel">
     <div class="pill"><div class="lab th">Airspeed KIAS</div><div class="big th" id="ias">--</div>
-      <div class="row"><span>Tgt</span><span id="vg">--</span></div>
+      <div class="row"><span id="vgL">Tgt</span><span id="vg">--</span></div>
       <div class="row"><span>Vs</span><span id="vs">--</span></div>
       <div class="row"><span>GS</span><span id="gs">--</span></div></div>
     <div class="pill"><div class="row"><span>Flaps</span><span id="flp">UP</span></div>
@@ -337,7 +337,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
 <script>
 (function(){
 'use strict';
-const BUILD_ID='DUCK-20261214-2245Z', BUILT_UTC='2026-12-14T22:45:15Z';
+const BUILD_ID='DUCK-20261214-2252Z', BUILT_UTC='2026-12-14T22:52:30Z';
 const KT=1.943844, FT=3.28084, FPM=196.8504, D2R=Math.PI/180, R2D=180/Math.PI, G=9.80665, RHO0=1.225;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -1011,6 +1011,7 @@ function trim(d){if(state!=='fly')return;ph.trim=clamp(ph.trim+d*.5,profile.a0+1
 const CAMN=['CHASE','DUCK-EYE','TOWER'];function cycleCam(){camMode=(camMode+1)%3;toast(['Chase cam','Duck-eye (1st person)','Tower cam'][camMode],900);$('bCam').textContent='CAM · '+CAMN[camMode];}
 
 /* ---------------- physics ---------------- */
+function flareMode(){return state==='fly'&&!drill&&LEG&&LEG.target&&ph.hS*FT<25&&Math.hypot(ph.pos.x-LEG.target[0],ph.pos.z-LEG.target[1])<400;}
 function physStep(dt){
   const P=profile,s=ph;s.t+=dt;if(FIX)apApply(dt);
   // bank
@@ -1155,7 +1156,7 @@ function updateHUD(dt){
   const ias=s.IAS*KT,vg=P.vbg*KT,vs0=P.vsF(s.flap)*KT;
   const tg=tgtSpeed(P,s.flap)*KT;
   $('ias').textContent=ias.toFixed(0);$('ias').style.color=ias<vs0*1.1?'#ff6a6a':Math.abs(ias-tg)<=5?'#7CFF6B':'#fff';
-  $('vg').textContent=tg.toFixed(0);$('vs').textContent=vs0.toFixed(0);$('gs').textContent=(Math.hypot(s.vel.x,s.vel.z)*KT).toFixed(0);
+  {const fm=flareMode(),td=P.vsF(s.flap)*KT;$('vgL').textContent=fm?'Flare → TD':'Tgt';$('vg').textContent=fm?td.toFixed(0):tg.toFixed(0);$('vg').style.color=fm?'#ffd84a':'';}$('vs').textContent=vs0.toFixed(0);$('gs').textContent=(Math.hypot(s.vel.x,s.vel.z)*KT).toFixed(0);
   $('flp').textContent=P.flaps[s.flap].n;$('trm').textContent=(s.trim-P.aTrim>=0?'+':'')+(s.trim-P.aTrim).toFixed(1);$('bnk').textContent=s.bank.toFixed(0)+'°';
   const hT=(s.pos.y-ty)*FT;$('alt').textContent=hT.toFixed(0);$('agl').textContent=(Math.max(0,s.hS)*FT).toFixed(0);
   const vsi=s.vel.y*FPM;$('vsi').textContent=(vsi>0?'+':'')+vsi.toFixed(0);
@@ -1219,11 +1220,11 @@ function drawTapes(ias,hT,vsi,tg){const s=ph,P=profile,dtt=Math.max(.02,s.t-pvT)
     g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=1.5*d;g.font=`bold ${13*d}px system-ui`;g.textAlign='right';g.textBaseline='middle';
     for(let v=Math.floor((ias-38)/5)*5;v<=ias+38;v+=5){if(v<0)continue;const y=Y(v);g.beginPath();g.moveTo(x0-(v%10?6:11)*d,y);g.lineTo(x0,y);g.stroke();if(v%10===0)g.fillText(v,x0-14*d,y);}
     const tri=(v,c,lab)=>{const y=Y(v);if(y<0||y>h)return;g.fillStyle=c;g.beginPath();g.moveTo(x0,y);g.lineTo(x0-9*d,y-7*d);g.lineTo(x0-9*d,y+7*d);g.closePath();g.fill();if(lab){g.font=`bold ${10*d}px system-ui`;g.textAlign='left';g.fillText(lab,2*d,y);g.textAlign='right';g.font=`bold ${13*d}px system-ui`;}};
-    tri(P.vbg*KT,'#3fd0ff','G');tri(tg,'#ff2bd6');
+    const fmT=flareMode(),tdT=P.vsF(s.flap)*KT;tri(P.vbg*KT,'#3fd0ff','G');tri(fmT?tdT:tg,fmT?'#ffd84a':'#ff2bd6');
     g.strokeStyle='#ff2bd6';g.lineWidth=3*d;g.beginPath();g.moveTo(x0-2*d,cy);g.lineTo(x0-2*d,clamp(Y(ias+trV*6),0,h));g.stroke();
     const bh=30*d;g.fillStyle='#000';g.strokeStyle='#fff';g.lineWidth=1.5*d;g.beginPath();g.moveTo(2*d,cy-bh/2);g.lineTo(x0-12*d,cy-bh/2);g.lineTo(x0-3*d,cy);g.lineTo(x0-12*d,cy+bh/2);g.lineTo(2*d,cy+bh/2);g.closePath();g.fill();g.stroke();
     g.fillStyle=ias<vsDyn*1.1?'#ff6a6a':'#fff';g.font=`bold ${20*d}px system-ui`;g.textAlign='center';g.fillText(ias.toFixed(0),(x0-10*d)/2+2*d,cy+d);
-    g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,16*d);g.fillRect(0,h-16*d,w,16*d);g.fillStyle='#ff2bd6';g.font=`bold ${11*d}px system-ui`;g.fillText(`TGT ${tg.toFixed(0)}`,w/2,8*d);g.fillStyle='#fff';g.fillText(`GS ${(Math.hypot(s.vel.x,s.vel.z)*KT).toFixed(0)}`,w/2,h-8*d);}
+    g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,w,16*d);g.fillRect(0,h-16*d,w,16*d);g.fillStyle=fmT?'#ffd84a':'#ff2bd6';g.font=`bold ${11*d}px system-ui`;g.fillText(fmT?`FLARE → TD ${tdT.toFixed(0)}`:`TGT ${tg.toFixed(0)}`,w/2,8*d);g.fillStyle='#fff';g.fillText(`GS ${(Math.hypot(s.vel.x,s.vel.z)*KT).toFixed(0)}`,w/2,h-8*d);}
   {const {g,w,h,d}=fitC($('altTape'));g.clearRect(0,0,w,h);const vw=20*d,tw=w-vw,ppf=h/1000,cy=h/2,Y=a=>cy-(a-hT)*ppf,ty=legY(LEG);
     const tG=((s.sf?s.sf.y:ty)-ty)*FT,yg=Y(tG);if(yg<h){g.fillStyle='rgba(150,90,40,.9)';g.fillRect(0,Math.max(0,yg),tw,h-Math.max(0,yg));g.strokeStyle='rgba(255,220,160,.6)';g.lineWidth=d;for(let k=-h;k<h;k+=10*d){g.beginPath();g.moveTo(k,Math.max(0,yg)+0);g.lineTo(k+h,Math.max(0,yg)+h);g.stroke();}}
     g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=1.5*d;g.font=`bold ${12*d}px system-ui`;g.textAlign='left';g.textBaseline='middle';
@@ -1530,7 +1531,7 @@ function runCoach(dt){
   if(agl>25&&agl<320&&dist<1400&&W.wind.kt>=5){const R2v=R2(LEG.hdg),lat=(s.vel.x*R2v[0]+s.vel.z*R2v[1])*KT,ne=wrapPi(s.noseHdg-LEG.hdg)*R2D;
     if(Math.abs(lat)>2.5)say('drift',`Drifting ${lat>0?'right':'left'} — lower the ${lat>0?'left':'right'} wing a touch to stop it.`,8);
     else if(agl<110&&Math.abs(ne)>6)say('decrab',`Still crabbed ${Math.abs(ne).toFixed(0)} degrees — ${ne>0?'left':'right'} rudder to line the nose up, wing low into the wind.`,8);}
-  if(agl<130&&dist<1500){const calls=[[100,`One hundred.${ias>tg+8?' Fast — ease the nose up a bit.':''}${s.flap<P.flaps.length-1&&P.flaps.length>1?` Full ${dragW(P)} if it's made.`:''}`],[50,'Fifty. Wings level, keep the aim point steady.'],[25,'Round out — start easing back.'],[10,'Hold it off… hold it off… keep easing back.']];
+  if(agl<130&&dist<1500){const calls=[[100,`One hundred.${ias>tg+8?' Fast — ease the nose up a bit.':''}${s.flap<P.flaps.length-1&&P.flaps.length>1?` Full ${dragW(P)} if it's made.`:''}`],[50,'Fifty. Wings level, keep the aim point steady.'],[25,'Round out — ease back. Power is off, so let the speed bleed; it should be near stall as the wheels touch.'],[10,'Hold it off… hold it off… keep easing back.']];
     for(const [th,tx] of calls){if(agl<th&&!coach.alt[th]){coach.alt[th]=1;say('alt'+th,tx,0,true);break;}}return;}
   if(ias<tg-6)coach.slowT+=dt;else coach.slowT=0;if(ias>tg+7)coach.fastT+=dt;else coach.fastT=0;
   if(coach.slowT>2&&say('slow',`Slow — ${ias.toFixed(0)}. Lower the nose for ${tg.toFixed(0)}.`,7))coach.slowT=0;

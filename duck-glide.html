@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#049cd8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="build-id" content="DUCK-20261128-1947Z">
-<meta name="built-utc" content="2026-11-28T19:47:30Z">
+<meta name="build-id" content="DUCK-20261214-2245Z">
+<meta name="built-utc" content="2026-12-14T22:45:15Z">
 <title>Duck Glide — Fly Good, Land Gooder</title>
-<!-- Build DUCK-20261128-1947Z · shipped 2026-11-28T19:47:30Z · Three.js r128 (MIT) from vendor/ · fully offline -->
+<!-- Build DUCK-20261214-2245Z · shipped 2026-12-14T22:45:15Z · Three.js r128 (MIT) from vendor/ · fully offline -->
 <style>
 :root{--red:#e52521;--yel:#fbd000;--blu:#049cd8;--grn:#43b047;--ink:#1b1b2f;--card:#fffdf4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -337,7 +337,7 @@ label.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
 <script>
 (function(){
 'use strict';
-const BUILD_ID='DUCK-20261128-1947Z', BUILT_UTC='2026-11-28T19:47:30Z';
+const BUILD_ID='DUCK-20261214-2245Z', BUILT_UTC='2026-12-14T22:45:15Z';
 const KT=1.943844, FT=3.28084, FPM=196.8504, D2R=Math.PI/180, R2D=180/Math.PI, G=9.80665, RHO0=1.225;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -953,7 +953,7 @@ function startFree(arg){
     const h=L[3]*D2R;resetFlight(tmp3.set(L[0],L[1],L[2]),new V3(Math.sin(h),0,-Math.cos(h)),P.vbg,P.aTrim);stats=newStats(ringMeshes.length*5+(W.cloudVols?W.cloudVols.length:0)+(W.picnics?W.picnics.length*3:0));if(!drill)toast(W.valley?'🏔️ Soar the valley!':'☁️ Free flight!',1500);}
   legIdx=0;LEG=freeLegs[0];pickBest(true);bestT=0;
 }
-function retry(){hideAll();$('rLesson').classList.add('hide');if(FIX){startFix(FIX.id);return;}if(drill){startDrill(drill.id);return;}if(W.free)startFree(lastFree);else startLeg(legIdx,lastPrefix);}
+function retry(){hideAll();$('rLesson').classList.add('hide');if(FIX){if(SAVE.set.ctl==='tilt')calibrate();startFix(FIX.id);return;}if(drill){startDrill(drill.id);return;}if(W.free)startFree(lastFree);else startLeg(legIdx,lastPrefix);}
 
 /* ---------------- input ---------------- */
 const inp={rud:0,rudK:0,rudT:null,pitch:0,bank:0,slip:0,keys:{},tilt:{ok:false,g:new V3(),f:new V3(),n0:null,sgn:1,roll:0,pitch:0},touch:{id:null,x0:0,y0:0,dx:0,dy:0},bankK:0,pitchK:0,boost:false,pad:null};
@@ -970,7 +970,9 @@ function calibrate(){const f=inp.tilt.f;if(f.lengthSq()<1)return;inp.tilt.sgn=(f
 function readTilt(){const t=inp.tilt;if(!t.ok||!t.n0)return null;const g=tmp3.copy(t.f).multiplyScalar(t.sgn),L=g.length()||1;
   const roll=Math.asin(clamp(g.x/L,-1,1))-t.n0.roll,pitch=wrapPi(Math.atan2(g.y,g.z)-t.n0.pitch);return {roll:-roll*R2D,pitch:pitch*R2D};}
 async function askMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){toast('Tilt denied — using touch stick',2500);SAVE.set.ctl='touch';}}}catch(e){}
-  addEventListener('devicemotion',onMotion);}
+  if(!inp.tilt.on){inp.tilt.on=true;addEventListener('devicemotion',onMotion);}}
+async function armTilt(){if(SAVE.set.ctl!=='tilt')return;await askMotion();await new Promise(r=>setTimeout(r,250));calibrate();if(!inp.tilt.ok)toast('No tilt sensor — try Touch stick',2500);}
+async function goFix(id){audio();if(AC&&AC.state==='suspended')AC.resume();await armTilt();startFix(id);}
 canvas.addEventListener('pointerdown',e=>{if(state!=='fly'||SAVE.set.ctl!=='touch'||inp.touch.id!==null)return;if(e.clientX>innerWidth*.6)return;inp.touch={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};
   const st=$('stick');st.classList.remove('hide');st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.firstElementChild.style.transform='';});
 addEventListener('pointermove',e=>{const t=inp.touch;if(e.pointerId!==t.id)return;t.dx=clamp((e.clientX-t.x0)/55,-1,1);t.dy=clamp((e.clientY-t.y0)/55,-1,1);$('stick').firstElementChild.style.transform=`translate(${t.dx*40}px,${t.dy*40}px)`;});
@@ -1397,7 +1399,7 @@ function errTags(t){const P=profile,g=[];if(stats.maxLo>150)g.push('low');if(sta
 function logErrors(tags){const E=SAVE.err||(SAVE.err={h:[]});E.h.push(tags);if(E.h.length>12)E.h.shift();persist();}
 function trends(){const h=((SAVE.err||{}).h||[]).slice(-6);if(h.length<3)return [];const n={};h.forEach(ts=>new Set(ts).forEach(x=>n[x]=(n[x]||0)+1));
   return Object.entries(n).filter(([k,v])=>v/h.length>=.5).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,n:h.length,fix:TAGFIX[k]}));}
-function trendLines(){const tr=trends();const btn=$('rFix');btn.classList.add('hide');if(!tr.length||FIX)return [];const top=tr[0];btn.textContent='🔧 FIX IT: '+FIXES[top.fix].name;btn.onclick=()=>startFix(top.fix);btn.classList.remove('hide');
+function trendLines(){const tr=trends();const btn=$('rFix');btn.classList.add('hide');if(!tr.length||FIX)return [];const top=tr[0];btn.textContent='🔧 FIX IT: '+FIXES[top.fix].name;btn.onclick=()=>goFix(top.fix);btn.classList.remove('hide');
   return [`<b>Pattern spotted</b> over your last ${top.n} flights: ${tr.slice(0,3).map(x=>`${TAGTXT[x.k]} (${x.v}/${x.n})`).join(', ')}. Repetition makes it a habit, not luck — the <b>FIX IT</b> drill isolates it: the autopilot flies everything else; you fly ${FIXES[top.fix].you}.`];}
 function fixLine(pass){LAST.fix={id:FIX.id,pass:!!pass};const st={id:FIX.id,rule:[3,3]},r=recordAttempt('fix',st,pass);return `<b>🔧 Fix-it · ${FIXES[FIX.id].name}: ${pass?'pass ✓':'not yet'}</b> — ${dots('fix',st)} (need 3 in a row)${r.newly?' — <b>🏅 Fixed!</b> Take it back to a full flight and see if it stays fixed.':''}`;}
 function startFix(id){const F=FIXES[id];clearScn();LES=null;drill=null;FIX=null;hideAll();$('rFix').classList.add('hide');
@@ -1412,6 +1414,7 @@ function apApply(dt){const L=FIX.F.lock,s=ph,P=profile,ias=s.IAS*KT,agl=Math.max
     const want=ph2+turnFF-Math.atan(xte/90),e=wrapPi(want-Math.atan2(s.vel.x,-s.vel.z));inp.bank=clamp(e*R2D*2.2,-30,30)*(agl<12?.35:1);}
   if(L.rud){let r=0;if(W.wind.kt>2&&agl<15){r=clamp(-wrapPi(s.noseHdg-LEG.hdg)*R2D/8,-1,1);}inp.rud=r;}
   const tg=tgtSpeed(P,s.flap)*KT,pitchAuto=L.pitch||(L.pitchAbove&&agl>L.pitchAbove);
+  if(L.pitchAbove&&!pitchAuto&&!FIX.handed){FIX.handed=true;beep(880,.12);toast('✋ YOUR PITCH — round out, hold it off',1800);}
   if(pitchAuto){if(L.pitch&&agl<30){const tS=Math.max(.5,(agl/FT)*.3);fixS.fp=(fixS.fp||.15)+(-s.vel.y-tS)*dt*.6;inp.pitch=clamp(fixS.fp+(-s.vel.y-tS)*.2,0,1);}else{fixS.fp=null;const dI=fixS.pI===null?0:(ias-fixS.pI)/dt;fixS.pI=ias;inp.pitch=clamp((ias-tg)*.03+dI*.02,-.5,.5);}}
   else fixS.pI=null;}
 function trackFlight(){const s=ph,P=profile,agl=Math.max(0,s.hS)*FT,T=LEG.target,F=F2(LEG.hdg),d=Math.hypot(s.pos.x-T[0],s.pos.z-T[1]);
@@ -1434,7 +1437,7 @@ function levelCheck(t){const P=profile,L=LEG,out=[];if(!L||!t)return out;const n
   if(t.vs>400)out.push('Sink rate at touchdown is technique too: the round-out sets it, not the level.');
   return out;}
 function renderFixes(){const tr=trends(),rec=new Set(tr.map(x=>x.fix));$('fixList').innerHTML=Object.entries(FIXES).map(([id,F])=>`<div class="st" data-id="${id}"><div><b>${rec.has(id)?'⭐ ':''}🔧 ${F.name}</b><small>${F.desc}<br>You: <b>${F.you}</b> · Autopilot: ${F.auto}</small></div><span class="dots">${F.air?'':dots('fix',{id,rule:[3,3]})}</span></div>`).join('');
-  [...$('fixList').children].forEach(d=>d.onclick=()=>startFix(d.dataset.id));
+  [...$('fixList').children].forEach(d=>d.onclick=()=>goFix(d.dataset.id));
   $('fixTrend').innerHTML=tr.length?`Recent pattern: ${tr.map(x=>`${TAGTXT[x.k]} (${x.v}/${x.n})`).join(', ')} — ⭐ marks the drill for it.`:'No repeating error yet (needs 3+ logged flights). Any drill is open anyway.';}
 
 /* ---------------- logbook & export ---------------- */
@@ -1620,7 +1623,7 @@ function brief(){
 $('bGo').onclick=()=>{audio();brief();};
 $('bBack').onclick=()=>{show('menu');renderMenu();};
 $('bFly').onclick=async()=>{audio();if(AC&&AC.state==='suspended')AC.resume();
-  if(SAVE.set.ctl==='tilt'){await askMotion();await new Promise(r=>setTimeout(r,250));calibrate();if(!inp.tilt.ok)toast('No tilt sensor — try Touch stick',2500);}
+  await armTilt();
   try{if(matchMedia('(pointer:coarse)').matches&&document.documentElement.requestFullscreen&&!document.fullscreenElement){await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}}catch(e){}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}
   hideAll();pickLesson();drill=null;FIX=null;loadWorld(selW);legScores=[];lastPrefix=null;camMode=0;if(LES&&LES.st.kind==='drill')startDrill(LES.st.id);else startLeg(0);};

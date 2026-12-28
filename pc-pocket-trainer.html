@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-28T04:42:01Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-28T06:43:52Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-28T04:42:01Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-28T06:43:52Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -1439,11 +1439,12 @@ const S={TI:0,DI:1,ME:2,
   POS:502,POD:503,PODR:504,POC:505,POCR:506,// POWER-OFF 180 LAB (Turn 19)
   PT:507,PTR:508,P8S:509,P8:510,P8R:511,SRC:512,// TOOLBOX, FLY THE 180, SOURCES (Turn 20)
   WKS:513,WKM:514,WKF:515,WKO:516,// CFI WALK-THROUGH (Turn 21)
+  PLS:517,PLF:518,HDS:519,HDF:520,// PYLON LAB, HORN DRILL (Turn 22)
   CMCR:248,  // Chandelle result / debrief (rubric + CFI notes)
   SE:240,ST:241,
   SBD:250};
 let st=S.TI,mi=0,si=0,ft=0,streak=0,best=0;
-let sc={wk:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
+let sc={wk:{c:0,t:0},pl:{c:0,t:0},hd:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
 function tC(){let s=0;for(const k in sc)s+=sc[k].c;return s}function tT(){let s=0;for(const k in sc)s+=sc[k].t;return s}function hs(m,ok){m.t++;if(ok){m.c++;streak++;if(streak>best)best=streak;sO()}else{streak=0;sX()}}
 let asd={},ud={},cd={},pd={},psd={},atd={},wxd={},vsd={},wmd={},amd={},lgd={},rsd={},ssd={},emd={},wbd={},cmd={},xcd={},edd={},eod={},scd={},cgd={},cfd={},aed={},eid={},sad={},crd={},sfd={},wtd={},atcd={},cpad={};
 let fldt=0,fllt=0;
@@ -6530,12 +6531,13 @@ const cpaManeuvers=[
    }},
   {key:'lazy_8', name:'LAZY 8',
    variants:['LEFT','RIGHT'],
-   entry:'Va or below. Pick a 90\u00B0 reference. Smooth, coordinated, clear of traffic. Two mirrored halves.',
+   entry:'Va or below. Pick 45, 90 and 135\u00B0 references. Slow, coordinated, clear of traffic. Two mirrored halves.',
    recovery:'Roll out on entry heading. Restore altitude and speed.',
-   getState:()=>lazy, getInit:()=>nwLazy, getUpd:()=>updLazy, getDraw:()=>drawLazy,
-   playState:'LZC', resultState:'LZR',
+   getState:()=>lazy, getInit:()=>cpaLazyInit, getUpd:()=>updWKF, getDraw:()=>drawWKF,
+   playState:'WKF', resultState:'LZR',
    passMsgs:['EXCELLENT','GOOD','COMPLETED'],
    gradeFn:(state)=>{
+     if(state.ext)return state.ext;
      const msg=state.scoreMsg||'';
      if(msg==='STALL'||msg==='DIVING')return{entry:5,execution:5,recovery:0};
      if(msg==='TIMEOUT'||msg==='INACTIVE')return{entry:5,execution:5,recovery:0};
@@ -6569,10 +6571,11 @@ const cpaManeuvers=[
    // No L/R variant \u2014 the figure-8 inherently has both directions in it.
    entry:'Pivotal alt = GS\u00B2/11.3. Enter downwind of P1, heading crosswind. Use the line-of-sight reference, not the wingtip. (Long-form, ~3 min.)',
    recovery:'Exit straight and level on entry heading after both pylons complete.',
-   getState:()=>pylon, getInit:()=>nwPylon, getUpd:()=>updPylon, getDraw:()=>drawPylon,
-   playState:'EPC', resultState:'EPR',
+   getState:()=>pylon, getInit:()=>cpaPylonInit, getUpd:()=>updPLF, getDraw:()=>drawPLF,
+   playState:'PLF', resultState:'EPR',
    passMsgs:['EXCELLENT','GOOD','COMPLETED'],
    gradeFn:(state)=>{
+     if(state.ext)return state.ext;
      const msg=state.scoreMsg||'';
      if(msg==='TIMEOUT'||msg==='CONCEDED')return{entry:10,execution:10,recovery:5};
      if(msg==='PARTIAL'&&!state.debrief)return{entry:10,execution:20,recovery:10};
@@ -18929,6 +18932,8 @@ const menuItems=[
   {l:'TODAY\u2019S MISSION',d:'Setup: airfield, wx, load',s:null},
   {l:'ACS NUMBERS',d:'\u2605 Commercial tolerances, by code',s:'acn'},
   {l:'CFI WALK-THROUGH',d:'\u2708 Step, chain, full. Limits locked',s:'wk'},
+  {l:'PYLON LAB',d:'\u2708 Eights on pylons: see it, fly it',s:'pl'},
+  {l:'HORN DRILL',d:'\u2708 Stall horn: measured, not startled',s:'hd'},
   {l:'POWER-OFF 180 LAB',d:'\u2708 High/low, fast/slow: call it, fly it',s:'poc'},
   {l:'DUCK ON A POND',d:'\u2708 Spot landing: eyes, energy, float',s:'dk'},
   {l:'STAY IN THE BOX',d:'\u2708 Hand-fly inside ACS tolerances',s:'box'},
@@ -18980,7 +18985,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');
@@ -19028,6 +19033,31 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 24: errors and corrections, find-it, spot-it ──
+  {const fi=PL.SEE.findIndex(x=>x.find),p=plNew(0,0,fi);let n=0,low=9999;while(!p.res&&n++<4000){plStep(p,0.05,null);low=Math.min(low,p.s.alt-WK.FE);}
+   ok(p.found!=null&&Math.abs(p.found-PL.H0)<25&&low<p.found-40&&Math.abs(plSight(p,0).ahead)<3,'pylon lab: the handbook descent finds pivotal altitude ('+Math.round(p.found||0)+' ft vs '+Math.round(PL.H0)+'), goes below, and regains it');
+   const want={high:1,low:-1,fast:-1,slow:1};let okE=true,d='';PL.ERR.forEach((E,i)=>{if(E.spotOnly)return;const q=plNewErr(i,10);let m=0,g1=0;while(!q.res&&m++<8000){const e=q.es;plStep(q,0.05,null);if(q.es===2&&e!==2)g1=q.ride.g;}
+     const r=q.res,sg=want[E.k];let good=!r.why&&r.line<2.5;if(sg)good=good&&Math.sign(r.sym)===sg&&Math.abs(r.sym)>=5;if(E.k==='chase')good=good&&g1>0.2;if(!good)okE=false;d+=' '+E.k+':'+(r.sym||0).toFixed(0);});
+   ok(okE,'pylon lab: each CFI error shows the right symptom and is then fixed ('+d.trim()+')');
+   const s0=plNewErr(PL.ERR.findIndex(e=>e.k==='fast'),0,true);let m=0;while(!s0.ask&&!s0.res&&m++<3000)plStep(s0,0.05,null);const kt=wkKt(s0.s);plAnswer(s0,s0.err);
+   ok(s0.right&&kt>104&&PL.SPOT.length===6&&PL_EL.length===6,'pylon lab: spot-it reaches the question with the airspeed tell visible ('+kt.toFixed(0)+' kt) and accepts the answer');}
+  // ── Turn 23: pylon ride + anticipation, lazy eight, practice-area routing ──
+  {const run=(w,see)=>{const p=see!=null?plNew(0,0,see):plNew(0,w);let n=0;while(!p.res&&n++<9000)plStep(p,0.05,null);return p;};
+   const d=run(15),r=d.res;ok(!r.why&&r.sat&&r.ride.g<=0.12&&d.ride.pr<=2.5,'pylon lab: CFI in 15 kt holds the line with small inputs (G change '+r.ride.g.toFixed(2)+', pitch rate '+d.ride.pr.toFixed(1)+' deg/s, '+Math.round(r.ride.vs)+' fpm)');
+   const a=run(0,3),b=run(0,4);ok(b.ride.g>3*a.ride.g,'pylon lab: chasing the pylon is over 3x the G change of leading it ('+a.ride.g.toFixed(2)+' vs '+b.ride.g.toFixed(2)+')');
+   const lz=cpaManeuvers.find(m=>m.key==='lazy_8'),ep=cpaManeuvers.find(m=>m.key==='eights_on_pylons');
+   ok(lz.getInit()===cpaLazyInit&&lz.playState==='WKF'&&ep.getInit()===cpaPylonInit&&ep.playState==='PLF','practice area: lazy eight and pylons launch the walk-through and the Pylon Lab');
+   const m=WKM.find(x=>x.k==='lazy'),R=wkStart(m,'DEMO',{dir:1});R.card=null;R.fast=true;wkEnter(R,0);let n=0,minM=99;while(!R.res&&n++<6000){wkTick(R,0.05,null);const mg=wkKt(R.s)-fmStallKt(Math.abs(R.s.bnk));if(mg<minM)minM=mg;}
+   ok(R.res&&R.res.ok&&R.w.flag.length===0&&minM>=4&&minM<=12,'lazy eight: CFI meets every 180-point tolerance; slowest point '+minM.toFixed(0)+' kt above the stall (AFH 5 to 10)');
+   ok(m.rate&&m.rate.p<=3&&m.brief.length===4,'lazy eight: slow-hands lock present');}
+  // ── Turn 22: PYLON LAB + HORN DRILL ──
+  {const see=i=>{const p=plNew(0,0,i);for(let n=0;n<240;n++)plStep(p,0.05,null);return plSight(p,0).ahead;},a0=see(0),a1=see(1),a2=see(2);
+   ok(Math.abs(a0)<1&&a1>5&&a2<-5,'pylon lab: at pivotal the pylon stays on the line; high drifts ahead, low drifts behind ('+a0.toFixed(1)+' / '+a1.toFixed(1)+' / '+a2.toFixed(1)+')');
+   ok(Math.abs(PL.H0-885)<0.5,'pylon lab: 100 kt gives 885 ft AGL (GS squared / 11.3)');
+   let okD=true,d='';[0,15].forEach(w=>{const p=plNew(0,w);let n=0;while(!p.res&&n++<9000)plStep(p,0.05,null);const r=p.res;d+=' '+w+'kt: '+r.a.map(x=>x.toFixed(1)).join('/')+' deg, bank '+Math.round(r.bank)+', '+r.straight.toFixed(1)+' s';if(r.why||!r.sat||r.bank>40.5||r.straight<2||r.straight>8)okD=false;});
+   ok(okD,'pylon lab: CFI demo holds the line on both pylons, bank 40 or less, 2-8 s straight ('+d.trim()+')');
+   const h=hdNew(2);h.card=false;let n=0;while(!h.res&&n++<2000)hdStep(h,0.05,{pr:0,br:0,ta:0});ok(h.res&&!h.res.ok&&h.stall,'horn drill: no response to the horn ends in a stall and does not pass');
+   const f=hdNew(0);ok(f.ev.length===5&&HD.length===4&&menuItems.findIndex(m=>m.s==='pl')===3&&menuItems.findIndex(m=>m.s==='hd')===4,'horn drill: five false alarms scheduled; menu entries line up');}
   // ── Turn 21: CFI WALK-THROUGH + corrections ──
   {let okS=true,okP=true,okT=true,bad='';
    WKM.forEach(m=>{(m.dir?[1,-1]:[1]).forEach(dir=>{const st=wkSteps(m,dir);
@@ -19610,11 +19640,11 @@ const CFV_EXEC={
   lazy8:x=>{const a=x.ac,d=cfvRnd(['left','right']);return[
     c('Entry at or below '+cfvKt(a.Va)+'. Pick your reference on the horizon.',5),
     c('Start '+d+'. Roll and pitch up... together. Slowly.',5),
-    c('Forty five degree point: maximum pitch up, about fifteen degrees. Bank about fifteen.',7),
+    c('Forty five degree point: maximum pitch up. Bank about fifteen, still increasing.',7),
     c('Now let the nose start down toward the horizon. Bank keeps building.',6),
-    c('Ninety degrees: the nose slices the horizon. Thirty degrees of bank. Minimum airspeed.',7),
+    c('Ninety degrees: the nose slices the horizon. Thirty degrees of bank. Minimum airspeed, five to ten above the stall.',8),
     c('Nose keeps dropping. Start easing the bank out.',6),
-    c('One thirty five: lowest pitch, about fifteen degrees nose down. Bank back to about fifteen.',7),
+    c('One thirty five: lowest pitch. Bank back to about fifteen.',7),
     c('Now raise the nose... and roll out.',6),
     c('One eighty: wings level, nose level. Altitude plus or minus one hundred, speed plus or minus ten, heading plus or minus ten.',7),
     c('Without stopping... roll straight into the other half.',6),
@@ -21713,6 +21743,8 @@ let srcPg=0;
 const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane. Tolerances are quoted with their element codes.','AIRPLANE: Piper Pilot 100i POH/AFM, report VB-2960. The POH in the airplane governs.','RULES: 14 CFR parts 61, 91 and 119, and the AIM.','TECHNIQUE: FAA-H-8083-3 (Airplane Flying Handbook) and FAA-H-8083-25 (PHAK).','Every constant in the code is tagged POH, ACS, AFH or MODEL.']],
  ['LIMITS',['A study aid. Not an FAA-approved training device. No loggable time.','Flight models are simplified teaching MODELS. Never use them for performance planning.','Pass rules that are not in the ACS are labelled "training target".','Where a drill follows the owner\'s instructor\'s technique, it says so. Your instructor and the POH come first.','Reviewer comments shown in project notes are simulated, not from real people.']],
  ['WALK-THROUGH',['CFI WALK-THROUGH: step order comes from the ACS-7B skill elements, the POH checklists (4.5i, 4.5m, 4.5n, 3.5b) and AFH-3C chapters 5, 7, 9, 10 and 18.','TECH on a step marks technique the FAA and Piper do not specify. Your CFI decides those.','The lock stops pitch, bank and angle of attack at the step limit. Rudder is not modeled: yaw is always coordinated, so rudder is a spoken cue only.','MODEL choices: 105 kt entries, 125 kt emergency descent, chandelle and lazy-eight pitch values, 60 kt slow flight.']],
+ ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
+ ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
  ['CHECK IT',['Add ?selftest to the address to run the built-in checks on this device.','Maneuver content was checked against ACS-7B, POH VB-2960 and AFH-3C on 2026-12-27. Regulation questions were last compared with the eCFR on 2026-11-27: 61.133, 91.147, 91.207, 91.409. Rules change: check the current text.','Found an error? The POH, ACS and CFR are right and this file is wrong.','BUILD '+(typeof BUILD!=='undefined'?BUILD:'')]]];
 function drawSRC(){cls();const p=SRC_PG[srcPg];hdr('SOURCES & LIMITS',(srcPg+1)+'/'+SRC_PG.length+' '+p[0]);let y=16;
   p[1].forEach(t=>{const L=wrap(t,150,5);L.forEach((l,i)=>tx(l,5,y+i*7,i===0?P.wh:P.t2,5));y+=L.length*7+4;});ftr('SEL:MENU','A:NEXT');}
@@ -21919,9 +21951,16 @@ function wkLazyP(T,p0){const a=Math.max(0,Math.min(180,T));return p0+(a<=90?WKC.
 function wkLazyHalf(g,D,last){const c=(s,w)=>({bk:wkLazyB(wkT(w),D),pt:wkLazyP(wkT(w),w.p0),thr:w.t0*WKC.LZT}),side=D>0?'right':'left';
   const lk=(lo,hi,pl,ph)=>(s,w)=>({b:wkB(lo,hi,D),p:[w.p0+pl,w.p0+ph]});
   return [
-   wkFly(g,'CLIMBING TURN TO 45','Roll '+side+' and pitch up together, slowly. At 45: highest pitch, about 15 of bank.','ACS V.D.S5 \u00B7 AFH 10-7',{f:'bp',mark:true,c,lk:lk(-2,22,-2,WKC.LZU+1.5),ok:(s,w)=>wkT(w)>=45}),
-   wkFly(g,'OVER THE TOP TO 90','Let the nose fall to the horizon as the bank builds. 90: level pitch, 30 of bank, slowest.','AFH 10-7',{f:'bp',c,lk:lk(8,33,-3,WKC.LZU+1.5),ok:(s,w)=>wkT(w)>=90}),
-   wkFly(g,'DESCENDING TO 135','Nose keeps going below the horizon, bank starts coming out. 135: lowest pitch, about 15 of bank.','AFH 10-7',{f:'bp',c,lk:lk(8,33,-WKC.LZD-1.5,2),ok:(s,w)=>wkT(w)>=135}),
+   wkFly(g,'CLIMBING TURN TO 45','Roll '+side+' and pitch up together, slowly. At 45: highest pitch, about 15 of bank.','ACS V.D.S5 \u00B7 AFH 10-7',{f:'bp',mark:true,c,lk:lk(-2,22,-2,WKC.LZU+1.5),ok:(s,w)=>wkT(w)>=45,
+     why:'Roll slowly. Roll too fast and the 45 point arrives before the nose has reached its peak (AFH 10-7). Right rudder builds as the speed bleeds off'+(D>0?', and a right turn needs the most.':'; a left turn needs less.'),
+     done:(s,w)=>{(w.lz=w.lz||[]).push('45: pitch '+(s.pit>=0?'+':'')+Math.round(s.pit)+', bank '+Math.round(Math.abs(s.bnk)));}}),
+   wkFly(g,'OVER THE TOP TO 90','Let the nose fall to the horizon as the bank builds. 90: level pitch, 30 of bank, slowest.','AFH 10-7',{f:'bp',c,lk:lk(8,33,-3,WKC.LZU+1.5),ok:(s,w)=>wkT(w)>=90,
+     why:'Slowest here: 5 to 10 kt above the stall (AFH 10-7). Do not pause at the top; the nose keeps moving. A touch of opposite aileron may be needed to stop the bank from growing.',
+     done:(s,w)=>{const b=Math.abs(s.bnk),mg=wkKt(s)-fmStallKt(b);(w.lz=w.lz||[]).push('90: bank '+Math.round(b)+', '+Math.round(wkKt(s))+' kt');w.note.push((g==='FIRST 180'?'1st':'2nd')+' top: bank '+Math.round(b)+', '+Math.round(wkKt(s))+' kt (stall +'+Math.round(mg)+')');
+       if(b<24||b>36)w.flag.push('Steepest bank '+Math.round(b)+' (ACS about 30)');}}),
+   wkFly(g,'DESCENDING TO 135','Nose keeps going below the horizon, bank starts coming out. 135: lowest pitch, about 15 of bank.','AFH 10-7',{f:'bp',c,lk:lk(8,33,-WKC.LZD-1.5,2),ok:(s,w)=>wkT(w)>=135,
+     why:'Speed is coming back, so ease off the right rudder (AFH 10-7). Roll out slowly: the bank comes off at the rate it went on.',
+     done:(s,w)=>{(w.lz=w.lz||[]).push('135: pitch '+(s.pit>=0?'+':'')+Math.round(s.pit)+', bank '+Math.round(Math.abs(s.bnk)));}}),
    wkFly(g,'LEVEL AT THE 180','Raise the nose and roll out. 180: wings level, nose level, entry altitude and entry speed.','ACS V.D.S5c-e',{f:'bp',c,lk:lk(-2,22,-WKC.LZD-1.5,3),ok:(s,w)=>wkT(w)>=176&&Math.abs(s.bnk)<5,
      done:(s,w)=>{const da=s.alt-w.a0,dk=wkKt(s)-w.k0,dh=Math.abs(wkT(w)-180);w.note.push('180: alt '+(da>=0?'+':'')+Math.round(da)+' ft, '+(dk>=0?'+':'')+Math.round(dk)+' kt');
        if(Math.abs(da)>100)w.flag.push('180 altitude '+Math.round(da)+' ft (ACS 100)');if(Math.abs(dk)>10)w.flag.push('180 airspeed '+Math.round(dk)+' kt (ACS 10)');if(dh>10)w.flag.push('180 heading off '+Math.round(dh)+' (ACS 10)');}})];}
@@ -22002,12 +22041,12 @@ function wkBuild(){const M=[];
      done:(s,w)=>{const e=Math.abs(wkT(w)-180),m=wkKt(s)-fmStallKt(0);w.note.push('180 at '+Math.round(wkKt(s))+' kt, +'+Math.round(s.alt-w.a0)+' ft');if(e>10)w.flag.push('180 heading off '+Math.round(e)+' (ACS 10)');if(m>14)w.flag.push('finished '+Math.round(m)+' kt above stall: not maximum performance');}}),
    wkFly('RECOVER','RECOVER','Lower the nose to level as it accelerates. Keep the power in to cruise speed, then reduce.','ACS V.C.S8',{f:'pt',enter:(s,w)=>{w.ax=s.alt;},c:(s,w)=>({bk:0,alt:w.ax,thr:wkKt(s)<98?1:w.t0}),lk:(s,w)=>({b:[-8,8],p:[-2,WKC.PK+1]}),ok:(s,w)=>wkKt(s)>=98&&s.alt>w.ax-100&&s.thr<0.9})]});
  // \u2500\u2500 V.D LAZY EIGHT \u2500\u2500
- M.push({k:'lazy',n:'LAZY EIGHT',ref:'CA.V.D',dir:true,init:w=>wkAir(3500,105,0),lk:{b:[-20,20],p:[-4,8]},then:'COMM. MANEUVERS grades both halves',
-  brief:['Two opposite 180s. Pitch, bank and speed never stop changing.','AFH picture: 45 = highest pitch, about 15 bank. 90 = level pitch, about 30 bank, slowest. 135 = lowest pitch, about 15 bank. 180 = level.','ACS at each 180: altitude within 100 ft, airspeed within 10 kt, heading within 10. About 30 of bank at the steepest. Floor 1,500 AGL.'],
+ M.push({k:'lazy',n:'LAZY EIGHT',ref:'CA.V.D',dir:true,init:w=>wkAir(3500,105,0),lk:{b:[-20,20],p:[-4,8]},rate:{p:2.5,b:8},then:'CFI PRACTICE AREA asks for it cold',
+  brief:['Two opposite 180s. Pitch, bank and speed never stop changing.','AFH picture: 45 = highest pitch, about 15 bank. 90 = level pitch, about 30 bank, slowest. 135 = lowest pitch, about 15 bank. 180 = level.','ACS at each 180: altitude within 100 ft, airspeed within 10 kt, heading within 10. About 30 of bank at the steepest. Floor 1,500 AGL.','Nothing is held and nothing is quick. Hands are slowed here (pitch 2.5, roll 8 deg/s) except in SOLO.'],
   steps:[wkCall('SETUP','CLEAR THE AREA','Clearing turns. Traffic, terrain, a field below. Call it clear.','ACS V.D.S1'),
    wkCall('SETUP','REFERENCES','105, at or below VO. Pick 45, 90 and 135 references off the wing. Floor is 1,500 AGL.','ACS V.D.S2,S3 \u00B7 AFH 10-7')],half:true});
  // \u2500\u2500 V.E EIGHTS ON PYLONS \u2500\u2500
- M.push({low:true,k:'pylon',n:'EIGHTS ON PYLONS',ref:'CA.V.E',init:w=>{const s=wkAir(0,100,45);s.alt=wkPA(s);return s;},lk:{b:[-20,20],p:[-6,9]},then:'COMM. MANEUVERS has the sight-line geometry',
+ M.push({low:true,k:'pylon',n:'EIGHTS ON PYLONS',ref:'CA.V.E',init:w=>{const s=wkAir(0,100,45);s.alt=wkPA(s);return s;},lk:{b:[-20,20],p:[-6,9]},then:'PYLON LAB flies the real geometry with wind',
   brief:['Hold the line of sight on each pylon by flying at pivotal altitude: groundspeed squared over 11.3, AGL.','ACS: bank not over 40, coordinated, line-of-sight reference on the pylon. No altitude tolerance: pivotal altitude moves with groundspeed.','Wind here is 270 at 5. The pylon marker on the right shows ahead or behind the line.'],
   steps:[wkCall('SETUP','CLEAR THE AREA','Clear the area and pick where you would land. You are low for this one.','ACS V.E.S1 \u00B7 R7'),
    wkCall('SETUP','PIVOTAL ALTITUDE','Groundspeed squared over 11.3: 100 kt is 885 AGL. Add the terrain. It moves with groundspeed.','ACS V.E.S2 \u00B7 AFH 7-15'),
@@ -22250,8 +22289,9 @@ function wkInput(){let pr=0,br=0;
   else{if(kd['ArrowDown'])pr=5;else if(kd['ArrowUp'])pr=-5;if(kd['ArrowRight'])br=15;else if(kd['ArrowLeft'])br=-15;}
   return {pr,br,ta:(kd['x']?1:0)-(kd['z']?1:0),call:J('Enter')};}
 function wkGo(stage){const m=WKM[wkSel.mi];if(stage==='ORDER'){wkO=wkOrderNew(m);st=S.WKO;return;}wkR=wkStart(m,stage);st=S.WKF;if(typeof tiltZero==='function')tiltZero();}
-function updWKF(){const R=wkR;if(!R)return;
-  if(J('Shift')){try{cfvShush();}catch(e){}st=S.WKM;sN();return;}
+function updWKF(){let R=wkR;if(!R)return;
+  if(R.cpa&&!R.cpaDir){const v=(typeof lazy!=='undefined'&&lazy&&lazy.firstDir==='L')?-1:1;R=wkR=wkStart(R.m,'SOLO',{dir:v});R.cpa=true;R.cpaDir=true;R.card=null;wkEnter(R,R.i);}
+  if(J('Shift')){try{cfvShush();}catch(e){}if(R.cpa&&typeof cpad!=='undefined'&&cpad&&cpad.phase==='execute'){st=S.CPAS;sN();return;}st=S.WKM;sN();return;}
   if(R.res){if(J('x')||J('Enter')){sS();
       if(R.stage==='LINKS'&&R.res.more){const k=R.link+1;wkR=wkStart(R.m,'LINKS',{dir:R.dir});wkR.link=k;wkR.end=wkR.chunks[k].b;wkR.card='link';}
       else if(R.stage==='LINKS'&&!R.res.ok){const k=R.link;wkR=wkStart(R.m,'LINKS',{dir:R.dir});wkR.link=k;wkR.end=wkR.chunks[k].b;wkR.card='link';}
@@ -22265,7 +22305,11 @@ function updWKF(){const R=wkR;if(!R)return;
   const d=Math.min(0.05,fldt*SET.practiceSpeed);if(d<=0)return;
   if(J('z')&&R.stage==='DEMO'){R.pause=!R.pause;sN();}
   if(R.pause)return;
-  wkTick(R,d,(R.auto||R.take)?null:wkInput());}
+  let inp=(R.auto||R.take)?null:wkInput();
+  if(inp&&R.m.rate&&R.stage!=='SOLO'){const q=R.m.rate;if((SET.joystick||SET.tilt)&&(Math.abs(inp.pr)>q.p+1.5||Math.abs(inp.br)>q.b+4))R.slowT=0.6;inp.pr=Math.max(-q.p,Math.min(q.p,inp.pr));inp.br=Math.max(-q.b,Math.min(q.b,inp.br));}if(R.slowT>0)R.slowT-=d;
+  wkTick(R,d,inp);
+  if(R.res&&R.cpa&&!R.rec){R.rec=true;const f=R.w.flag.length,ok=R.res.ok;lazy={scoreMsg:!ok?'KEEP PRACTICING':f===0?'EXCELLENT':f===1?'COMPLETED':'KEEP PRACTICING',firstDir:R.dir>0?'R':'L'};lazy.ext=cpaExt(lazy.scoreMsg);
+    if(typeof cpad!=='undefined'&&cpad&&cpad.phase==='execute'){cpaCommitScore();cpad.phase='recovery';st=S.CPAV;sS();}}}
 // \u2500\u2500 ORDER drill \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 function wkOrderNew(m){const seen={},seq=[];wkSteps(m,1).forEach(x=>{if(!seen[x.n]){seen[x.n]=1;seq.push(x);}});
   const o={m,seq,i:0,right:0,wrong:0,sel:0,ans:null,opts:[],done:false};wkOrderQ(o);return o;}
@@ -22278,6 +22322,13 @@ function updWKO(){const o=wkO;if(!o)return;if(J('Shift')){st=S.WKM;sN();return;}
   if(J('ArrowUp')){o.sel=(o.sel+o.opts.length-1)%o.opts.length;sN();}
   if(J('ArrowDown')){o.sel=(o.sel+1)%o.opts.length;sN();}
   if(J('x')||J('Enter')){o.ans=o.opts[o.sel];if(o.ans===o.i){o.right++;sO();}else{o.wrong++;sX();}}}
+
+// CFI PRACTICE AREA adapters (Turn 23). The practice area used to launch the old lazy-eight and pylon modules,
+// whose own demos missed the ACS / AFH picture. It now launches the walk-through lazy eight (SOLO: no locks, no prompts)
+// and the Pylon Lab (CHECK: no aids), and maps their results onto the practice area's score.
+function cpaExt(msg){return msg==='EXCELLENT'?{entry:20,execution:55,recovery:18}:msg==='GOOD'?{entry:18,execution:45,recovery:16}:msg==='COMPLETED'?{entry:15,execution:35,recovery:12}:{entry:10,execution:20,recovery:8};}
+function cpaLazyInit(){const m=WKM.find(x=>x.k==='lazy');wkR=wkStart(m,'SOLO');wkR.cpa=true;lazy={firstDir:'R',currentDir:'R',scoreMsg:''};}
+function cpaPylonInit(){const cw=(typeof cpaWindOverride!=='undefined'&&cpaWindOverride)?Math.min(15,cpaWindOverride.spd||0):PL.WINDS[plSet.wind];pl=plNew(2,cw);pl.cpa=true;pylon={phase:'entry',scoreMsg:''};}
 // \u2500\u2500 Walk-through screens \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 const WK_ROWS=7;
 function wkListN(){return WKM.length+1;}
@@ -22359,6 +22410,7 @@ function drawWKF(){const R=wkR;if(!R)return;if(R.card)return drawWKCard();if(R.r
   tx('PWR',rx+3,89,P.am,4);bx(rx+17,88,rw-21,5,P.bg,P.bd2);cx.fillStyle=s.dead?P.rd:P.gn;cx.fillRect(rx+18,89,Math.round((rw-23)*s.thr),3);if(!solo)tx(who('t'),rx+rw-3,94,who('t')==='CFI'?P.t3:P.cy,4,'right');
   tx('FLAP '+Math.round(s.flap),rx+3,95,P.am,4);
   if(R.lockT>0){bx(rx+1,101,rw-2,8,'#2a0a0a',P.rd);tx('LOCK '+R.lockAx,rx+rw/2,103,P.rd,4,'center');}
+  else if(R.slowT>0){bx(rx+1,101,rw-2,8,'#2a2408',P.am);tx('SLOWER',rx+rw/2,103,P.am,4,'center');}
   else if(solo)tx('LOCKS OFF',rx+rw/2,103,P.rd,4,'center');else tx('LOCKED',rx+rw/2,103,P.t3,4,'center');
   bx(0,110,160,24,P.bar,R.take?P.am:P.bd2);
   const showSay=R.stage==='DEMO'||R.stage==='STEPS'||R.stage==='LINKS'||R.hinted||R.take,showName=!solo||R.hinted;
@@ -22385,7 +22437,7 @@ function drawWKRes(){const R=wkR,r=R.rep,w=R.w,e=R.res;cls();hdr(R.stage+' \u00B
     row('Calls out of order',String(r.slips),r.slips?P.am:P.gn);
     if(R.stage!=='SOLO')row('CFI took a step',String(r.assist),r.assist?P.rd:P.gn);}
   y+=2;w.flag.slice(0,3).forEach(l=>{wrap(l,150,5).slice(0,1).forEach(q=>{tx('\u2717 '+q,5,y,P.rd,5);y+=7;});});
-  w.note.slice(0,4).forEach(l=>{tx(l,5,y,P.t2,5);y+=7;});
+  w.note.slice(0,4).forEach(l=>{if(y<110){tx(l,5,y,P.t2,5);y+=7;}});
   const tip=!e.ok?'':R.stage==='DEMO'?'Next: STEPS. Fly each piece from its ideal start.':R.stage==='STEPS'?'Next: ORDER. Say the sequence cold before you chain it.':R.stage==='LINKS'&&e.more?'A: add the next chunk.':R.stage==='LINKS'?'Next: FULL. Same locks, every axis is yours.':R.stage==='FULL'&&e.next?'Three clean. Next: SOLO, locks off.':R.stage==='FULL'?'Clean means no hint, no CFI takeover, no tolerance flag.':e.clean?'Now go get it scored: '+R.m.then+'.':'Back to FULL or LINKS for the part that slipped.';
   wrap(tip,150,5).slice(0,2).forEach((l,i)=>tx(l,5,116+i*7,P.cy,5));
   ftr('SEL:STAGES',R.stage==='LINKS'&&e.more?'A:NEXT LINK':e.next?'A:NEXT STAGE':'A:AGAIN');}
@@ -22398,6 +22450,365 @@ function drawWKO(){const o=wkO;cls();hdr('ORDER \u00B7 '+o.m.n,o.done?'DONE':(o.
     bx(3,y,154,14,sel&&o.ans===null?'#0c2028':P.pn,isA?P.gn:isW?P.rd:sel?P.cy:P.bd2);tx(o.seq[j].n,8,y+4,isA?P.gn:isW?P.rd:sel?P.cy:P.tx,6);});
   if(o.ans!==null){const ok=o.ans===o.i;tx(ok?'\u2713 RIGHT':'\u2717 '+cur.n,5,88,ok?P.gn:P.rd,6);wrap(cur.say,150,5).slice(0,3).forEach((l,i)=>tx(l,5,97+i*7,P.wh,5));tx(cur.src,5,121,P.am,4);ftr('SEL:STAGES','A:NEXT');}
   else{tx('Right '+o.right+'  Wrong '+o.wrong,5,121,P.t3,5);ftr('SEL:STAGES','A:ANSWER');}}
+// \u2500\u2500 PYLON LAB (Turn 22) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Eights on pylons on the real geometry. The older COMM. MANEUVERS pylon mode
+// turned at a rate that ignored airspeed, so altitude had no effect on where
+// the pylon sat: the one relationship the maneuver exists to teach was absent.
+// Here the turn is g*tan(bank)/V (shared model), position is flown over the
+// ground with wind, and the pylon is drawn where it would be seen:
+//   fore/aft of the line  = turn rate vs. the pylon's bearing rate  -> fix with ALTITUDE
+//   above/below the line  = bank vs. the angle down to the pylon    -> fix with BANK
+// The two agree exactly at h = TAS x (groundspeed across the sight line) / g,
+// which is the FAA's GS squared / 11.3 (AFH-3C p.7-15) when TAS and GS are close.
+// ACS: CA.V.E. Bank limit 40 (S5). No altitude tolerance exists for this task.
+// AFH: line of sight parallel to the lateral axis, not the wingtip (7-14); line
+// ahead of the pylon = climb, behind = descend (7-17); pylons across the wind,
+// 3-5 s straight between them (7-16); no constant radius (7-17). Teaching MODEL.
+const PL={V:100,S:2850,SW:-13,HB:33,G:32.174,LEAD:0.28,WINDS:[0,5,10,15],
+  SEE:[{n:'AT PIVOTAL ALTITUDE',dh:0,w:0,t:'Height matches speed. The line stays on the pylon as you turn.'},
+       {n:'150 FT TOO HIGH',dh:150,w:0,t:'Too high: you turn slower than the pylon swings. It creeps AHEAD. Descend.'},
+       {n:'150 FT TOO LOW',dh:-150,w:0,t:'Too low: you turn faster than the pylon swings. It falls BEHIND. Climb.'},
+       {n:'WIND 15: IT BREATHES',dh:0,w:15,t:'Groundspeed changes around the turn, so pivotal altitude does. Climb downwind, descend upwind.'},
+       {n:'WIND 15: CHASING IT',dh:0,w:15,chase:true,t:'Same wind, flown late: wait until the pylon has moved, then a big push or pull. It overshoots every time.'},
+       {n:'FIND IT (AFH 7-16)',dh:0,w:0,find:true,t:'Handbook demonstration: start well above, reduce power, descend at maneuvering speed in a medium-bank turn.'}]};
+PL.FH=150;PL.FA=17;PL.TL=5;PL.RG=0.15;PL.CAP=2.5;PL.RMP=5;PL.KA=10;PL.FF=1;PL.KP=0.14;PL.VSM=600;PL.PR=2.5;PL.FLO=0.72;PL.FHI=1.5;PL.H0=PL.V*PL.V/11.3;PL.R0=PL.H0/Math.tan(PL.HB*Math.PI/180);
+let plSet={row:0,mode:0,wind:2,see:0,err:0,sp:null},pl=null;
+function plRel(p,s){const dx=s.x-p.px,dy=s.y-p.py,d=Math.sqrt(dx*dx+dy*dy),brg=Math.atan2(dx,dy)*180/Math.PI;return {d,brg,rel:boxDiff(brg,p.s.hdg)};}
+// Where the pylon sits against the sight line. ahead (deg): + = toward the nose. up (deg): + = above the line (farther out).
+function plSight(p,k){const pyl=p.P[k],r=plRel(p,pyl),sg=pyl.sg,ahead=sg>0?90-r.rel:r.rel+90,dep=Math.atan2(p.s.alt-WK.FE,r.d)*180/Math.PI;
+  return {ahead,dep,up:Math.abs(p.s.bnk)*(p.s.bnk*sg>=0?1:-1)-dep,d:r.d,sg};}
+function plGround(p){const s=p.s,R=Math.PI/180,va=s.V*Math.cos(s.g);return {vx:va*Math.sin(s.hdg*R)+p.wind*FM.KT,vy:va*Math.cos(s.hdg*R)};}
+function plGS(p){const g=plGround(p);return Math.sqrt(g.vx*g.vx+g.vy*g.vy)/FM.KT;}
+// Exact pivotal altitude (MSL) for pylon k right now, and the FAA rule-of-thumb value.
+function plPivot(p,k){const pyl=p.P[k],g=plGround(p),dx=pyl.x-p.px,dy=pyl.y-p.py,d=Math.sqrt(dx*dx+dy*dy)||1,vp=Math.abs(g.vx*dy/d-g.vy*dx/d);return WK.FE+p.s.V*vp/PL.G;}
+// Readout value: TAS x (groundspeed along the nose) / g. Equal to plPivot when the line is on the pylon, and steady when it is not,
+// so a 150 ft error reads as 150 ft.
+function plPivotHud(p){const g=plGround(p),R=Math.PI/180,va=Math.abs(g.vx*Math.sin(p.s.hdg*R)+g.vy*Math.cos(p.s.hdg*R));return WK.FE+p.s.V*va/PL.G;}
+function plPivotFAA(p){const gs=plGS(p);return WK.FE+gs*gs/11.3;}
+function plTangent(p,k){const pyl=p.P[k],r=plRel(p,pyl),a=Math.asin(Math.min(0.98,PL.R0/Math.max(PL.R0+1,r.d)))*180/Math.PI;return nH(r.brg-pyl.sg*a);}   // heading that passes the pylon one radius off, on the correct side
+function plNew(mode,windKt,see){const S=PL.S-PL.SW*Math.min(5,windKt||0),phi=Math.asin(2*PL.R0/S),th=phi*180/Math.PI;
+  const P=[{x:0,y:S/2,sg:-1},{x:0,y:-S/2,sg:1}],s=wkAir(WK.FE+PL.H0,PL.V,th),back=3300;
+  const p={mode,see:see==null?-1:see,wind:windKt,P,s,px:-Math.sin(phi)*back,py:-Math.cos(phi)*back,h0:th,ph:0,k:0,tm:0,phT:0,turn:0,
+    thr:wkTrim(PL.V,0,25,0).thr,trail:[],trT:0,auto:mode===0,res:null,brief:mode===0?0:3,
+    m:[{sum:0,n:0,max:0},{sum:0,n:0,max:0}],ride:{g:0,vs:0,rev:0,sg:0,pr:0},ar:0,pv:0,pvF:0,dn:0,tr:[],trT2:0,lag:[],bankMax:0,minAgl:9999,straight:0,slipIn:false,msg:'',dh:0,lockT:0,err:-1,es:0,esT:0};
+  if(see!=null&&see>=0){const q=PL.SEE[see],dh=q.find?PL.FH:q.dh;p.wind=q.w;p.dh=q.dh;p.auto=true;p.ph=1;p.k=0;p.s.hdg=0;p.px=PL.R0+ (dh? dh/Math.tan(PL.HB*Math.PI/180):0);p.py=S/2;p.s.alt=WK.FE+PL.H0+dh;p.s.bnk=-PL.HB;p.fs=0;p.fsT=0;p.found=null;p.thr0=p.thr;if(q.find)p.s.hdg=PL.FA;}
+  p.s.thr=p.thr;p.p0=p.s.pit;if(!(see!=null&&see>=0)){p.s.alt=plPivotHud(p);}return p;}
+// CFI targets. Turn: bank puts the line on the pylon vertically, altitude holds it fore/aft.
+function plAuto(p){const s=p.s,k=p.k,R=Math.PI/180;
+  if(p.ph===1||p.ph===3){const q=plSight(p,k),bk=q.sg*Math.max(14,Math.min(40,q.dep));
+    if(p.see>=0&&PL.SEE[p.see].dh)return {bk,alt:WK.FE+PL.H0+p.dh,vsmax:10};
+    if(p.see>=0&&PL.SEE[p.see].find){const h=s.alt-plPivot(p,k);      // AFH 7-16: descend through pivotal altitude, then power to regain it
+      if(p.fs===0){p.thr=p.thr0*PL.FLO;if(p.found==null&&p.tm>6&&p.ar<=0.03){p.found=s.alt-WK.FE;p.foundT=p.tm;}if(p.found!=null&&s.alt-WK.FE<=p.found-55)p.fs=1;return {bk,ias:PL.V};}
+      if(p.fs===1){p.thr=Math.min(1,p.thr0*PL.FHI);if(s.alt-WK.FE>=p.found-8){p.fs=2;p.phT=0;}return {bk,ias:PL.V};}
+      p.thr=p.thr0;}
+    if(p.err>=0&&p.es<2){const E=PL.ERR[p.err];
+      if(E.k==='chase'){p.lag.push(q.ahead);const a=p.lag.length>50?p.lag.shift():0;return {bk,pt:(p.p0||0)-(Math.abs(a)<3?0:Math.max(-6,Math.min(6,a*1.1))),prate:5};}
+      if(E.k!=='none')return {bk,vs:0,smooth:true};}
+    if(p.see>=0&&PL.SEE[p.see].chase){p.lag.push(q.ahead);const a=p.lag.length>50?p.lag.shift():0;return {bk,pt:(p.p0||0)-(Math.abs(a)<3?0:Math.max(-6,Math.min(6,a*1.1))),prate:5};}   // reacts 2.5 s late, to position only
+    // Lead with the pivotal-altitude trend (it follows groundspeed), then trim out what is left of the line error. Small, early, slow.
+    const la=(p.err>=0||(p.see>=0&&PL.SEE[p.see].find))?q.ahead+p.ar*PL.TL:q.ahead;
+    const tgt=plPivot(p,k)-Math.max(-120,Math.min(120,la*PL.KA))*Math.min(1,p.phT/PL.RMP);
+    return {bk,vs:Math.max(-PL.VSM,Math.min(PL.VSM,p.pvF*PL.FF+(tgt-s.alt)*PL.KP*60)),smooth:true};}
+  const tgt=p.ph===4?p.h0:plTangent(p,k),g=plGround(p),trk=nH(Math.atan2(g.vx,g.vy)/R);
+  if(p.err>=0)return {hdg:nH(tgt+boxDiff(s.hdg,trk)),bmax:30,vs:0,smooth:true};   // error demos arrive exactly as set up: no fixing on the way in
+  // Straight legs: arrive at the next pylon already at the altitude its roll-in will need (TAS x groundspeed / g on this heading).
+  return {hdg:nH(tgt+boxDiff(s.hdg,trk)),bmax:30,vs:p.ph===4?0:Math.max(-300,Math.min(300,(plPivotHud(p)-s.alt)*PL.KP*60)),smooth:true};}
+function plStep(p,d,inp){const s=p.s,R=Math.PI/180;
+  if(p.brief>0){p.brief-=d;return;}if(p.ask)return;
+  let pr=0,br=0;const c=plAuto(p);p.c=c;
+  if(p.auto||!inp){const o=wkAuto(s,c);br=o.tb!=null?Math.max(-WK.ROLL,Math.min(WK.ROLL,(o.tb-s.bnk)*2.5)):0;pr=o.tp!=null?(c.smooth?Math.max(-PL.PR,Math.min(PL.PR,(o.tp-s.pit)*1.6)):Math.max(-WK.PITCH,Math.min(WK.PITCH,(o.tp-s.pit)*3))):0;p.tp=o.tp;}
+  else{pr=inp.pr;br=inp.br;}
+  const nb=s.bnk+br*d;s.bnk=Math.max(-45,Math.min(45,nb));if(nb!==s.bnk&&!p.auto){p.lockT=0.6;}
+  s.pit=Math.max(-12,Math.min(14,s.pit+pr*d));const pm=s.g/R+s.ast-WK.AOA;if(s.pit>pm)s.pit=Math.max(pm,s.pit-20*d);
+  s.thr=p.thr;const h0=s.hdg;wkStep(s,d);p.turn+=boxDiff(s.hdg,h0);
+  const g=plGround(p);p.px+=g.vx*d;p.py+=g.vy*d;p.tm+=d;p.phT+=d;if(p.lockT>0)p.lockT-=d;
+  // Ride and trend. dn = change in load factor from pitching (V x flight-path rate / g): what the passenger feels.
+  // p.pv: trend of the pivotal altitude from the WIND alone (nominal TAS), so the lead cue is not chasing the pilot's own speed changes.
+  {const kq=p.see>=0?0:p.k,qq=plSight(p,kq),vsN=wkVs(s),on=p.ph===1||p.ph===3||p.see>=0,v0=PL.V*FM.KT,pvN=WK.FE+v0*(v0+p.wind*FM.KT*Math.sin(s.hdg*R))/PL.G,pvH=plPivotHud(p);
+   if(p._g!=null){const dn=s.V*((s.g-p._g)/d)/PL.G;p.dn+= (dn-p.dn)*Math.min(1,d*4);p.ar+=((qq.ahead-p._a)/d-p.ar)*Math.min(1,d*2.5);p.pv+=((pvN-p._pv)/d*60-p.pv)*Math.min(1,d*1.5);p.pvF+=((pvH-p._pvH)/d*60-p.pvF)*Math.min(1,d*1.5);}
+   p._g=s.g;p._a=qq.ahead;p._pv=pvN;p._pvH=pvH;if(Math.abs(qq.ahead-(p._a0==null?qq.ahead:p._a0))>20)p.ar=0;p._a0=qq.ahead;
+   if(on&&p.phT>2){const R=p.ride;if(Math.abs(p.dn)>R.g)R.g=Math.abs(p.dn);if(Math.abs(vsN)>R.vs)R.vs=Math.abs(vsN);if(Math.abs(pr)>R.pr)R.pr=Math.abs(pr);
+     if(vsN>150&&R.sg!==1){if(R.sg===-1)R.rev++;R.sg=1;}else if(vsN<-150&&R.sg!==-1){if(R.sg===1)R.rev++;R.sg=-1;}
+     p.trT2+=d;if(p.trT2>=0.5){p.trT2=0;p.tr.push([p.tm,s.alt-WK.FE,pvH-WK.FE,qq.ahead]);if(p.tr.length>400)p.tr.shift();}}}
+  p.trT+=d;if(p.trT>0.5){p.trT=0;p.trail.push([p.px,p.py,p.ph]);if(p.trail.length>500)p.trail.shift();}
+  const agl=s.alt-WK.FE;if(agl<p.minAgl)p.minAgl=agl;if(Math.abs(s.bnk)>p.bankMax)p.bankMax=Math.abs(s.bnk);
+  if(p.see>=0){const F=PL.SEE[p.see].find;if(F&&p.fs===2){const a=Math.abs(plSight(p,0).ahead);p.fsT=a<2?p.fsT+d:0;}if(F?(p.fsT>5||p.tm>170):p.tm>(PL.SEE[p.see].w?75:PL.SEE[p.see].dh?17:24))p.res={see:true};return;}
+  if(p.err>=0)return plErrStep(p,d);
+  const k=p.k,q=plSight(p,k),sg=p.P[k].sg;
+  if(p.ph===1||p.ph===3){const m=p.m[k];if(p.phT>3){m.sum+=Math.abs(q.ahead);m.n++;if(Math.abs(q.ahead)>m.max)m.max=Math.abs(q.ahead);}}
+  if(p.ph===0||p.ph===2){                                   // inbound / crossing: roll in as the pylon reaches the line
+    if(p.ph===2&&Math.abs(s.bnk)<8)p.straight+=d;
+    const lead=p.auto?9:999;
+    if(p.auto?q.ahead<=lead:(s.bnk*sg>12)){p.early=!p.auto&&q.ahead>30;p.late=!p.auto&&q.ahead<-25;p.ph++;p.phT=0;p.turn=0;}
+    else if(!p.auto&&q.ahead<-70&&p.phT>6)return plEnd(p,'You flew past the pylon without rolling in.');}
+  else if(p.ph===1||p.ph===3){
+    const T=Math.abs(p.turn);
+    if(p.auto){const tgt=p.ph===1?plTangent(p,1):p.h0,gg=plGround(p),trk=nH(Math.atan2(gg.vx,gg.vy)/R);
+      if(T>180&&Math.abs(boxDiff(tgt,trk))<Math.abs(s.bnk)*PL.LEAD+1){p.ph++;p.phT=0;if(p.ph===2)p.k=1;}}
+    else if(T>170&&Math.abs(s.bnk)<8){p.ph++;p.phT=0;if(p.ph===2)p.k=1;}
+    if(T>470)return plEnd(p,'More than a full extra turn around one pylon.');}
+  else if(p.ph===4){if(p.phT>3)return plEnd(p,null);}
+  if(agl<350)return plEnd(p,'Below 350 AGL. The CFI took the airplane.');
+  if(p.tm>260)return plEnd(p,'Out of time.');}
+function plEnd(p,why){const a=p.m.map(m=>m.n?m.sum/m.n:99),r={why,a,max:p.m.map(m=>m.max),bank:p.bankMax,straight:p.straight,minAgl:p.minAgl,t:p.tm};
+  r.okS=a[0]<=6&&a[1]<=6;r.okB=p.bankMax<=40.5;r.okX=p.straight>=2&&p.straight<=8;r.sat=!why&&r.okS&&r.okB;r.ride={g:p.ride.g,vs:p.ride.vs,rev:p.ride.rev};
+  if(!p.auto&&!p._ref){try{const q=plNew(0,p.wind);q._ref=true;let n=0;while(!q.res&&n++<9000)plStep(q,0.05,null);r.ref=q.res.ride;}catch(e){}}
+  if(r.ref){r.okR=r.ride.g<=Math.max(PL.RG,r.ref.g*2.5)&&r.ride.rev<=r.ref.rev+3;}p.res=r;
+  if(!p.auto&&typeof hs==='function'){try{hs(sc.pl,r.sat);}catch(e){}}}
+
+// \u2500\u2500 Turn 24: CFI demonstrates errors and corrections; spot-the-cause drill \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Each case is flown by the CFI around pylon 1: the error is left alone long enough to show its symptom,
+// then the normal lead-and-hold technique takes over. Stages: 0 inbound, 1 symptom, 2 correction, 3 fixed.
+// [TECH] throughout: the FAA lists the errors (AFH 7-18); how each one looks and is fixed is this model's rendering.
+PL.ERR=[
+ {k:'high',n:'ENTERED HIGH',dh:120,ch:'TOO HIGH',tell:'Pylon creeps AHEAD straight after the roll-in and keeps going. Airspeed normal.',
+  t:['ERROR: 120 ft above pivotal altitude at the roll-in.','SYMPTOM: the pylon creeps AHEAD and keeps going. Airspeed is normal.','CORRECTION: ease down, a degree or two. Stop adding when the pylon starts back.','FIXED: one small descent, then hold.']},
+ {k:'low',n:'ENTERED LOW',dh:-120,ch:'TOO LOW',tell:'Pylon falls BEHIND straight after the roll-in and keeps going. Airspeed normal.',
+  t:['ERROR: 120 ft below pivotal altitude at the roll-in.','SYMPTOM: the pylon falls BEHIND and keeps going. Airspeed is normal.','CORRECTION: ease up, a degree or two. Stop adding when the pylon starts back.','FIXED: one small climb, then hold.']},
+ {k:'fast',n:'ENTERED FAST',dk:10,ch:'TOO FAST',tell:'Pylon falls BEHIND like being low, but the airspeed is high and bleeding off.',
+  t:['ERROR: 10 kt fast at the roll-in. Power is set for 100.','SYMPTOM: the pylon falls BEHIND, like being low. The tell is the airspeed: high, bleeding off.','CORRECTION: small climb now, then follow it back down as the speed settles.','FIXED. Be on speed 10 seconds before the pylon.']},
+ {k:'slow',n:'ENTERED SLOW',dk:-10,ch:'TOO SLOW',tell:'Pylon creeps AHEAD like being high, but the airspeed is low and building.',
+  t:['ERROR: 10 kt slow at the roll-in. Power is set for 100.','SYMPTOM: the pylon creeps AHEAD, like being high. The tell is the airspeed: low, building.','CORRECTION: small descent now, then ease back up as the speed returns.','FIXED. Be on speed 10 seconds before the pylon.']},
+ {k:'chase',n:'LATE AND BIG',minW:10,ch:'OVERCONTROLLING',tell:'Pylon swings both ways across the line. Vertical speed swings with it. Airspeed wanders.',
+  t:['Entry is good. Watch what the pilot does next.','ERROR: waits for the pylon to move, then a big push or pull. It overshoots each time.','CORRECTION: start the change as groundspeed starts to change. Small. Then hold.','FIXED: same wind, a fraction of the pitching.']},
+ {k:'flat',n:'ONE ALTITUDE IN WIND',minW:10,noSpot:true,ch:'',tell:'',
+  t:['Entry is good. Watch the altitude.','ERROR: holding the entry altitude all the way around, as if pivotal altitude were one number.','CORRECTION: descend turning into the wind, climb turning downwind.','FIXED: altitude follows groundspeed.']},
+ {k:'none',n:'NOTHING WRONG',spotOnly:true,ch:'NOTHING WRONG',tell:'Pylon stays on the line. Vertical speed small and smooth. Airspeed steady.',t:['','','','']}];
+PL.EL=6;PL.ES=6;PL.SPOT=PL.ERR.map((e,i)=>e.noSpot?-1:i).filter(i=>i>=0);
+function plNewErr(i,windKt,spot){const E=PL.ERR[i],w=(E.dh||E.dk||E.k==='none')?0:Math.max(spot?0:(windKt||0),E.minW||0),p=plNew(0,w);   // entry errors are shown in calm air so only one thing is wrong
+ p.err=i;p.es=0;p.esT=0;p.spot=!!spot;p.sym=0;p.okT=0;p.ask=false;p.ans=-1;p.brief=0;
+  if(E.dh)p.s.alt+=E.dh;
+  if(E.dk){const a=p.s.alt;p.thrN=p.thr;p.s=wkAir(a,PL.V+E.dk,p.h0);p.thr=p.s.thr;}   // arrives stabilized at the wrong speed; power goes to the 100 kt setting at the roll-in
+  return p;}
+function plErrStep(p,d){const q=plSight(p,0),E=PL.ERR[p.err];
+  if(p.ph===0){if(q.ahead<=PL.EL){if(p.thrN!=null)p.thr=p.thrN;p.ph=1;p.phT=0;p.turn=0;p.es=1;p.esT=0;}else if(p.tm>70)p.res={err:true,why:'Never reached the pylon.'};return;}
+  p.esT+=d;const a=Math.abs(q.ahead);
+  if(p.es===1){if(p.esT>5&&a>Math.abs(p.sym))p.sym=q.ahead;
+    if(p.spot){if(p.esT>=(E.k==='chase'?24:10)){p.ask=true;p.es=1.5;}}
+    else{const lim=E.k==='chase'?30:E.k==='flat'?45:16;if(p.esT>=lim||(E.k!=='chase'&&a>=PL.ES&&p.esT>7)){p.es=2;p.esT=0;p.phT=0;}}}
+  else if(p.es===1.5){/* waiting for the answer */}
+  else if(p.es===2){if(a<1.5&&Math.abs(p.ar)<0.3)p.okT+=d;else p.okT=0;if(p.okT>3||p.esT>75){p.fixT=p.esT;p.es=3;p.esT=0;}}
+  else if(p.es===3){if(p.esT>6)p.res={err:true,sym:p.sym,fixT:p.fixT,g:p.ride.g,line:a};}
+  if(Math.abs(p.turn)>900||p.s.alt-WK.FE<350)p.res={err:true,why:'Stopped.'};}
+function plAnswer(p,choice){if(!p.ask)return;p.ask=false;p.ans=choice;p.right=choice===p.err;p.es=2;p.esT=0;p.phT=0;}
+// \u2500\u2500 Pylon Lab screens \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+const PL_PH=['INBOUND','PYLON 1','CROSSING','PYLON 2','EXIT'];
+const PL_EL=PL.ERR.map((e,i)=>e.spotOnly?-1:i).filter(i=>i>=0);   // error cases offered on the ERRORS row
+function plSpotStart(){const q=shuf(PL.SPOT.slice());plSet.sp={q,i:0,score:0};pl=plNewErr(q[0],0,true);pl.sel=0;}
+function updPLS(){const n=7;if(plSet.err==null)plSet.err=0;
+  if(J('ArrowUp')){plSet.row=(plSet.row+n-1)%n;sN();}if(J('ArrowDown')){plSet.row=(plSet.row+1)%n;sN();}
+  const dx=J('ArrowRight')?1:J('ArrowLeft')?-1:0;
+  if(dx&&plSet.row===0){plSet.see=(plSet.see+PL.SEE.length+dx)%PL.SEE.length;sN();}
+  if(dx&&plSet.row===1){plSet.wind=(plSet.wind+PL.WINDS.length+dx)%PL.WINDS.length;sN();}
+  if(dx&&plSet.row===5){plSet.err=(plSet.err+PL_EL.length+dx)%PL_EL.length;sN();}
+  if(J('x')||J('Enter')){sS();const r=plSet.row;if(r===0)pl=plNew(0,0,plSet.see);else if(r===1){plSet.wind=(plSet.wind+1)%PL.WINDS.length;return;}else if(r===5)pl=plNewErr(PL_EL[plSet.err],PL.WINDS[plSet.wind]);else if(r===6)plSpotStart();else pl=plNew(r-2,PL.WINDS[plSet.wind]);st=S.PLF;if(typeof tiltZero==='function')tiltZero();}
+  if(J('Shift')){st=S.ME;sN();}}
+function plRow(l,y,sel,arrows){if(sel){bx(2,y,156,11,'#0c2028',P.cy);tx('\u25B6',4,y+2,P.cy,6);}else bx(2,y,156,11,P.pn,P.bd2);tx(l,13,y+2.5,sel?P.cy:P.t2,6);if(arrows)tx('\u25C0\u25B6',154,y+3.5,sel?P.cy:P.t3,4,'right');}
+function drawPLS(){cls();hdr('PYLON LAB','CA.V.E');if(plSet.err==null)plSet.err=0;
+  const E=PL.ERR[PL_EL[plSet.err]];
+  const rows=['SEE IT: '+PL.SEE[plSet.see].n,'WIND: 270 AT '+PL.WINDS[plSet.wind]+' KT','DEMO: CFI FLIES THE EIGHT','TRAIN: YOU FLY, AIDS ON','CHECK: YOU FLY, NO AIDS','ERRORS: '+E.n,'SPOT IT: NAME THE CAUSE'];
+  rows.forEach((r,i)=>plRow(r,13+i*11,plSet.row===i,i<2||i===5));
+  bx(2,91,156,40,P.pn,P.bd2);
+  const d=[PL.SEE[plSet.see].t,'Pylons lie across the wind. Wind changes groundspeed, and groundspeed moves pivotal altitude.','Watch how little the CFI moves the nose: pitch changes start before the pylon moves, and stay inside a few degrees.','Aids on: pivotal trend arrow, a ghost pylon 3 s ahead, cue text. Pitch rate is capped so inputs stay small.','No aids, no cap. Scored on the line and on the ride: G change and climb/descent swaps against the CFI.',
+    'CFI makes the error, lets you see the symptom, then fixes it. '+E.t[E.dh||E.dk?0:1],'CFI flies one of six set-ups with the numbers hidden. You get the pylon, airspeed and vertical speed. Name the cause, then watch the fix.'][plSet.row];
+  wrap(d,150,5).slice(0,4).forEach((l,i)=>tx(l,5,93+i*7,P.cy,5));
+  tx('GS\u00B2 / 11.3 = '+Math.round(PL.H0)+' ft AGL at 100 kt (AFH 7-15). ACS: bank 40 max.',5,124,P.t3,4);
+  ftr('SEL:MENU','A:GO');}
+function updPLF(){const p=pl;if(!p)return;const inCpa=p.cpa&&typeof cpad!=='undefined'&&cpad&&cpad.phase==='execute';
+  if(J('Shift')){if(inCpa){st=S.CPAS;sN();return;}st=S.PLS;sN();return;}
+  if(p.res&&inCpa&&!p.rec){p.rec=true;const r=p.res,av=(r.a[0]+r.a[1])/2;pylon={phase:'done',scoreMsg:r.why||!r.sat?'KEEP PRACTICING':(av<=3&&r.okR!==false)?'EXCELLENT':r.okR===false?'COMPLETED':'GOOD'};pylon.ext=cpaExt(pylon.scoreMsg);cpaCommitScore();cpad.phase='recovery';st=S.CPAV;sS();return;}
+  if(p.ask){const n=PL.SPOT.length,h=Math.ceil(n/2);if(p.sel==null)p.sel=0;
+    if(J('ArrowDown')){p.sel=(p.sel+1)%n;sN();}if(J('ArrowUp')){p.sel=(p.sel+n-1)%n;sN();}if(J('ArrowRight')||J('ArrowLeft')){p.sel=(p.sel+h)%n;sN();}
+    if(J('x')||J('Enter')){plAnswer(p,PL.SPOT[p.sel]);const sp=plSet.sp;if(sp&&p.right)sp.score++;p.right?sO():sX();}return;}
+  if(p.res&&p.res.err){if(J('x')||J('Enter')){sS();
+      if(p.spot){const sp=plSet.sp;if(sp&&sp.i<sp.q.length-1){sp.i++;pl=plNewErr(sp.q[sp.i],0,true);pl.sel=0;}else if(sp&&!sp.done){sp.done=true;try{hs(sc.pl,sp.score>=sp.q.length-1);}catch(e){}}else plSpotStart();}
+      else{plSet.err=(PL_EL.indexOf(p.err)+1)%PL_EL.length;pl=plNewErr(PL_EL[plSet.err],PL.WINDS[plSet.wind]);}}return;}
+  if(p.res){if(J('z')&&!p.res.see&&p.tr.length>4){p.pg=p.pg?0:1;sN();return;}if(J('x')||J('Enter')){sS();if(p.see>=0){plSet.see=(p.see+1)%PL.SEE.length;pl=plNew(0,0,plSet.see);}else pl=plNew(p.mode,p.wind);}return;}
+  if(J('Enter')){if(p.err>=0){if(p.spot)return;pl=plNewErr(p.err,PL.WINDS[plSet.wind]);return;}pl=p.see>=0?plNew(0,0,p.see):plNew(p.mode,p.wind);return;}
+  const d=Math.min(0.05,fldt*SET.practiceSpeed);if(d<=0)return;
+  let inp=null;if(!p.auto){let pr=0,br=0;if((SET.joystick||SET.tilt)&&joy.active){pr=(SET.joyInvert?-joy.y:joy.y)*7;br=joy.x*25;}else{if(kd['ArrowDown'])pr=5;else if(kd['ArrowUp'])pr=-5;if(kd['ArrowRight'])br=15;else if(kd['ArrowLeft'])br=-15;}
+    if(p.mode===1){const cap=PL.CAP;if(Math.abs(pr)>cap+1.5&&(SET.joystick||SET.tilt))p.capT=0.6;pr=Math.max(-cap,Math.min(cap,pr));}if(p.capT>0)p.capT-=d;inp={pr,br};}
+  plStep(p,d,inp);}
+function plCue(p,q){if(p.ph===0)return ['Roll in when the pylon reaches the line.',P.cy];if(p.ph===2)return ['Wings level 3 to 5 seconds. Roll in when pylon 2 is on the line.',P.cy];if(p.ph===4)return ['Roll out on the entry heading. Keep scanning.',P.cy];
+  if(q.up<-12)return ['PYLON WELL BELOW THE WING: MORE BANK FIRST',P.am];if(q.up>12)return ['PYLON WELL ABOVE THE WING: LESS BANK FIRST',P.am];
+  const a=q.ahead,r=p.ar,vs=wkVs(p.s),e=p.s.alt-plPivotHud(p);
+  if(a>3)return r<-0.35?['Coming back to the line. Hold what you have: add nothing.',P.cy]:['PYLON AHEAD OF THE LINE: DESCEND, a little',P.am];
+  if(a<-3)return r>0.35?['Coming back to the line. Hold what you have: add nothing.',P.cy]:['PYLON BEHIND THE LINE: CLIMB, a little',P.am];
+  if(p.pv>110&&vs<p.pv-140&&e<40)return ['On it. Groundspeed building: start a gentle climb NOW.',P.gn];
+  if(p.pv<-110&&vs>p.pv+140&&e>-40)return ['On it. Groundspeed dropping: start a gentle descent NOW.',P.gn];
+  if(r>0.5)return ['Starting to creep ahead: ease the nose down a touch.',P.gn];if(r<-0.5)return ['Starting to slide behind: ease the nose up a touch.',P.gn];
+  if(q.up>4)return ['Pylon above the line: a little less bank.',P.t2];if(q.up<-4)return ['Pylon below the line: a little more bank.',P.t2];return ['ON THE PYLON. Pressure, not movement.',P.gn];}
+function drawPLwing(p,q,x0,y0,W,H){const cxm=x0+W/2,cym=y0+H*0.56,k=1.5,sg=q.sg,bt=Math.max(0,p.s.bnk*sg);
+  cx.save();cx.beginPath();cx.rect(x0+1,y0+1,W-2,H-2);cx.clip();
+  const yh=cym-bt*k;cx.fillStyle='#2070b8';cx.fillRect(x0,y0,W,Math.max(0,yh-y0));cx.fillStyle='#3d5a2a';cx.fillRect(x0,yh,W,y0+H-yh);
+  cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=.6;cx.beginPath();cx.moveTo(x0,yh);cx.lineTo(x0+W,yh);cx.stroke();
+  cx.strokeStyle='rgba(0,0,0,.18)';for(let i=1;i<5;i++){const yy=yh+(y0+H-yh)*i/5;cx.beginPath();cx.moveTo(x0,yy);cx.lineTo(x0+W,yy);cx.stroke();}
+  cx.fillStyle='#c8ccd0';cx.beginPath();cx.moveTo(cxm-16,y0+H);cx.lineTo(cxm+16,y0+H);cx.lineTo(cxm+5,cym+9);cx.lineTo(cxm-5,cym+9);cx.closePath();cx.fill();
+  cx.strokeStyle='#70767c';cx.lineWidth=.6;cx.stroke();
+  const px=Math.max(x0+5,Math.min(x0+W-5,cxm-sg*q.ahead*k)),py=Math.max(y0+6,Math.min(y0+H-4,cym-q.up*k)),on=Math.abs(q.ahead)<2.5&&Math.abs(q.up)<4,col=on?P.gn:P.am;
+  if(p.ghost&&(p.ph===1||p.ph===3)&&Math.abs(p.ar)>0.25){const gx=Math.max(x0+5,Math.min(x0+W-5,cxm-sg*(q.ahead+p.ar*3)*k));cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=.6;cx.beginPath();cx.moveTo(gx,py-6);cx.lineTo(gx-3,py+1);cx.lineTo(gx+3,py+1);cx.closePath();cx.stroke();cx.beginPath();cx.moveTo(px,py-2);cx.lineTo(gx,py-2);cx.stroke();}
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(px,py-6);cx.lineTo(px-3,py+1);cx.lineTo(px+3,py+1);cx.closePath();cx.fill();cx.fillRect(px-.5,py-9,1,3);
+  cx.strokeStyle=P.wh;cx.lineWidth=.8;cx.setLineDash([3,2]);cx.beginPath();cx.moveTo(cxm-22,cym);cx.lineTo(cxm+22,cym);cx.stroke();cx.setLineDash([]);
+  cx.beginPath();cx.arc(cxm,cym,2.5,0,Math.PI*2);cx.stroke();cx.restore();
+  tx(sg<0?'LEFT WINDOW':'RIGHT WINDOW',x0+3,y0+2,P.wh,4);tx(sg<0?'NOSE \u25B6':'\u25C0 NOSE',sg<0?x0+W-3:x0+3,y0+H-7,P.wh,4,sg<0?'right':'left');
+  if(Math.abs(q.ahead)>W/2/k-4)tx(q.ahead>0?'far ahead':'far behind',cxm,y0+9,P.am,4,'center');}
+function drawPLmap(p,x0,y0,W,H){bx(x0,y0,W,H,P.bg,P.bd2);const k=(W-6)/7200,X=x=>x0+W/2+x*k,Y=y=>y0+H/2-y*k,s=p.s,R=Math.PI/180;
+  cx.save();cx.beginPath();cx.rect(x0+1,y0+1,W-2,H-2);cx.clip();
+  p.trail.forEach(t=>{cx.fillStyle=t[2]===1||t[2]===3?'#40a0c0':'#506878';cx.fillRect(X(t[0])-.5,Y(t[1])-.5,1,1);});
+  p.P.forEach((q,i)=>{cx.fillStyle=p.k===i&&p.see<0||(p.see>=0&&i===0)?P.am:P.t3;cx.beginPath();cx.arc(X(q.x),Y(q.y),2,0,Math.PI*2);cx.fill();tx(String(i+1),X(q.x)+4,Y(q.y)-3,P.t2,4);});
+  const ax=X(p.px),ay=Y(p.py),h=s.hdg*R;
+  if(Math.abs(s.bnk)>6){const dd=Math.min(4000,(s.alt-WK.FE)/Math.tan(Math.abs(s.bnk)*R)),sd=s.bnk>0?1:-1,lx=p.px+Math.cos(h)*sd*dd,ly=p.py-Math.sin(h)*sd*dd;
+    cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=.6;cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(X(lx),Y(ly));cx.stroke();cx.setLineDash([]);cx.strokeStyle=P.wh;cx.beginPath();cx.moveTo(X(lx)-2,Y(ly)-2);cx.lineTo(X(lx)+2,Y(ly)+2);cx.moveTo(X(lx)+2,Y(ly)-2);cx.lineTo(X(lx)-2,Y(ly)+2);cx.stroke();}
+  cx.fillStyle=P.cy;cx.beginPath();cx.moveTo(ax+Math.sin(h)*4,ay-Math.cos(h)*4);cx.lineTo(ax+Math.sin(h+2.5)*3,ay-Math.cos(h+2.5)*3);cx.lineTo(ax+Math.sin(h-2.5)*3,ay-Math.cos(h-2.5)*3);cx.closePath();cx.fill();cx.restore();
+  if(p.spot&&p.es<2){}else if(p.wind>0){tx('WIND',x0+3,y0+H-12,P.t2,4);tx('\u2192 '+p.wind,x0+3,y0+H-7,P.cy,4);}else tx('CALM',x0+3,y0+H-7,P.t3,4);tx('N\u2191',x0+W-3,y0+2,P.t3,4,'right');}
+function drawPLF(){const p=pl;if(!p)return;if(p.res)return drawPLR();cls();const s=p.s,k=p.see>=0?0:p.k,q=plSight(p,k),see=p.see>=0;
+  const er=p.err>=0,E=er?PL.ERR[p.err]:null,hid=er&&p.spot&&p.es<2,sp=plSet.sp;
+  hdr(er?(p.spot?'SPOT IT '+((sp?sp.i:0)+1)+'/'+(sp?sp.q.length:6):'ERRORS'):see?'SEE IT':['DEMO','TRAIN','CHECK'][p.mode],er?(hid?'WHAT IS WRONG?':E.n):see?PL.SEE[p.see].n:PL_PH[p.ph]);p.ghost=(p.mode!==2||see)&&!hid;
+  bx(0,13,98,72,P.bg,P.bd);drawPLwing(p,q,0,13,98,72);drawPLmap(p,100,13,60,72);
+  const aids=(p.mode!==2||see)&&!hid,piv=plPivotHud(p),agl=s.alt-WK.FE,e=s.alt-piv;
+  bx(0,86,160,22,P.pn,P.bd2);const cell=(l,v,x,c)=>{tx(l,x,88,P.am,4);tx(v,x,94,c||P.wh,7);};
+  if(hid)cell('VS',(wkVs(s)>=0?'+':'')+String(Math.round(wkVs(s)/20)*20),4);else cell('AGL',String(Math.round(agl/5)*5),4);cell('PIVOTAL',aids?String(Math.round((piv-WK.FE)/5)*5):'- - -',38,aids?(Math.abs(e)<30?P.gn:P.am):P.t3);
+  cell('GS',hid?'- -':String(Math.round(plGS(p))),84,hid?P.t3:null);cell('BANK',Math.round(Math.abs(s.bnk))+(s.bnk>2?'R':s.bnk<-2?'L':''),110,Math.abs(s.bnk)>40?P.rd:P.wh);cell('IAS',String(Math.round(wkKt(s))),140);
+  if(aids){tx(Math.abs(e)<30?'on it':e>0?Math.round(e)+' high':Math.round(-e)+' low',38,103,Math.abs(e)<30?P.gn:P.am,4);if(Math.abs(p.pv)>90)tx(p.pv>0?'\u25B2 rising':'\u25BC falling',60,103,P.cy,4);
+    const gq=Math.abs(p.dn);tx('RIDE',110,103,P.t3,4);bx(124,103,32,4,P.bg,P.bd2);cx.fillStyle=gq>0.25?P.rd:gq>PL.RG?P.am:P.gn;cx.fillRect(125,104,Math.min(30,gq/0.4*30),2);}
+  bx(0,110,160,22,P.bar,P.bd2);
+  if(p.brief>0){tx('Wind 270 at '+p.wind+'. Pylon 1 is ahead on your left.',4,113,P.cy,5);tx('You have pitch and bank. Power is set.',4,121,P.wh,5);}
+  else if(er&&p.ask){plDrawAsk(p);}
+  else if(er){const stg=p.es<1?0:p.es<2?1:p.es<3?2:3,tag=['SET-UP','SYMPTOM','CORRECTION','FIXED'][stg],tc2=[P.t2,P.am,P.cy,P.gn][stg];
+    let msg=p.spot?(p.es<2?'Watch the pylon, the airspeed and the vertical speed.':(p.esT<7&&p.es<3?(p.right?'CORRECT: ':'IT WAS: ')+E.ch+'. '+E.tell:E.k==='none'?'Nothing to fix. This is what right looks like.':E.t[stg])):E.t[stg];
+    if(p.spot&&p.es>=2&&p.esT<7&&p.es<3){wrap(msg,154,5).slice(0,3).forEach((l,i)=>tx(l,4,112+i*6,p.right?P.gn:P.am,5));}
+    else{if(!hid)tx(tag,156,112,tc2,4,'right');wrap(msg,hid?154:128,5).slice(0,3).forEach((l,i)=>tx(l,4,112+i*6,hid?P.cy:P.wh,5));}}
+  else if(see&&PL.SEE[p.see].find){const f=p.found!=null?Math.round(p.found/5)*5:0,msg=p.fs===0&&p.found==null?'Above pivotal: the pylon moves AHEAD. Power back, descend at 100 kt in a medium bank.':p.fs===0?'It stopped for an instant: PIVOTAL ALTITUDE, '+f+' ft AGL. Going below to show the other side.':p.fs===1?'Below: the pylon moves BACK. Add power to hold airspeed and climb back.':'Back at '+f+' ft AGL. The line pivots on the pylon.';
+    wrap(msg,154,5).slice(0,3).forEach((l,i)=>tx(l,4,112+i*6,p.fs===0&&p.found!=null?P.gn:P.wh,5));tx('PWR '+(p.fs===0?'REDUCED':p.fs===1?'ADDED':'SET'),156,126,P.am,4,'right');}
+  else if(see){wrap(PL.SEE[p.see].t,154,5).slice(0,3).forEach((l,i)=>tx(l,4,112+i*6,P.wh,5));}
+  else if(p.mode===2){tx(PL_PH[p.ph],4,113,P.cy,6);tx('Fly the pylon, not a number.',4,122,P.t3,4);}
+  else{const c=plCue(p,q);wrap(c[0],152,6).slice(0,2).forEach((l,i)=>tx(l,4,113+i*7,c[1],i===0?6:5));if(p.ph===1||p.ph===3)tx('line '+(Math.abs(q.ahead)<1?'on':Math.abs(q.ahead).toFixed(0)+'\u00B0 '+(q.ahead>0?'behind pylon':'ahead of pylon')),156,126,P.t3,4,'right');}
+  if(p.lockT>0)tx('BANK STOP 45',156,113,P.rd,4,'right');else if(p.capT>0)tx('SMALLER',156,113,P.am,4,'right');
+  bx(0,134,160,10,P.bar,P.bd);tx('SEL:BACK',3,136,P.t3,5);tx(p.auto?'CFI FLYING':'PITCH + BANK',80,136,p.auto?P.gn:P.t2,5,'center');tx('STR:RESTART',157,136,P.t3,5,'right');}
+function drawPLR(){const p=pl,r=p.res;cls();if(r.err)return plDrawErrRes(p);
+  if(r.see){hdr('SEE IT',PL.SEE[p.see].n);bx(0,13,98,72,P.bg,P.bd);drawPLwing(p,plSight(p,0),0,13,98,72);drawPLmap(p,100,13,60,72);
+    bx(0,88,160,42,P.pn,P.bd2);wrap(PL.SEE[p.see].t,152,6).slice(0,3).forEach((l,i)=>tx(l,4,91+i*8,P.wh,6));
+    tx(PL.SEE[p.see].find?'AFH 7-16. Found '+Math.round((p.found||0)/5)*5+' ft AGL; the rule of thumb gives '+Math.round(PL.H0)+'.':p.see===4?'Late and big: G change '+p.ride.g.toFixed(2)+', '+Math.round(p.ride.vs)+' fpm. Compare case 4.':p.see===3?'Early and small: G change '+p.ride.g.toFixed(2)+', '+Math.round(p.ride.vs)+' fpm. Not a circle.':p.see===0?'Bank changed nothing here. Height and speed did.':'Fix it with ALTITUDE. Rudder would be a skid or a slip.',4,119,P.cy,4);ftr('SEL:BACK','A:NEXT CASE');return;}
+  if(p.pg)return drawPLT();
+  hdr(['DEMO','TRAIN','CHECK'][p.mode]+' \u00B7 EIGHTS ON PYLONS','WIND '+p.wind);
+  bx(2,14,156,14,P.bar,r.why?P.rd:r.sat?P.gn:P.am);tc(r.why?'STOPPED':r.sat?(p.auto?'DEMO COMPLETE':'LINE HELD ON BOTH PYLONS'):'NOT YET',17,r.why?P.rd:r.sat?P.gn:P.am,7);let y=32;
+  if(r.why){wrap(r.why,150,5).forEach(l=>{tx(l,5,y,P.rd,5);y+=7;});}
+  const row=(a,b,ok,n)=>{tx(a,5,y,P.t2,5);tx(b,118,y,ok?P.gn:P.rd,5,'right');tx(n,155,y,P.t3,4,'right');y+=8;};
+  [0,1].forEach(i=>row('Pylon '+(i+1)+' line error',r.a[i]>90?'not flown':r.a[i].toFixed(1)+'\u00B0 avg, '+r.max[i].toFixed(0)+' max',r.a[i]<=6,'target 6'));
+  row('Steepest bank',Math.round(r.bank)+'\u00B0',r.okB,'ACS 40');row('Straight between',r.straight.toFixed(1)+' s',r.okX,'AFH 3-5');if(r.minAgl<500)row('Lowest',Math.round(r.minAgl)+' AGL',false,'');
+  const rf=r.ref;row('Peak G change',r.ride.g.toFixed(2),r.ride.g<=PL.RG,rf?'CFI '+rf.g.toFixed(2):'target '+PL.RG);row('Climb/descent swaps',String(r.ride.rev),!rf||r.ride.rev<=rf.rev+3,rf?'CFI '+rf.rev:'');
+  const rough=rf&&!r.okR;
+  const tip=r.why?'':!r.okB?'Over 40 of bank. You were too close: let the pylon sit farther out and the bank comes off.':!r.okS?(p.early?'You rolled in before the pylon reached the line. Wait for it.':'The line wandered. Move when the pylon STARTS to move, not after it has gone. Small, early pitch.'):rough?'Line held, but your passenger felt it. Start the change when groundspeed starts to change, then hold.':p.auto?'Now TRAIN. Same picture, your hands.':p.mode===1?'Good. Now CHECK: no aids, no pitch cap.':'Held and smooth. Try it with more wind.';
+  wrap(tip,150,5).slice(0,3).forEach((l,i)=>tx(l,5,y+3+i*7,P.cy,5));
+  tx('Line and ride targets are training targets, not ACS tolerances.',5,126,P.t3,4);ftr('SEL:BACK',p.tr.length>4?'B:TRACE  A:AGAIN':'A:AGAIN');}
+
+// Altitude you flew against the altitude the pylon needed, across both turns. A lag or an overshoot shows as a gap.
+function drawPLT(){const p=pl,T=p.tr;cls();hdr('TRACE \u00B7 ALTITUDE','WIND '+p.wind);
+  const x0=18,y0=18,W=138,H=74,t0=T[0][0],t1=T[T.length-1][0];let lo=1e9,hi=-1e9;T.forEach(q=>{lo=Math.min(lo,q[1],q[2]);hi=Math.max(hi,q[1],q[2]);});
+  const pad=Math.max(20,(hi-lo)*0.12);lo=Math.floor((lo-pad)/50)*50;hi=Math.ceil((hi+pad)/50)*50;const X=t=>x0+(t-t0)/Math.max(1,t1-t0)*W,Y=a=>y0+H-(a-lo)/Math.max(1,hi-lo)*H;
+  bx(x0,y0,W,H,P.bg,P.bd);for(let a=lo;a<=hi;a+=Math.max(50,Math.round((hi-lo)/4/50)*50)){cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=.5;cx.beginPath();cx.moveTo(x0,Y(a));cx.lineTo(x0+W,Y(a));cx.stroke();tx(String(a),x0-2,Y(a)-2,P.t3,4,'right');}
+  const line=(j,col,dash)=>{cx.strokeStyle=col;cx.lineWidth=1;cx.setLineDash(dash);cx.beginPath();let pen=false,lt=-9;T.forEach(q=>{if(q[0]-lt>2)pen=false;lt=q[0];if(pen)cx.lineTo(X(q[0]),Y(q[j]));else{cx.moveTo(X(q[0]),Y(q[j]));pen=true;}});cx.stroke();cx.setLineDash([]);};
+  line(2,P.gn,[2,2]);line(1,P.wh,[]);
+  tx('needed (pivotal)',x0+2,y0+H+3,P.gn,4);tx('you flew',x0+W-2,y0+H+3,P.wh,4,'right');tx('ft AGL',2,y0-5,P.t3,4);
+  const r=p.res,rf=r.ref;wrap(p.auto?'The CFI\u2019s line sits on the needed line: the change starts as groundspeed starts to change.':'If your line trails the green one, you are reacting. If it swings past it, the input was too big. Aim to lie on top of it.',152,5).slice(0,3).forEach((l,i)=>tx(l,4,104+i*7,P.cy,5));
+  tx('Peak '+Math.round(r.ride.vs)+' fpm'+(rf?'  (CFI '+Math.round(rf.vs)+')':''),4,126,P.t2,4);ftr('SEL:BACK','B:SCORE  A:AGAIN');}
+
+// Spot-it question: six causes in two columns over the lower panel.
+function plDrawAsk(p){bx(0,86,160,46,P.pn,P.cy);tx('WHAT IS WRONG?',4,88,P.cy,6);tx('IAS '+Math.round(wkKt(p.s))+'  VS '+(wkVs(p.s)>=0?'+':'')+Math.round(wkVs(p.s)/20)*20,156,89,P.wh,5,'right');
+  const n=PL.SPOT.length,h=Math.ceil(n/2);PL.SPOT.forEach((ei,j)=>{const c=j<h?0:1,rw=j<h?j:j-h,x=3+c*79,y=97+rw*9,sel=(p.sel||0)===j;bx(x,y,76,8,sel?'#0c2028':P.bg,sel?P.cy:P.bd2);tx((sel?'\u25B6 ':'  ')+PL.ERR[ei].ch,x+2,y+2,sel?P.cy:P.t2,5);});
+  tx('Pylon ahead or behind? Airspeed off? Vertical speed swinging?',4,126,P.t3,4);}
+function plDrawErrRes(p){const r=p.res,E=PL.ERR[p.err],sp=plSet.sp;
+  if(p.spot&&sp&&sp.done){hdr('SPOT IT','ROUND DONE');const ok=sp.score>=sp.q.length-1;bx(2,14,156,14,P.bar,ok?P.gn:P.am);tc(sp.score+' OF '+sp.q.length+' NAMED',17,ok?P.gn:P.am,7);
+    wrap('The two that look alike: HIGH and SLOW both send the pylon ahead; LOW and FAST both send it behind. The airspeed indicator separates them. Overcontrolling shows in the vertical speed.',150,5).forEach((l,i)=>tx(l,5,34+i*7,P.cy,5));
+    tx('Tells are this model\u2019s rendering (TECH), not FAA text.',5,124,P.t3,4);ftr('SEL:BACK','A:NEW ROUND');return;}
+  hdr(p.spot?'SPOT IT '+((sp?sp.i:0)+1)+'/'+(sp?sp.q.length:6):'ERRORS',E.n);
+  const good=p.spot?p.right:!r.why;bx(2,14,156,14,P.bar,good?P.gn:P.am);tc(r.why?'STOPPED':p.spot?(p.right?'CORRECT':'IT WAS: '+E.ch):'ERROR SHOWN AND FIXED',17,good?P.gn:P.am,7);let y=32;
+  if(r.why){tx(r.why,5,y,P.rd,5);y+=8;}
+  const row=(a,b)=>{tx(a,5,y,P.t2,5);tx(b,155,y,P.wh,5,'right');y+=8;};
+  if(p.spot&&p.ans>=0&&!p.right)row('You said',PL.ERR[p.ans].ch);
+  if(E.k!=='none'&&!r.why){row('Pylon at its worst',Math.abs(r.sym||0).toFixed(0)+'\u00B0 '+((r.sym||0)>0?'ahead':'behind'));row('Time to fix it',Math.round(r.fixT||0)+' s');if(E.k==='chase')row('Peak G change in the error',(r.g||0).toFixed(2));}
+  if(E.tell){tx('THE TELL',5,y+2,P.am,4);wrap(E.tell,150,5).slice(0,3).forEach((l,i)=>tx(l,5,y+8+i*7,P.cy,5));y+=30;}
+  if(!p.spot)wrap(E.k==='flat'||E.k==='chase'?E.t[2]:(E.dk?'Set-up fix: be on speed, power set and trimmed 10 seconds before the pylon.':'Set-up fix: arrive at the altitude for the groundspeed on your entry heading.'),150,5).slice(0,2).forEach((l,i)=>tx(l,5,y+2+i*7,P.wh,5));
+  tx('Error list: AFH 7-18. How each looks here: this model (TECH).',5,125,P.t3,4);
+  ftr('SEL:BACK',p.spot?(sp&&sp.i<sp.q.length-1?'A:NEXT':'A:SCORE'):'A:NEXT ERROR');}
+// \u2500\u2500 HORN DRILL (Turn 22) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Graded exposure to the stall warning so the response is measured, not a
+// startle. The horn is information about angle of attack: POH 4.7 puts it
+// 5 to 10 kt above the stall. Four drills, easiest first:
+//   0 FALSE ALARM   horn sounds with the wing nowhere near stalled: do not move.
+//   1 RIDE THE EDGE hold the airplane with the horn ON (exposure only: the ACS
+//                   slow-flight task, CA.VII.A, is flown WITHOUT the warning).
+//   2 MEASURED      CFI flies you to the horn; reduce AOA just enough, power, no dive.
+//   3 IN THE FLARE  the horn in the hold-off is normal: keep holding it off.
+// Pass rules are training targets, not ACS tolerances. In the airplane the
+// cue is acknowledged and the recovery is flown as the evaluator specifies.
+const HD=[{n:'FALSE ALARM',t:'The horn will sound five times. The wing is fine: 70 kt, level. Glance at the airspeed, say "stall warning, airspeed 70", and keep your hands still.',pass:'Pitch moves under 2 degrees during every horn. Altitude within 50, speed within 5.'},
+ {n:'RIDE THE EDGE',t:'Slow down until the horn comes on, then keep it on. Small pitch, small power. The horn is your margin, not the stall.',pass:'15 seconds of horn, no stall, altitude within 60. Exposure only: real slow flight is flown just above the horn.'},
+ {n:'MEASURED RECOVERY',t:'The CFI slows it to the horn, then it is yours. Lower the nose just enough to stop the horn, add full power, and hold the altitude you have left.',pass:'Horn off, no stall, nose lowered 2 to 9 degrees, under 120 ft lost, full power within 4 seconds.'},
+ {n:'HORN IN THE FLARE',t:'Idle, 40 feet, full flaps. Round out and hold it off. The horn in the hold-off is the airplane telling you it is nearly done flying. Keep holding.',pass:'No push after the horn. Mains first, under 350 fpm.'}];
+let hdSel=0,hd=null;
+function hdNew(i,seed){const h={i,tm:0,res:null,card:true,horn:false,hornT:0,ev:[],win:[],mxA:0,mxK:0,stall:false,ph:0,note:[]};let s;
+  if(i===0){s=wkAir(3500,70,0);let t=3;for(let k=0;k<5;k++){t+=3+Math.random()*3.5;const d=1.5+Math.random()*1.5;h.ev.push([t,t+d]);t+=d;}h.end=t+2.5;}
+  else if(i===1){s=wkAir(3500,64,0);h.end=70;}
+  else if(i===2){s=wkAir(3500,75,0);s.thr=0;h.end=60;h.delay=1+Math.random()*3;}
+  else{s=wkAir(WK.FE+45,66,250,40,-6);s.thr=0;h.end=40;h.hm=8;}   // flare: horn at the early end of the POH's 5-10 kt band so it sounds through the hold-off
+  h.s=s;h.a0=s.alt;h.k0=wkKt(s);h.p0=s.pit;return h;}
+function hdStep(h,d,inp){if(h.res||h.card)return;const s=h.s,R=Math.PI/180,i=h.i;let pr=inp?inp.pr:0,br=inp?inp.br:0,ta=inp?inp.ta:0,cfi=false;
+  if(i===2&&h.ph===0){cfi=true;const o=wkAuto(s,{hdg:0,bmax:8,pt:h.tm<h.delay?s.pit:22,prate:1.5,thr:0});pr=Math.max(-o.prate,Math.min(o.prate,(o.tp-s.pit)*3));br=(o.tb-s.bnk)*2.5;ta=0;}
+  if(i===0){pr+=(Math.random()-.5)*5;br+=(Math.random()-.5)*14;}
+  if(s.stalled)pr-=4;
+  s.bnk=Math.max(-30,Math.min(30,s.bnk+br*d));s.pit=Math.max(i===3?-6:-14,Math.min(i===3?17:24,s.pit+pr*d));
+  if(i===3&&!s.gnd)s.bnk*=0.9;
+  s.thr=Math.max(0,Math.min(1,s.thr+ta*0.5*d));s.flap+=Math.max(-8*d,Math.min(8*d,s.ft-s.flap));wkStep(s,d);h.tm+=d;
+  const real=(!s.gnd&&s.al>s.ast-(h.hm||WK.HORN))||s.stalled,fake=i===0&&h.ev.some(e=>h.tm>=e[0]&&h.tm<e[1]),on=real||fake;
+  if(on&&!h.horn){h.win.push({t:h.tm,p:s.pit,dev:0,top:s.pit,alt:s.alt,drop:0});if(i===2&&h.ph===0){h.ph=1;h.on={t:h.tm,p:s.pit,alt:s.alt,minP:s.pit,minA:s.alt,pwrT:null,offT:null};}}
+  h.horn=on;if(on){h.hornT+=d;h.sound=true;}else h.sound=false;
+  if(i===3&&h.win.length&&!s.gnd){const f=h.fl||(h.fl={top:s.pit,drop:0,alt:h.win[0].alt});if(s.pit>f.top)f.top=s.pit;if(f.top-s.pit>f.drop)f.drop=f.top-s.pit;}   // any nose-down after the first horn, even if the push silences it
+  const w=h.win[h.win.length-1];if(w&&h.tm-w.t<(i===0?4:99)){const dv=Math.abs(s.pit-w.p);if(dv>w.dev)w.dev=dv;if(s.pit>w.top)w.top=s.pit;if(w.top-s.pit>w.drop&&!s.gnd)w.drop=w.top-s.pit;}
+  const da=Math.abs(s.alt-h.a0),dk=Math.abs(wkKt(s)-h.k0);if(da>h.mxA)h.mxA=da;if(dk>h.mxK)h.mxK=dk;if(s.stalled)h.stall=true;
+  if(i===2&&h.ph===1){const o=h.on;if(s.pit<o.minP)o.minP=s.pit;if(s.alt<o.minA)o.minA=s.alt;if(o.pwrT===null&&s.thr>=0.9)o.pwrT=h.tm-o.t;if(!on&&o.offT===null)o.offT=h.tm-o.t;if(on)o.offT=null;
+    if((o.offT!==null&&h.tm-o.t-o.offT>2&&s.thr>=0.9&&wkVs(s)>-50)||h.tm-o.t>14)return hdEnd(h);}
+  if(i===1&&(h.stall||h.hornT>=15))return hdEnd(h);
+  if(i===3&&s.gnd)return hdEnd(h);
+  if(s.alt<WK.FE+300&&i!==3)return hdEnd(h,'Too low.');
+  if(h.tm>=h.end)return hdEnd(h);h.cfi=cfi;}
+function hdEnd(h,why){const s=h.s,i=h.i,r={why,rows:[],ok:!why,tip:''};const row=(a,b,ok)=>{r.rows.push([a,b,ok]);if(!ok)r.ok=false;};
+  if(i===0){const mx=h.win.reduce((m,w)=>Math.max(m,w.dev),0);row('Horns heard',String(h.win.length),true);row('Biggest pitch move during a horn',mx.toFixed(1)+'\u00B0',mx<=2);row('Altitude',Math.round(h.mxA)+' ft off',h.mxA<=50);row('Airspeed',Math.round(h.mxK)+' kt off',h.mxK<=5);
+    r.tip=mx>2?'You moved the yoke '+mx.toFixed(1)+' degrees for a sound. Next rep: eyes to the airspeed first, read it out loud, then decide.':'Still hands. The horn was noise and you treated it as information. Do it again until it is boring.';}
+  else if(i===1){row('Time with the horn on',h.hornT.toFixed(0)+' s',h.hornT>=15);row('Stalled',h.stall?'yes':'no',!h.stall);row('Altitude',Math.round(h.mxA)+' ft off',h.mxA<=60);
+    r.tip=h.stall?'It broke. The horn gave you 5 to 10 knots of notice and you spent all of it. Hold the pitch where the horn starts.':h.hornT<15?'You kept backing away from it. Let the horn stay on and fly normally underneath it.':'Fifteen seconds with the horn on and the airplane flew fine. That is all the horn means: you are near the edge, not over it.';}
+  else if(i===2){const o=h.on;if(!o){r.ok=false;r.why=why||'The horn never came on.';}else{const drop=o.p-o.minP,loss=o.alt-o.minA;
+    row('Stalled',h.stall?'yes':'no',!h.stall);row('Nose lowered',drop.toFixed(1)+'\u00B0',drop>=2&&drop<=9);row('Altitude lost',Math.round(loss)+' ft',loss<=120);row('Full power',o.pwrT===null?'never':o.pwrT.toFixed(1)+' s',o.pwrT!==null&&o.pwrT<=4);row('Horn off',o.offT===null?'still on':o.offT.toFixed(1)+' s',o.offT!==null);
+    r.tip=h.stall?'Too little, too late: it stalled. Reduce angle of attack first, the moment you have called the horn.':drop>9?'Over-push: '+drop.toFixed(0)+' degrees nose-down for a warning. The horn clears with a few degrees. The dive is what costs the altitude.':loss>120?'Recovered, but '+Math.round(loss)+' ft went with it. Less pitch change, power sooner.':o.pwrT===null||o.pwrT>4?'Angle of attack was right. Power was late.':'Measured: a few degrees, power, done. That is the response to keep.';}}
+  else{const t=s.td||{vs:999,pit:0,kt:0},w=h.fl;row('Horn before touchdown',w?'yes, at '+Math.round(w.alt-WK.FE)+' ft':'no',true);row('Push after the horn',w?w.drop.toFixed(1)+'\u00B0':'n/a',!w||w.drop<=1.5);row('Touchdown sink',Math.round(t.vs)+' fpm',t.vs<=350);row('Touchdown pitch',(t.pit>=0?'+':'')+t.pit.toFixed(0)+'\u00B0',t.pit>=6);
+    r.tip=w&&w.drop>1.5?'The horn came on and the nose went down '+w.drop.toFixed(1)+' degrees, a few feet up. In the flare the horn means keep doing what you are doing.':t.vs>350?'It dropped in. Round out a little earlier and keep the back pressure coming.':t.pit<6?'Flat. Keep holding it off: the horn is expected here.':'Horn on, yoke still coming back, mains first. Exactly right.';}
+  h.res=r;h.sound=false;try{hs(sc.hd,r.ok);}catch(e){}}
+function updHDS(){if(J('ArrowUp')){hdSel=(hdSel+HD.length-1)%HD.length;sN();}if(J('ArrowDown')){hdSel=(hdSel+1)%HD.length;sN();}
+  if(J('x')||J('Enter')){sS();hd=hdNew(hdSel);st=S.HDF;if(typeof tiltZero==='function')tiltZero();}if(J('Shift')){st=S.ME;sN();}}
+function drawHDS(){cls();hdr('HORN DRILL','STALL WARNING');HD.forEach((q,i)=>sRow((i+1)+' '+q.n,2,14+i*14,156,hdSel===i));
+  bx(2,72,156,58,P.pn,P.bd2);wrap(HD[hdSel].t,150,5).slice(0,5).forEach((l,i)=>tx(l,5,74+i*7,P.cy,5));
+  wrap('The horn is 5 to 10 kt of notice (POH 4.7). It asks for a look and a measured answer, not a jerk. Turn the sound up.',150,4).slice(0,3).forEach((l,i)=>tx(l,5,112+i*6,P.t2,4));ftr('SEL:MENU','A:GO');}
+function updHDF(){const h=hd;if(!h)return;if(J('Shift')){st=S.HDS;sN();return;}
+  if(h.res){if(J('x')||J('Enter')){sS();hd=hdNew(h.i);}return;}
+  if(h.card){if(J('x')||J('Enter')){sS();h.card=false;try{ea();}catch(e){}}return;}
+  const d=Math.min(0.05,fldt*SET.practiceSpeed);if(d<=0)return;let pr=0,br=0;
+  if((SET.joystick||SET.tilt)&&joy.active){pr=(SET.joyInvert?-joy.y:joy.y)*7;br=joy.x*25;}else{if(kd['ArrowDown'])pr=5;else if(kd['ArrowUp'])pr=-5;if(kd['ArrowRight'])br=15;else if(kd['ArrowLeft'])br=-15;}
+  hdStep(h,d,{pr,br,ta:(kd['x']?1:0)-(kd['z']?1:0)});if(h.sound&&!h.res){try{stallHorn();}catch(e){}}}
+function drawHDF(){const h=hd;if(!h)return;cls();const q=HD[h.i],s=h.s;
+  if(h.res){const r=h.res;hdr('HORN DRILL \u00B7 '+q.n,'');bx(2,14,156,14,P.bar,r.ok?P.gn:P.am);tc(r.ok?'MEASURED':'NOT YET',17,r.ok?P.gn:P.am,7);let y=33;
+    if(r.why){tx(r.why,5,y,P.rd,5);y+=8;}r.rows.forEach(x=>{tx(x[0],5,y,P.t2,5);tx(x[1],155,y,x[2]?P.gn:P.rd,5,'right');y+=8;});
+    wrap(r.tip,150,5).slice(0,5).forEach((l,i)=>tx(l,5,y+4+i*7,P.cy,5));tx('Training targets, not ACS tolerances.',5,124,P.t3,4);ftr('SEL:DRILLS','A:AGAIN');return;}
+  if(h.card){hdr('HORN DRILL',q.n);let y=17;wrap(q.t,150,6).slice(0,7).forEach(l=>{tx(l,5,y,P.wh,6);y+=8;});y+=4;tx('TO PASS',5,y,P.am,5);y+=8;wrap(q.pass,150,5).slice(0,4).forEach(l=>{tx(l,5,y,P.t2,5);y+=7;});ftr('SEL:BACK','A:START');return;}
+  drawPanelFPV({bnk:s.bnk,pit:s.pit,hdg:s.hdg,alt:s.alt,spd:wkKt(s),vsi:wkVs(s),vs:wkCfg(s.flap).VS},{layout:'left',stallWarning:h.horn,isDemo:!!h.cfi});
+  const rx=112,rw=46;bx(rx,0,rw,110,P.pn,h.horn?P.rd:P.bd);tx('HORN',rx+3,3,P.am,4);tx(h.horn?'ON':'off',rx+rw-3,2,h.horn?P.rd:P.t3,7,'right');
+  wkRow('IAS',String(Math.round(wkKt(s))),'stall '+Math.round(wkCfg(s.flap).VS),17,P.wh);wkRow('ALT',String(Math.round(s.alt/10)*10),Math.round(s.alt-WK.FE)+' AGL',33,P.wh);wkRow('PITCH',(s.pit>=0?'+':'')+s.pit.toFixed(0),'',49,P.wh);
+  const mg=Math.max(0,s.ast-s.al);tx('AOA MARGIN',rx+3,62,P.am,4);bx(rx+4,68,rw-8,6,P.bg,P.bd2);cx.fillStyle=mg<WK.HORN?P.rd:P.gn;cx.fillRect(rx+5,69,Math.max(0,Math.min(rw-10,(rw-10)*mg/12)),4);cx.fillStyle=P.wh;cx.fillRect(rx+5+(rw-10)*WK.HORN/12,67,1,8);
+  tx('PWR',rx+3,80,P.am,4);bx(rx+17,79,rw-21,5,P.bg,P.bd2);cx.fillStyle=P.gn;cx.fillRect(rx+18,80,Math.round((rw-23)*s.thr),3);
+  tx('HORN TIME',rx+3,90,P.am,4);tx(h.hornT.toFixed(0)+' s',rx+rw-3,89,P.wh,6,'right');tx(Math.round(h.tm)+' s',rx+rw-3,101,P.t3,4,'right');
+  bx(0,110,160,22,P.bar,h.horn?P.rd:P.bd2);
+  const m=h.i===0?(h.horn?'HORN. Airspeed? Say it. Hands still.':'Hold 70, level. Small corrections only.'):h.i===1?(h.s.stalled?'Buffet. Ease forward a little: back to the horn.':h.horn?'Good. Keep it on. Fly normally under it.':'Slower. Ease the nose up until the horn starts.'):h.i===2?(h.cfi?'CFI has it. Wait for the horn.':h.horn?'YOURS. A few degrees down. Full power.':'Hold it. Power in, altitude held.'):(h.horn&&h.s.alt-WK.FE>8?'Horn this high: hold the pitch, let it settle.':h.horn?'Horn is normal here. Keep holding it off.':'Round out. Eyes down the runway.');
+  tx(m,4,114,h.horn?P.am:P.cy,5);tx(q.n,4,123,P.t3,4);
+  bx(0,134,160,10,P.bar,P.bd);tx('SEL:BACK',3,136,P.t3,5);tx('A/B: POWER',80,136,P.t2,5,'center');}
 // ── COMMERCIAL PRIVILEGES oral pack (Turn 18) ───────────────────────
 // Sources: 14 CFR 61.23, 61.133, 91.147, 91.207, 91.213, 91.409, 119.1(e); AC 120-12A.
 const CP_Q=[
@@ -28015,6 +28426,8 @@ case S.ME:if(J('ArrowUp')){mi=(mi-1+menuItems.length)%menuItems.length;sN();if(m
   ()=>{nwMIS();st=S.MIS},          // 0 TODAY'S MISSION
   ()=>{nwACN();st=S.ACN},          // 0b ACS NUMBERS (Turn 16)
   ()=>{st=S.WKS},                  // 0b1 CFI WALK-THROUGH (Turn 21)
+  ()=>{st=S.PLS},                  // 0b2 PYLON LAB (Turn 22)
+  ()=>{st=S.HDS},                  // 0b3 HORN DRILL (Turn 22)
   ()=>{poSet.row=0;st=S.POS},      // 0b2 POWER-OFF 180 LAB (Turn 19)
   ()=>{nwDKS();st=S.DKS},          // 0c DUCK ON A POND (Turn 17)
   ()=>{st=S.BOXS},                 // 0d STAY IN THE BOX (Turn 18)
@@ -28213,6 +28626,10 @@ case S.POD:if(J('Shift')){st=S.POS;sN();break}updPOD();break;
 case S.PODR:if(J('x')||J('Enter')){if(pod.i+1>=POD_N)nwPOD();else{pod.i++;pod.tr=podTrial(pod.lvl)}st=S.POD;sS()}if(J('Shift')){st=S.POS;sN()}break;
 case S.POC:if(J('Shift')){st=S.POS;sN();break}updPOC();break;
 case S.POCR:if(J('x')||J('Enter')){nwPOC();st=S.POC;sS()}if(J('Shift')){st=S.POS;sN()}break;
+case S.PLS:updPLS();break;
+case S.PLF:updPLF();break;
+case S.HDS:updHDS();break;
+case S.HDF:updHDF();break;
 case S.WKS:updWKS();break;
 case S.WKM:updWKM();break;
 case S.WKF:updWKF();break;
@@ -28827,7 +29244,7 @@ case S.CPAE:
     const req=cpaCurReq();
     cpad.phase='execute';
     // Map playState string to state-machine enum
-    const stateMap={CMC:S.CMC,STC:S.STC,LZC:S.LZC,EPC:S.EPC,SPC:S.SPC,CMP:S.CMP};
+    const stateMap={CMC:S.CMC,STC:S.STC,LZC:S.LZC,EPC:S.EPC,SPC:S.SPC,CMP:S.CMP,WKF:S.WKF,PLF:S.PLF};
     st=stateMap[req.maneuver.playState]||S.CMC;
     sS();
   }
@@ -29665,9 +30082,9 @@ case S.CMS:
     if(cmsIdx===0){// DEMO ("I do")
       if(n==='CHANDELLE'){nwChand(true);st=S.CMD;sS()}
       else if(n==='STEEP TURNS'){nwSteep(true);st=S.STD;sS()}
-      else if(n==='LAZY 8'){nwLazy(true);st=S.LZD;sS()}
+      else if(n==='LAZY 8'){wkSel.mi=WKM.findIndex(m=>m.k==='lazy');wkGo('DEMO');sS()}// Turn 23: the old demo ended each half 260 ft low and 15 kt fast
       else if(n==='POWER-OFF 180'){nwPO180(true);st=S.CMP;sS()}
-      else if(n==='EIGHTS ON PYLONS'){nwPylon(true);st=S.EPD;sS()}
+      else if(n==='EIGHTS ON PYLONS'){pl=plNew(0,PL.WINDS[plSet.wind]);st=S.PLF;sS()}// Turn 22: PYLON LAB (the old demo failed its own rubric)
       else if(n==='STEEP SPIRAL'){nwSpiral(true);st=S.SPD;sS()}
       else if(n==='LAND ON THE MARK'){slmTarget=2;slmIsDemo=true;st=S.SLS;sS()}
     }else if(cmsIdx===1){// DECONSTRUCT ("we do")
@@ -29675,9 +30092,9 @@ case S.CMS:
     }else if(cmsIdx===2){// PRACTICE ("you do")
       if(n==='CHANDELLE'){nwChand(false);st=S.CMC;sS()}
       else if(n==='STEEP TURNS'){nwSteep(false);st=S.STC;sS()}
-      else if(n==='LAZY 8'){nwLazy(false);st=S.LZC;sS()}
+      else if(n==='LAZY 8'){wkSel.mi=WKM.findIndex(m=>m.k==='lazy');wkSel.si=4;st=S.WKM;sS()}// Turn 23
       else if(n==='POWER-OFF 180'){nwPO180();st=S.CMP;sS()}
-      else if(n==='EIGHTS ON PYLONS'){nwPylon(false);st=S.EPC;sS()}
+      else if(n==='EIGHTS ON PYLONS'){plSet.row=3;st=S.PLS;sS()}// Turn 22: PYLON LAB
       else if(n==='STEEP SPIRAL'){nwSpiral(false);st=S.SPC;sS()}
       else if(n==='LAND ON THE MARK'){slmTarget=2;slmIsDemo=false;st=S.SLS;sS()}
     }else{st=S.CM;sN()}
@@ -30127,7 +30544,7 @@ function draw(){({[S.TI]:drawTitle,[S.DI]:drawDisc,[S.ME]:drawMenu,
   [S.WM]:drawWM,[S.WMR]:drawWMR,
   [S.SS]:drawSS,[S.SSR]:drawSSR,
   [S.VS]:drawVS,[S.VSR]:drawVSR,
-  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
+  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.PLS]:drawPLS,[S.PLF]:drawPLF,[S.HDS]:drawHDS,[S.HDF]:drawHDF,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
   [S.UA]:drawUA,[S.UR]:drawUR,
   [S.CO]:drawCO,[S.CR]:drawCR,
   [S.PI]:drawPI,[S.PR]:drawPR,

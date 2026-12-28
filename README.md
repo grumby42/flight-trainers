@@ -15,6 +15,9 @@ Single-file, offline-capable HTML flight-training tools. GitHub Pages serves the
 **P/C Pocket Trainer notes**
 - Add `?selftest` to the URL to run the built-in invariant checks on-device.
 - CFI WALK-THROUGH (menu item 3): a simulated CFI takes each commercial maneuver through DEMO, STEPS, ORDER, LINKS, FULL and SOLO. Pitch, bank and angle-of-attack limits are locked until SOLO. Every step is tagged ACS, POH, AFH or TECH.
+- PYLON LAB (menu item 4): eights on pylons flown on the real geometry with wind. SEE IT cases (including the handbook's find-pivotal-altitude descent), DEMO, TRAIN, CHECK, ERRORS (the CFI makes an error, shows the symptom, then fixes it) and SPOT IT (name the cause). Ride scoring for smoothness.
+- HORN DRILL (menu item 5): four stall-warning exposure drills.
+- Lazy eight and eights on pylons in COMM. MANEUVERS and the CFI PRACTICE AREA now use the walk-through and the Pylon Lab.
 - Free flight: Settings → TILT YOKE turns the phone into a yoke. Turn it like a wheel to roll; tilt the top away from or toward you for pitch. The d-pad left/right buttons become rudder pedals.
 - This is a ground-based cognitive training aid. It does not replace flight instruction, the POH, or the ACS.
 

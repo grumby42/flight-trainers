@@ -11,6 +11,9 @@ Single-file, offline-capable HTML flight-training tools. GitHub Pages serves the
 | `compass-errors.html` | Whiskey compass errors (standalone) |
 | `pc-pocket-trainer.html` | P/C Pocket Trainer: commercial ASEL checkride prep for the PA-28-181 (FAA-S-ACS-7B, POH VB-2960) |
 | `duck-glide.html` | Duck Glide: 3-D engine-out glide and accuracy-landing game, phone tilt controlled (8 worlds, replay) |
+| `maneuver-3d-viewer.html` | Maneuver 3D viewer: lazy eight (right and left) and eights on pylons as rotatable 3D flight paths with a true-size PA-28-181 and CFI notes at each step |
+| `pivotal-altitude-sheet.html` | Pivotal altitude planning sheet for eights on pylons: upwind, crosswind, downwind and entry-heading values; prints on one page |
+| `media/` | Track animations (GIF) of the lazy eight and eights on pylons, rendered from the P/C Pocket Trainer CFI demo flights |
 
 **P/C Pocket Trainer notes**
 - Add `?selftest` to the URL to run the built-in invariant checks on-device.

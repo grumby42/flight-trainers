@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+  PIVOTAL ALTITUDE PLANNING SHEET — Eights on Pylons (ACS CA.V.E)
+  BUILD: 2026-12-28T06:43:53Z   (UTC, stamped at ship time)
+  Single offline file. No network, no libraries. Prints on one Letter page.
+  Sources: FAA-H-8083-3C (AFH) pp. 7-15 to 7-18 · FAA-S-ACS-7B Task V.E · PA-28-181 POH VB-2960
+  Tags: AFH / ACS / POH = from that document · TECH = technique · MODEL = P/C Pocket Trainer flight model
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pivotal Altitude Planning Sheet</title>
+<style>
+:root{--ink:#111820;--mut:#56616d;--line:#9aa6b2;--acc:#0b6f8a;--warn:#9a5b00;--bg:#f4f6f8;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{max-width:8.1in;margin:10px auto;background:var(--card);padding:.32in .38in;border:1px solid #d5dbe1}@media(max-width:560px){.page{padding:12px;margin:0;border:0}label{flex-wrap:wrap}}
+h1{font-size:18px;margin:0}h2{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--acc);margin:10px 0 4px;border-bottom:1.5px solid var(--acc);padding-bottom:2px}
+.sub{color:var(--mut);font-size:11px}.row{display:flex;gap:12px;flex-wrap:wrap}.col{flex:1;min-width:230px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 0;font-size:12.5px}
+input,select{font:inherit;width:92px;padding:3px 5px;border:1px solid var(--line);border-radius:3px;text-align:right;background:#fff}
+input.txt{width:150px;text-align:left}select{width:140px;text-align:left}.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid var(--line);padding:3px 6px;text-align:right}th{background:#e8eef3;font-weight:600}td:first-child,th:first-child{text-align:left}
+td.big{font-weight:700;font-size:14px}.hand td{height:23px}.hand td.f{color:var(--mut);font-size:11px;text-align:left}
+.note{font-size:11px;color:var(--mut);margin:3px 0}.tag{font-size:9.5px;color:var(--acc);font-weight:700;letter-spacing:.3px}
+.warn{color:var(--warn)}.box{border:1px solid var(--line);border-radius:4px;padding:5px 8px;margin-top:5px}
+svg{display:block;margin:0 auto}.ref td,.ref th{padding:1.5px 5px;font-size:11px}
+ul{margin:3px 0 3px 16px;padding:0}li{margin:1px 0;font-size:11.5px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}button{font:inherit;padding:4px 10px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:4px;cursor:pointer}
+.foot{font-size:9.5px;color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:3px}
+@media print{body{background:#fff;font-size:11px}.page{border:0;margin:0;max-width:none;padding:.15in .2in;zoom:.9}table{font-size:11px}li{font-size:10.5px}h2{margin:6px 0 3px}svg{height:170px}button,.noprint{display:none!important}input,select{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}@page{size:letter;margin:.25in}}
+</style></head><body><div class="page">
+<div class="bar"><div><h1>Pivotal Altitude Planning Sheet</h1><div class="sub">Eights on Pylons · ACS CA.V.E.S2 “Determine the approximate pivotal altitude” · AFH 7-15 to 7-17</div></div>
+<div class="noprint"><button onclick="window.print()">Print</button> <button onclick="blank()">Blank for hand work</button></div></div>
+
+<div class="row">
+<div class="col">
+<h2>1 · Inputs</h2>
+<label>Date / aircraft <input class="txt" id="who" placeholder="date · N-number"></label>
+<label>Units <select id="un"><option value="kt">knots (÷ 11.3)</option><option value="mph">mph (÷ 15)</option></select></label>
+<label>True airspeed for the maneuver <input id="tas" type="number" value="100" min="40" max="200"></label>
+<label>Wind direction at maneuver altitude (from, °) <input id="wd" type="number" value="270" min="0" max="360"></label>
+<label>Wind speed at maneuver altitude <input id="ws" type="number" value="10" min="0" max="60"></label>
+<label>Ground elevation at the pylons (ft MSL) <input id="el" type="number" value="900" min="-200" max="12000"></label>
+<label>Planned entry heading (°, optional) <input id="eh" type="number" placeholder="—" min="0" max="360"></label>
+<div class="note"><span class="tag">AFH 7-16</span> Wind from weather reports or other pilots; ground elevation from the sectional; maneuvering airspeed from the POH.
+<span class="tag">POH 2.3</span> PA-28-181 V<sub>O</sub>: 113 KIAS at 2,550 lb, 98 KIAS at 1,917 lb; interpolate for weights between.</div>
+<div class="note"><span class="tag">TECH</span> Use the wind near 1,000 ft AGL, not the surface wind. The formula wants groundspeed, so start from true airspeed (about 2% above indicated per 1,000 ft of density altitude).</div>
+</div>
+<div class="col">
+<h2>Wind and pylon picture</h2>
+<svg id="pic" width="250" height="196" viewBox="0 0 250 196"></svg>
+<div class="note" id="picnote"></div>
+</div></div>
+
+<h2>2 · Pivotal altitude at each position <span class="tag">AFH 7-15, 7-16</span></h2>
+<div class="tw"><table id="res"><thead><tr><th>Position in the turn</th><th>Groundspeed</th><th>GS² ÷ <span class="dv">11.3</span> = ft AGL</th><th>+ elevation = ft MSL</th><th>What you do there</th></tr></thead><tbody></tbody></table></div>
+<div class="note"><span class="tag">AFH 7-15</span> Rule of thumb: groundspeed squared, divided by 11.3 (knots) or 15 (mph), plus the MSL elevation of the ground reference.
+<span class="tag">AFH 7-16</span> “The pilot should estimate the pivotal altitude during preflight planning” and calculate it for each position: upwind, downwind and crosswind. <span class="tag">TECH</span> Crosswind groundspeed is taken as true airspeed; the exact value differs by well under a knot in these winds.</div>
+
+<div class="row">
+<div class="col">
+<h2>3 · Set-up</h2>
+<ul id="setup"></ul>
+</div>
+<div class="col">
+<h2>4 · In flight</h2>
+<ul>
+<li><span class="tag">AFH 7-17</span> Pylon moves <b>ahead</b> of the line: you are above pivotal altitude, <b>descend</b>. Pylon falls <b>behind</b>: <b>climb</b>.</li>
+<li><span class="tag">AFH 7-17</span> Correcting by the altimeter is ineffective. Hold the line of sight on the pylon; these numbers get you to the entry.</li>
+<li><span class="tag">ACS V.E</span> Bank not over 40°. Smooth, continuous corrections. No slips or skids. There is no altitude tolerance.</li>
+<li><span class="tag">AFH 7-18</span> Rudder is for coordination only, never to hold the pylon.</li>
+<li><span class="tag">TECH</span> Start the altitude change as groundspeed starts to change. When the pylon starts back toward the line, hold what you have.</li>
+<li><span class="tag">MODEL</span> In the trainer the altitude actually needed swings less than this bracket. Fly the pylon, not the extremes.</li>
+</ul>
+</div></div>
+
+<div class="row">
+<div class="col">
+<h2>5 · Work it by hand</h2>
+<table class="hand"><thead><tr><th>Position</th><th>GS</th><th>GS²</th><th>÷ <span class="dv">11.3</span> (AGL)</th><th>+ elev (MSL)</th></tr></thead><tbody>
+<tr><td class="f">Upwind · TAS − wind</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="f">Crosswind · ≈ TAS</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="f">Downwind · TAS + wind</td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="f">Entry heading · TAS ± component</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="note">Winds aloft source: ________________ &nbsp; Altimeter: ________ &nbsp; Pylon elevation: ________</div>
+</div>
+<div class="col">
+<h2>Quick table <span class="tag">GS² ÷ <span class="dv">11.3</span></span></h2>
+<table class="ref" id="ref"><thead><tr><th>GS</th><th>ft AGL</th><th>GS</th><th>ft AGL</th><th>GS</th><th>ft AGL</th></tr></thead><tbody></tbody></table>
+<div class="note"><span class="tag">AFH 7-16</span> Finding it in the air: from well above, reduce power and descend at maneuvering speed in a medium-bank turn around a pylon. The pylon’s forward movement slows and stops for an instant: that is pivotal altitude. If you go below, add power to hold airspeed and climb back.</div>
+</div></div>
+
+<div class="foot">Sheet build 2026-12-28T06:43:53Z · P/C Pocket Trainer companion · A planning aid: the ACS, AFH, POH and your instructor govern. Estimates only; winds aloft are forecasts.</div>
+</div>
+<script>
+'use strict';
+const BUILD='2026-12-28T06:43:53Z';
+const $=id=>document.getElementById(id),R=Math.PI/180;
+function num(id){const v=parseFloat($(id).value);return isFinite(v)?v:null;}
+function piv(gs,dv){return gs*gs/dv;}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function calc(){const u=$('un').value,dv=u==='mph'?15:11.3,tas=num('tas')||0,wd=((num('wd')||0)%360+360)%360,ws=Math.max(0,num('ws')||0),el=num('el')||0,eh=num('eh');
+  document.querySelectorAll('.dv').forEach(e=>e.textContent=dv);
+  const rows=[['Upwind (heading into the wind)',tas-ws,'Lowest. You descend to here as you turn into the wind.'],['Crosswind (wind off the wing)',tas,'The middle value. Passing through.'],['Downwind (wind on the tail)',tas+ws,'Highest. You climb to here as you turn downwind.']];
+  let comp=null;if(eh!=null){comp=-ws*Math.cos((eh-wd)*R);rows.push(['Entry heading '+String(Math.round(((eh%360)+360)%360)).padStart(3,'0')+'° ('+(Math.abs(comp)<0.5?'no wind component':Math.abs(comp).toFixed(0)+' '+u+' '+(comp>0?'tailwind':'headwind'))+')',tas+comp,'Be at this altitude, stable, before the roll-in.']);}
+  $('res').tBodies[0].innerHTML=rows.map((r,i)=>{const gs=Math.max(0,r[1]),a=piv(gs,dv);return '<tr'+(i===3?' style="background:#eef7fa"':'')+'><td>'+r[0]+'</td><td>'+gs.toFixed(0)+' '+u+'</td><td class="big">'+fmt(a)+'</td><td class="big">'+fmt(a+el)+'</td><td style="text-align:left;font-size:11.5px">'+r[2]+'</td></tr>';}).join('');
+  const lo=piv(Math.max(0,tas-ws),dv),hi=piv(tas+ws,dv),p1=(wd+90)%360,p2=(wd+270)%360,f3=x=>String(Math.round(x)%360).padStart(3,'0');
+  const su=['<span class="tag">AFH 7-16</span> Pylons on a line <b>perpendicular to the wind</b>: bearing <b>'+f3(Math.min(p1,p2))+'° / '+f3(Math.max(p1,p2))+'°</b> for wind from '+f3(wd)+'°. Far enough apart for 3 to 5 seconds straight and level between them.',
+    '<span class="tag">AFH 7-17</span> Enter on a diagonal so the first turn is made <b>into the wind</b>.',
+    '<span class="tag">TECH</span> Entry altitude '+(eh!=null?'<b>'+fmt(piv(Math.max(0,tas+comp),dv)+el)+' ft MSL</b> for your entry heading.':'is the value for the groundspeed on your entry heading: fill in the entry heading above.'),
+    '<span class="tag">TECH</span> Airspeed, power and trim settled 10 to 15 seconds before the pylon reaches the line.',
+    'Bracket for today: <b>'+fmt(lo+el)+' to '+fmt(hi+el)+' ft MSL</b> ('+fmt(lo)+' to '+fmt(hi)+' AGL), a spread of '+fmt(hi-lo)+' ft.'+(lo<600?' <span class="warn">Upwind value is below 600 ft AGL: check obstacles, terrain and your emergency-landing options.</span>':'')];
+  $('setup').innerHTML=su.map(x=>'<li>'+x+'</li>').join('');
+  // quick table
+  const g0=u==='mph'?85:75,cells=[];for(let i=0;i<15;i++){const g=g0+i*5;cells.push([g,fmt(piv(g,dv))]);}
+  let h='';for(let r=0;r<5;r++){h+='<tr>';for(let c=0;c<3;c++){const q=cells[r+c*5];h+='<td>'+q[0]+'</td><td>'+q[1]+'</td>';}h+='</tr>';}$('ref').tBodies[0].innerHTML=h;
+  draw(wd,ws,eh,u);}
+function draw(wd,ws,eh,u){const cx=125,cy=98,r=78,P=(b,d)=>[cx+Math.sin(b*R)*d,cy-Math.cos(b*R)*d];let s='';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#9aa6b2"/>';
+  [['N',0],['E',90],['S',180],['W',270]].forEach(q=>{const p=P(q[1],r+10);s+='<text x="'+p[0]+'" y="'+(p[1]+4)+'" font-size="11" text-anchor="middle" fill="#56616d">'+q[0]+'</text>';});
+  // wind arrow: from wd toward wd+180, drawn across the top of the circle
+  const a=P(wd,r-6),b=P(wd,r-46),ah=10,an=(wd+180)*R,hx=Math.sin(an),hy=-Math.cos(an);
+  s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#0b6f8a" stroke-width="3"/>';
+  s+='<polygon points="'+[b[0]+hx*ah,b[1]+hy*ah,b[0]-hy*5,b[1]+hx*5,b[0]+hy*5,b[1]-hx*5].join(',')+'" fill="#0b6f8a"/>';
+  const wl=P(wd,r-20);s+='<text x="'+(wl[0]+hy*-16)+'" y="'+(wl[1]+hx*16+4)+'" font-size="10" text-anchor="middle" fill="#0b6f8a">wind</text>';
+  // pylons on the line perpendicular to the wind
+  const p1=P(wd+90,34),p2=P(wd+270,34);s+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="#9aa6b2" stroke-dasharray="4 3"/>';
+  [p1,p2].forEach((p,i)=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#9a5b00"/><text x="'+p[0]+'" y="'+(p[1]+3.5)+'" font-size="8" text-anchor="middle" fill="#fff">'+(i+1)+'</text>';
+    s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="24" fill="none" stroke="#111820" stroke-width="1"/>';
+  });
+  if(eh!=null){const e0=P(eh+180,r-4),e1=P(eh+180,r-34),ex=Math.sin(eh*R),ey=-Math.cos(eh*R);s+='<line x1="'+e0[0]+'" y1="'+e0[1]+'" x2="'+e1[0]+'" y2="'+e1[1]+'" stroke="#111820" stroke-width="2"/><polygon points="'+[e1[0]+ex*8,e1[1]+ey*8,e1[0]-ey*4,e1[1]+ex*4,e1[0]+ey*4,e1[1]-ex*4].join(',')+'" fill="#111820"/>';
+    const el=P(eh+180,r-18);s+='<text x="'+(el[0]-ey*18)+'" y="'+(el[1]+ex*18+3)+'" font-size="9.5" text-anchor="middle" fill="#111820">entry</text>';}
+  $('pic').innerHTML=s;
+  const f3=x=>String(Math.round(x)%360).padStart(3,'0');
+  $('picnote').innerHTML='North up. Wind from '+f3(wd)+'° at '+ws+' '+u+'. Pylon line '+f3((wd+90)%360)+'° / '+f3((wd+270)%360)+'°. Heading into the wind is the lowest point of each turn; wind on the tail is the highest. Loop size and spacing are not to scale.';}
+function blank(){['tas','wd','ws','el','eh','who'].forEach(id=>$(id).value='');$('res').tBodies[0].innerHTML=['Upwind','Crosswind','Downwind','Entry heading'].map(n=>'<tr style="height:24px"><td>'+n+'</td><td></td><td></td><td></td><td></td></tr>').join('');$('setup').innerHTML='<li>Pylon line (perpendicular to wind): ______° / ______°</li><li>Entry heading: ______° &nbsp; Entry altitude: ________ ft MSL</li><li>Bracket: ________ to ________ ft MSL</li>';$('pic').innerHTML='<circle cx="125" cy="98" r="78" fill="none" stroke="#9aa6b2"/><text x="125" y="14" font-size="11" text-anchor="middle" fill="#56616d">N</text><text x="125" y="190" font-size="9.5" text-anchor="middle" fill="#56616d">Sketch the wind, the pylon line and your entry</text>';$('picnote').textContent='';}
+['un','tas','wd','ws','el','eh'].forEach(id=>$(id).addEventListener('input',calc));calc();
+</script></body></html>

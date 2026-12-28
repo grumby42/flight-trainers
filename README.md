@@ -14,6 +14,7 @@ Single-file, offline-capable HTML flight-training tools. GitHub Pages serves the
 
 **P/C Pocket Trainer notes**
 - Add `?selftest` to the URL to run the built-in invariant checks on-device.
+- CFI WALK-THROUGH (menu item 3): a simulated CFI takes each commercial maneuver through DEMO, STEPS, ORDER, LINKS, FULL and SOLO. Pitch, bank and angle-of-attack limits are locked until SOLO. Every step is tagged ACS, POH, AFH or TECH.
 - Free flight: Settings → TILT YOKE turns the phone into a yoke. Turn it like a wheel to roll; tilt the top away from or toward you for pitch. The d-pad left/right buttons become rudder pedals.
 - This is a ground-based cognitive training aid. It does not replace flight instruction, the POH, or the ACS.
 

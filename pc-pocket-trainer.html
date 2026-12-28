@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-28T07:19:36Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-28T07:38:57Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-28T07:19:36Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-28T07:38:57Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -1440,11 +1440,12 @@ const S={TI:0,DI:1,ME:2,
   PT:507,PTR:508,P8S:509,P8:510,P8R:511,SRC:512,// TOOLBOX, FLY THE 180, SOURCES (Turn 20)
   WKS:513,WKM:514,WKF:515,WKO:516,// CFI WALK-THROUGH (Turn 21)
   PLS:517,PLF:518,HDS:519,HDF:520,// PYLON LAB, HORN DRILL (Turn 22)
+  NVS:521,NVQ:522,// DIVERT + LOST (Turn 26)
   CMCR:248,  // Chandelle result / debrief (rubric + CFI notes)
   SE:240,ST:241,
   SBD:250};
 let st=S.TI,mi=0,si=0,ft=0,streak=0,best=0;
-let sc={wk:{c:0,t:0},pl:{c:0,t:0},hd:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
+let sc={wk:{c:0,t:0},pl:{c:0,t:0},hd:{c:0,t:0},nv:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
 function tC(){let s=0;for(const k in sc)s+=sc[k].c;return s}function tT(){let s=0;for(const k in sc)s+=sc[k].t;return s}function hs(m,ok){m.t++;if(ok){m.c++;streak++;if(streak>best)best=streak;sO()}else{streak=0;sX()}}
 let asd={},ud={},cd={},pd={},psd={},atd={},wxd={},vsd={},wmd={},amd={},lgd={},rsd={},ssd={},emd={},wbd={},cmd={},xcd={},edd={},eod={},scd={},cgd={},cfd={},aed={},eid={},sad={},crd={},sfd={},wtd={},atcd={},cpad={};
 let fldt=0,fllt=0;
@@ -18934,6 +18935,7 @@ const menuItems=[
   {l:'CFI WALK-THROUGH',d:'\u2708 Step, chain, full. Limits locked',s:'wk'},
   {l:'PYLON LAB',d:'\u2708 Eights on pylons: see it, fly it',s:'pl'},
   {l:'HORN DRILL',d:'\u2708 Stall horn: measured, not startled',s:'hd'},
+  {l:'DIVERT + LOST',d:'\u2605 VI.C, VI.D: numbers, decisions',s:'nv'},
   {l:'POWER-OFF 180 LAB',d:'\u2708 High/low, fast/slow: call it, fly it',s:'poc'},
   {l:'DUCK ON A POND',d:'\u2708 Spot landing: eyes, energy, float',s:'dk'},
   {l:'STAY IN THE BOX',d:'\u2708 Hand-fly inside ACS tolerances',s:'box'},
@@ -19033,6 +19035,12 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 26: DIVERT + LOST ──
+  {const R=Math.PI/180;let okM=true;for(let n=0;n<200;n++){const s=nvScenario();let h=s.crs;for(let k=0;k<30;k++){const tx_=NV.TAS*Math.sin(h*R)-s.wspd*Math.sin(s.wdir*R),ty_=NV.TAS*Math.cos(h*R)-s.wspd*Math.cos(s.wdir*R);let e=s.crs-Math.atan2(tx_,ty_)/R;while(e>180)e-=360;while(e<-180)e+=360;h+=e;}
+     const gs=Math.hypot(NV.TAS*Math.sin(h*R)-s.wspd*Math.sin(s.wdir*R),NV.TAS*Math.cos(h*R)-s.wspd*Math.cos(s.wdir*R));if(Math.abs(((s.hdg-h)%360+540)%360-180)>0.6||Math.abs(gs-s.gs)>0.6||Math.abs(s.ete-s.dist/gs*60)>0.2)okM=false;}
+   ok(okM,'divert drill: heading, groundspeed and time agree with an independent wind-triangle solve (200 scenarios)');
+   let okQ=true;for(let n=0;n<60;n++){nvDivert().concat(nvLost()).forEach(x=>{if(x.o.length!==4||new Set(x.o).size!==4||x.c<0||x.c>3)okQ=false;});}
+   ok(okQ&&NV_LOST.length>=12&&menuItems.findIndex(m=>m.s==='nv')===5,'divert + lost: four distinct options per question, 12 lost-procedure items, menu entry in place');}
   // ── Turn 25: stall variations, practice-area pool, chandelle / steep-turn routing ──
   {const fly=(k,v,dir)=>{const m=cpaWkM(k,v),R=wkStart(m,'DEMO',{dir,fast:true});R.card=null;wkEnter(R,0);let n=0,broke=false,mb=0;while(!R.res&&n++<20000){wkTick(R,0.05,null);if(R.s.stalled)broke=true;mb=Math.max(mb,Math.abs(R.s.bnk));}return {ok:!!(R.res&&R.res.ok)&&R.w.flag.length===0,broke,mb};};
    const a=fly('poff','LEFT TURN, FIRST CUE',-1),b=fly('pon','RIGHT TURN, FULL BREAK',1),c=fly('pon','STRAIGHT, FIRST CUE',1);
@@ -21752,6 +21760,7 @@ const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane.
  ['LIMITS',['A study aid. Not an FAA-approved training device. No loggable time.','Flight models are simplified teaching MODELS. Never use them for performance planning.','Pass rules that are not in the ACS are labelled "training target".','Where a drill follows the owner\'s instructor\'s technique, it says so. Your instructor and the POH come first.','Reviewer comments shown in project notes are simulated, not from real people.']],
  ['WALK-THROUGH',['CFI WALK-THROUGH: step order comes from the ACS-7B skill elements, the POH checklists (4.5i, 4.5m, 4.5n, 3.5b) and AFH-3C chapters 5, 7, 9, 10 and 18.','TECH on a step marks technique the FAA and Piper do not specify. Your CFI decides those.','The lock stops pitch, bank and angle of attack at the step limit. Rudder is not modeled: yaw is always coordinated, so rudder is a spoken cue only.','MODEL choices: 105 kt entries, 125 kt emergency descent, chandelle and lazy-eight pitch values, 60 kt slow flight.']],
  ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
+ ['NAV DRILLS',['DIVERT + LOST follows ACS VI.C and VI.D. The ACS asks for a reasonable estimate of heading, groundspeed, time and fuel and sets no tolerance for it.','The 60 / TAS crosswind rule, the 5 Cs and the order of work are technique (TECH). TAS 110 kt and 10 gph are round drill figures, not POH numbers.','Divert fields are invented names. Directions are treated as magnetic throughout.']],
  ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
  ['CHECK IT',['Add ?selftest to the address to run the built-in checks on this device.','Maneuver content was checked against ACS-7B, POH VB-2960 and AFH-3C on 2026-12-27. Regulation questions were last compared with the eCFR on 2026-11-27: 61.133, 91.147, 91.207, 91.409. Rules change: check the current text.','Found an error? The POH, ACS and CFR are right and this file is wrong.','BUILD '+(typeof BUILD!=='undefined'?BUILD:'')]]];
 function drawSRC(){cls();const p=SRC_PG[srcPg];hdr('SOURCES & LIMITS',(srcPg+1)+'/'+SRC_PG.length+' '+p[0]);let y=16;
@@ -22215,7 +22224,7 @@ function wkStallM(kind,o){o=o||{};const bank=o.bank||0,first=!!o.first,T=bank>0,
     if(phase){const isCall=x.n==='CALL THE WARNING',isRed=x.n==='REDUCE ANGLE OF ATTACK',isBreak=x.n==='TO THE BREAK';
       y.tick=chain(x.tick,(s,w)=>{if(s.stalled)w.broke=true;});
       if(T&&!isRed){y.c=wrapC(x.c);y.lk=wrapL(x.lk);}
-      if(!seenStall){seenStall=true;if(T){y.n=(off?'IDLE, NOSE UP, ':'PITCH UP, ')+bank+' BANK';y.say=(off?'Throttle idle. ':'')+'Roll into '+bank+' of bank and hold it while the nose keeps coming up.';y.src=ref+'.S5,S6';y.ok=(s,w)=>wkHorn(s)&&Math.abs(s.bnk)>=bank-6&&(!off||s.thr<=0.03);}}
+      if(!seenStall){seenStall=true;if(T){y.n=(off?'IDLE, NOSE UP, ':'PITCH UP, ')+bank+' BANK';y.say=(off?'Throttle idle. ':'')+'Roll into '+bank+' of bank and hold it while the nose keeps coming up.';y.src=ref+'.S5,S6';y.ok=(s,w)=>wkHorn(s)&&(!off||s.thr<=0.03);/* bank is graded at the cue or the stall, not required to pass the step */}}
       if(first){y.stall=false;}
       if(isCall){y.say=first?'There is the horn: the first indication. Call it, stall warning. You recover from here.':T?'There is the horn. Say it out loud: stall warning. Hold the bank, ball centered.':x.say;y.src=ref+'.S7';
         y.done=chain(x.done,(s,w)=>{w.aW=s.alt;w.aMin=s.alt;if(T&&first)bankFlag(s,w,'the first cue');});}
@@ -22870,6 +22879,68 @@ function drawHDF(){const h=hd;if(!h)return;cls();const q=HD[h.i],s=h.s;
   const m=h.i===0?(h.horn?'HORN. Airspeed? Say it. Hands still.':'Hold 70, level. Small corrections only.'):h.i===1?(h.s.stalled?'Buffet. Ease forward a little: back to the horn.':h.horn?'Good. Keep it on. Fly normally under it.':'Slower. Ease the nose up until the horn starts.'):h.i===2?(h.cfi?'CFI has it. Wait for the horn.':h.horn?'YOURS. A few degrees down. Full power.':'Hold it. Power in, altitude held.'):(h.horn&&h.s.alt-WK.FE>8?'Horn this high: hold the pitch, let it settle.':h.horn?'Horn is normal here. Keep holding it off.':'Round out. Eyes down the runway.');
   tx(m,4,114,h.horn?P.am:P.cy,5);tx(q.n,4,123,P.t3,4);
   bx(0,134,160,10,P.bar,P.bd);tx('SEL:BACK',3,136,P.t3,5);tx('A/B: POWER',80,136,P.t2,5,'center');}
+// \u2500\u2500 DIVERT + LOST (Turn 26) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// ACS CA.VI.C Diversion and CA.VI.D Lost Procedures. Two decision drills, no flying.
+// DIVERT: a generated scenario worked in the order you would work it in the airplane: turn first (S6), then a
+// reasonable estimate of heading, groundspeed, time and fuel (S2), then the judgment items (S1, S4, S5).
+// LOST: questions keyed to VI.D skills S1-S5 and risk items R3, R4.
+// Rules of thumb here are technique (TECH). The ACS asks for a "reasonable estimate"; it sets no numeric tolerance for it.
+const NV={TAS:110,GPH:10,N:6};
+let nvSel=0,nv=null;
+const nvR5=x=>Math.round(x/5)*5,nv3=x=>String(((Math.round(x)%360)+360)%360||360).padStart(3,'0');
+function nvScenario(){const crs=ri(1,72)*5,dist=ri(4,16)*2+ri(0,1),wdir=ri(1,36)*10,wspd=[8,10,12,15,18,20,25][ri(0,6)],R=Math.PI/180,a=(wdir-crs)*R;
+  const xw=wspd*Math.sin(a),hw=wspd*Math.cos(a),wca=Math.asin(Math.max(-1,Math.min(1,xw/NV.TAS)))/R,hdg=crs+wca,gs=NV.TAS*Math.cos(wca*R)-hw,ete=dist/gs*60,fuel=ete/60*NV.GPH;
+  return {crs,dist,wdir,wspd,xw,hw,wca,hdg,gs,ete,fuel,name:['ALPHA MUNI','BRAVO COUNTY','CEDAR FIELD','DELTA REGIONAL','ECHO VALLEY','FOX RIVER'][ri(0,5)]};}
+function nvPick(cor,cands,fmt,minGap){const out=[cor];for(const c of cands){if(out.length>=4)break;if(out.every(o=>Math.abs(o-c)>=minGap)&&c>0)out.push(c);}let k=1;while(out.length<4){const c=cor+(k%2?1:-1)*minGap*(1+Math.ceil(k/2));k++;if(c>0&&out.every(o=>Math.abs(o-c)>=minGap))out.push(c);}
+  const lab=out.map(fmt),sh=shuf(lab);return {o:sh,c:sh.indexOf(lab[0])};}
+const NV_JUDGE=[
+ {q:'Which makes a divert field SUITABLE?',a:'Runway long enough, weather at or above your minimums, fuel or services you need, and reachable with reserve',d:['It is the closest airport, whatever its runway','It has a control tower','It is the one you have landed at before'],e:'ACS VI.C.S1, R4. Closest is only one factor. Check length, surface, weather, fuel and what is between you and it.'},
+ {q:'On the way to the divert field, what do you update?',a:'Its current weather and NOTAMs, using what is aboard: ATIS/AWOS, FSS, ATC, datalink weather',d:['Nothing: the forecast from the briefing is enough','Only the altimeter setting','Only the destination you are no longer going to'],e:'ACS VI.C.S4, S5, R5. Use every resource in the airplane. Datalink weather has a delay: confirm with the field\u2019s own broadcast.'},
+ {q:'You have the numbers. Who needs to know you are diverting?',a:'ATC or FSS: amend or cancel flight following and any flight plan, and say your new destination',d:['Nobody, VFR needs no notification','Only your passengers','Only the original destination\u2019s FBO'],e:'ACS VI.C.R5, K2. An open VFR flight plan to the old destination starts a search if you never arrive. Tell someone.'},
+ {q:'While working the divert, what does the ACS hold you to?',a:'Altitude within 100 ft and heading within 10 degrees',d:['Altitude within 200 ft and heading within 20','Nothing while you are planning','Airspeed within 5 kt only'],e:'ACS VI.C.S3. Fly first. Work the numbers in short looks, not one long stare at the chart.'}];
+function nvDivert(){const s=nvScenario(),L='To '+s.name+': '+nv3(s.crs)+'\u00B0 at '+s.dist+' nm. Wind '+nv3(s.wdir)+' at '+s.wspd+'. TAS '+NV.TAS+', '+NV.GPH+' gph. ',Q=[];
+  const side=s.xw>0?'right':'left',per=(60/NV.TAS),xa=Math.abs(s.xw),ha=Math.abs(s.hw);
+  {const a='Turn to about '+nv3(nvR5(s.crs))+' now, note the time, then refine the numbers',o=shuf([a,'Work out the exact heading, time and fuel, then turn','Circle here until the plan is complete','Hold the old course while you plan']);
+   Q.push({q:'Destination is below minimums. Divert '+L.charAt(0).toLowerCase()+L.slice(1,L.indexOf('.')+1)+' What first?',o,c:o.indexOf(a),e:'ACS VI.C.S6: promptly divert toward the destination. Turn, time, then tidy up. Every minute on the old heading is a minute the wrong way.'});}
+  {const cor=nvR5(s.hdg),p=nvPick(cor,[nvR5(s.crs-s.wca*2+(Math.abs(s.wca)<3?10:0)),nvR5(s.crs+(Math.abs(s.wca)<3?-10:0)),cor+15,cor-15],x=>nv3(x)+'\u00B0',5);
+   Q.push({q:L+'Heading to fly?',o:p.o,c:p.c,e:'Crosswind about '+Math.round(xa)+' kt from the '+side+'. At '+NV.TAS+' kt each '+(1/per).toFixed(1)+' kt of crosswind is about 1 degree (60 / TAS): '+Math.round(Math.abs(s.wca))+'\u00B0 '+(xa<1?'':'into the wind, to the '+side)+'. Heading '+nv3(cor)+'. TECH.'});}
+  {const cor=nvR5(s.gs),p=nvPick(cor,[nvR5(NV.TAS+s.hw),NV.TAS,cor+15,cor-15],x=>x+' kt',5);
+   Q.push({q:L+'Groundspeed?',o:p.o,c:p.c,e:(ha<2?'Almost no head or tail wind.':'About '+Math.round(ha)+' kt of '+(s.hw>0?'headwind: subtract it.':'tailwind: add it.'))+' TAS '+NV.TAS+' gives about '+cor+' kt. A headwind hurts more than you expect; a tailwind helps less.'});}
+  {const cor=Math.round(s.ete),p=nvPick(cor,[Math.round(s.dist/NV.TAS*60*(s.hw>0?0.8:1.25)),Math.round(cor*1.5),Math.round(cor*0.6),cor+6],x=>x+' min',Math.max(2,Math.round(cor*0.15)));
+   Q.push({q:L+'Time en route at about '+nvR5(s.gs)+' kt?',o:p.o,c:p.c,e:nvR5(s.gs)+' kt is '+(nvR5(s.gs)/60).toFixed(1)+' nm a minute. '+s.dist+' nm takes about '+cor+' minutes. Add it to the time you noted for your ETA.'});}
+  {const cor=Math.round(s.fuel*2)/2,p=nvPick(cor,[cor*2,Math.round(cor*0.5*2)/2,cor+1.5,cor+3],x=>x.toFixed(1)+' gal',Math.max(0.5,Math.round(cor*0.2*2)/2));
+   Q.push({q:L+'Fuel to get there in '+Math.round(s.ete)+' min?',o:p.o,c:p.c,e:NV.GPH+' gph is 1 gallon every '+(60/NV.GPH)+' minutes: about '+cor.toFixed(1)+' gal. Now compare with what is in the tanks less your reserve. Use your own planning burn; '+NV.GPH+' gph is a round figure for this drill.'});}
+  {const j=NV_JUDGE[ri(0,NV_JUDGE.length-1)],o=shuf([j.a].concat(j.d));Q.push({q:j.q,o,c:o.indexOf(j.a),e:j.e});}
+  return Q;}
+const NV_LOST=[
+ {q:'You are no longer sure where you are. First?',a:'Fly the airplane: hold heading and altitude, note the time, climb if it is safe and legal to',d:['Descend to read road signs','Start turning to look for something familiar','Speed up to cover more ground'],e:'ACS VI.D.S2. Height gives you a wider view and better radio, navaid and radar reach. Wandering turns make the search area bigger.'},
+ {q:'Last sure checkpoint was 12 minutes ago. Groundspeed about 110 kt. How far have you gone?',a:'About 22 nm',d:['About 12 nm','About 30 nm','About 44 nm'],e:'ACS VI.D.S1, R3. 110 kt is about 1.8 nm a minute. Draw that distance along your heading from the last fix: you are near there, inside a circle of error.'},
+ {q:'No GPS. Which gives you a position FIX?',a:'Two VOR radials crossed on the chart',d:['One VOR radial','A heading and an airspeed','The time since takeoff'],e:'ACS VI.D.S1, K1. One radial is only a line you are somewhere along. A second line (another radial, DME, or a landmark) makes it a point.'},
+ {q:'Which landmark is worth flying to?',a:'A large lake, a river bend or an interstate junction you can match on the chart',d:['A farm pond','A gravel county road','A lone barn'],e:'ACS VI.D.S3. Prominent means big, unique and charted. Go from the ground to the chart: find it outside first, then confirm it on the chart.'},
+ {q:'Who can help, and how do you reach them?',a:'Any ATC facility or Flight Service; 121.5 if you have no frequency. Say you are unsure of your position',d:['Only your destination tower','Nobody, unless you first declare an emergency','Only the CTAF of the nearest airport'],e:'ACS VI.D.S4, K2. A radar facility can identify you and give a position or vectors. Asking early is the professional move, not a failure.'},
+ {q:'Still unsure of position. Fuel is down to 45 minutes and daylight is going. Now?',a:'Declare an emergency, squawk 7700, and accept vectors to the nearest suitable airport',d:['Keep searching until the fuel light comes on','Land in a field immediately','Climb and wait for someone to call you'],e:'ACS VI.D.R4: know when to seek help or declare in a deteriorating situation. Low fuel plus lost plus darkness is that situation.'},
+ {q:'ATC puts you 12 nm from an airport with fuel. Your destination is 40 nm further and you have about 50 minutes of fuel. Course of action?',a:'Land at the near airport, refuel and regroup',d:['Press on: 40 nm is only about 25 minutes','Go back to where you departed','Orbit and recompute everything first'],e:'ACS VI.D.S5: select an appropriate course of action. 25 minutes of flying on 50 minutes of fuel leaves under a 30-minute reserve, after a navigation error you have not yet explained.'},
+ {q:'Which habit makes getting lost less likely and quicker to fix?',a:'Writing down the time over each checkpoint',d:['Following roads instead of a planned course','Flying lower to see more detail','Leaving the heading bug wherever it was'],e:'ACS VI.D.R3. A time over a known point is what lets you work forward by heading and groundspeed when the picture stops matching.'},
+ {q:'A memory aid for lost procedures?',a:'Climb, Communicate, Confess, Comply, Conserve',d:['Climb, Circle, Call, Cancel, Continue','Check, Cruise, Call, Climb, Commit','Confess, Circle, Conserve, Continue, Call'],e:'A common memory aid (TECH), in line with ACS VI.D.S2, S4. Conserve means fuel: a lower power setting, leaned, while you sort it out.'},
+ {q:'Visibility ahead is dropping and nothing matches the chart. Best choice?',a:'Turn back toward where the weather and your position were last known good',d:['Press on; the destination must be close','Descend to stay under it','Climb through the layer to get on top'],e:'ACS VI.D.S5, R4. Lost and losing visibility together is how VFR-into-IMC accidents start. Go back to known-good, then ask for help.'},
+ {q:'Head-down with the chart for half a minute. What is the bigger risk?',a:'Altitude, heading and traffic scan drifting while you are not looking',d:['The chart being out of date','Using too much fuel','Missing a radio call'],e:'ACS VI.D.R1, R2. Short looks. The ACS still wants an appropriate heading held while you work the problem.'},
+ {q:'The airplane has a moving map. What is the first lost-procedure step with it?',a:'Use it: nearest airport or direct-to, then confirm with what you see outside',d:['Ignore it; the examiner wants pilotage only','Turn it off so it does not distract you','Trust it without checking anything'],e:'ACS VI.D.S4: use navigation systems. If the examiner has failed it for the scenario, fall back to radials, landmarks and ATC.'}];
+function nvLost(){return shuf(NV_LOST.slice()).slice(0,NV.N).map(s=>{const o=shuf([s.a].concat(s.d));return {q:s.q,o,c:o.indexOf(s.a),e:s.e};});}
+function nvStart(mode){nv={mode,Q:mode===0?nvDivert():nvLost(),i:0,score:0,ch:null,done:false};si=0;}
+function updNVS(){if(J('ArrowUp')||J('ArrowDown')){nvSel=1-nvSel;sN();}if(J('x')||J('Enter')){sS();nvStart(nvSel);st=S.NVQ;}if(J('Shift')){st=S.ME;sN();}}
+function drawNVS(){cls();hdr('DIVERT + LOST','CA.VI.C  CA.VI.D');sRow('DIVERT: TURN, THEN THE NUMBERS',2,14,156,nvSel===0);sRow('LOST: WHAT NOW?',2,29,156,nvSel===1);
+  bx(2,46,156,84,P.pn,P.bd2);const t=nvSel===0?['A new divert each round, worked in cockpit order: turn and note the time, then heading, groundspeed, time and fuel, then one judgment call.','The ACS asks for a reasonable estimate. It gives no tolerance for it. Rules of thumb here are technique.','While you work: altitude within 100 ft, heading within 10 degrees.']:['Six questions a round from the lost-procedures task: hold a heading and climb, fix your position, find a real landmark, get help, pick a course of action.','Asking ATC early is what the task wants to see.'];
+  let y=49;t.forEach((p,i)=>{wrap(p,150,5).forEach(l=>{tx(l,5,y,i===0?P.cy:P.t2,5);y+=7;});y+=3;});tx('TAS '+NV.TAS+' kt and '+NV.GPH+' gph are round drill figures: use your own.',5,124,P.t3,4);ftr('SEL:MENU','A:GO');}
+function updNVQ(){const q=nv.Q[nv.i];if(nv.done){if(J('x')||J('Enter')){sS();nvStart(nv.mode);}if(J('Shift')){st=S.NVS;sN();}return;}
+  if(nv.ch===null){if(J('ArrowUp')){si=(si-1+q.o.length)%q.o.length;sN();}if(J('ArrowDown')){si=(si+1)%q.o.length;sN();}
+    if(J('x')){nv.ch=si;const ok=si===q.c;if(ok)nv.score++;ok?sO():sX();}if(J('Shift')){st=S.NVS;sN();}return;}
+  if(J('x')||J('Enter')){sS();if(nv.i<nv.Q.length-1){nv.i++;nv.ch=null;si=0;}else{nv.done=true;try{hs(sc.nv,nv.score>=nv.Q.length-1);}catch(e){}}}if(J('Shift')){st=S.NVS;sN();}}
+function drawNVQ(){const q=nv.Q[nv.i];
+  if(nv.done){cls();hdr(nv.mode===0?'DIVERT':'LOST PROCEDURES','ROUND DONE');const ok=nv.score>=nv.Q.length-1;bx(2,14,156,14,P.bar,ok?P.gn:P.am);tc(nv.score+' OF '+nv.Q.length,17,ok?P.gn:P.am,7);
+    wrap(nv.mode===0?'In the airplane the order is the same: turn and note the time, heading, groundspeed, time, fuel, then tell someone. Say each number out loud to the examiner as you get it.':'In the airplane: hold a heading, climb if you can, work from the last known point, pick a real landmark, and ask for help early.',150,5).forEach((l,i)=>tx(l,5,34+i*7,P.cy,5));
+    tx('ACS VI.'+(nv.mode===0?'C':'D')+'. Estimates and memory aids are technique.',5,124,P.t3,4);ftr('SEL:BACK','A:NEW ROUND');return;}
+  if(nv.ch===null){drawMCQ({q:q.q,o:q.o},null);tx((nv.i+1)+'/'+nv.Q.length,156,2,P.t3,5,'right');return;}
+  drawQR(nv.ch===q.c,q.q,q.o[q.c],q.o[nv.ch],q.e);}
 // ── COMMERCIAL PRIVILEGES oral pack (Turn 18) ───────────────────────
 // Sources: 14 CFR 61.23, 61.133, 91.147, 91.207, 91.213, 91.409, 119.1(e); AC 120-12A.
 const CP_Q=[
@@ -28489,6 +28560,7 @@ case S.ME:if(J('ArrowUp')){mi=(mi-1+menuItems.length)%menuItems.length;sN();if(m
   ()=>{st=S.WKS},                  // 0b1 CFI WALK-THROUGH (Turn 21)
   ()=>{st=S.PLS},                  // 0b2 PYLON LAB (Turn 22)
   ()=>{st=S.HDS},                  // 0b3 HORN DRILL (Turn 22)
+  ()=>{st=S.NVS},                  // 0b4 DIVERT + LOST (Turn 26)
   ()=>{poSet.row=0;st=S.POS},      // 0b2 POWER-OFF 180 LAB (Turn 19)
   ()=>{nwDKS();st=S.DKS},          // 0c DUCK ON A POND (Turn 17)
   ()=>{st=S.BOXS},                 // 0d STAY IN THE BOX (Turn 18)
@@ -28687,6 +28759,8 @@ case S.POD:if(J('Shift')){st=S.POS;sN();break}updPOD();break;
 case S.PODR:if(J('x')||J('Enter')){if(pod.i+1>=POD_N)nwPOD();else{pod.i++;pod.tr=podTrial(pod.lvl)}st=S.POD;sS()}if(J('Shift')){st=S.POS;sN()}break;
 case S.POC:if(J('Shift')){st=S.POS;sN();break}updPOC();break;
 case S.POCR:if(J('x')||J('Enter')){nwPOC();st=S.POC;sS()}if(J('Shift')){st=S.POS;sN()}break;
+case S.NVS:updNVS();break;
+case S.NVQ:updNVQ();break;
 case S.PLS:updPLS();break;
 case S.PLF:updPLF();break;
 case S.HDS:updHDS();break;
@@ -30605,7 +30679,7 @@ function draw(){({[S.TI]:drawTitle,[S.DI]:drawDisc,[S.ME]:drawMenu,
   [S.WM]:drawWM,[S.WMR]:drawWMR,
   [S.SS]:drawSS,[S.SSR]:drawSSR,
   [S.VS]:drawVS,[S.VSR]:drawVSR,
-  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.PLS]:drawPLS,[S.PLF]:drawPLF,[S.HDS]:drawHDS,[S.HDF]:drawHDF,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
+  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.NVS]:drawNVS,[S.NVQ]:drawNVQ,[S.PLS]:drawPLS,[S.PLF]:drawPLF,[S.HDS]:drawHDS,[S.HDF]:drawHDF,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
   [S.UA]:drawUA,[S.UR]:drawUR,
   [S.CO]:drawCO,[S.CR]:drawCR,
   [S.PI]:drawPI,[S.PR]:drawPR,

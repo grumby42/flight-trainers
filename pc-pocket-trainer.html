@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T11:22:35Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T20:54:27Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T11:22:35Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T20:54:27Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -4199,7 +4199,7 @@ function drawEIGauges(x0,y0,w,h,g){
     {key:'fuelR',label:'FUEL R',val:g.fuelR,unit:'gal'},
     {key:'amm',label:'AMMETER',val:g.amm,unit:'A'},
     {key:'suc',label:'SUCTION',val:g.suc,unit:'in'},
-  ].filter(x=>!(x.key==='suc'&&getAC()===AIRCRAFT_PRESETS.p100i));// Turn 31: no vacuum system on the Pilot 100i
+  ].filter(x=>!((x.key==='suc'||x.key==='mp')&&getAC()===AIRCRAFT_PRESETS.p100i));// Turn 31: no vacuum system on the Pilot 100i. Turn 33: no manifold pressure either, RPM only (owner, 2026-12-29)
   // Layout: 11 gauges in 2 columns, 6 rows (last cell empty)
   for(let i=0;i<gauges.length;i++){
     const col=Math.floor(i/6),row=i%6;
@@ -4580,9 +4580,9 @@ const crLandings={
       {l:'Stabilized approach at the POH speed, 66 KIAS with flaps 40. Aim short of the point so the roundout carries you to it. Touch down on it or within 100 ft beyond, minimum float. Then brakes as needed for the shortest safe stop.',ok:true},
       {l:'Carry extra airspeed to ensure clearing obstacles; float through flare; allow plenty of runway for stopping after touchdown is established.',ok:false,err:'Short-field is a PRECISION landing on a SHORT runway. Extra speed = float = miss the TD point and overrun. Speed control is critical.'},
       {l:'Power off at 500 AGL. Glide to the runway. Braking begins during the flare to slow the airplane before touchdown.',ok:false,err:'Power-off glide to the runway is power-off 180, not short-field. Short-field uses power as needed to control rate of descent for precise touchdown.'},
-      {l:'Soft-field technique \u2014 keep nose wheel off as long as possible after touchdown to reduce braking surface friction.',ok:false,err:'Different maneuver. Short-field: heavy braking, nose-down ASAP for braking authority. Soft-field: nose UP for soft surface protection.'},
+      {l:'Soft-field technique \u2014 keep nose wheel off as long as possible after touchdown to reduce braking surface friction.',ok:false,err:'Different maneuver. Short-field: brakes as needed for the shortest safe stop, back pressure held. Soft-field: nose wheel held off to protect it on the soft surface.'},
     ],
-    keyChecks:['Stabilized by 500 AGL','POH airspeed \u00B15 kt','TD point +100/-0 ft (commercial)','Heavy braking after nose-down','Aligned, no drift'],
+    keyChecks:['Stabilized by 500 AGL','POH airspeed \u00B15 kt','TD point +100/-0 ft (commercial)','Brakes as needed, shortest safe stop','Aligned, no drift'],
   },
   softField:{
     name:'SOFT-FIELD LANDING',acs:'IV.D',
@@ -5059,12 +5059,12 @@ const sfScen={
     items:[
       {q:'Short field at destination. Full stops within 1500 ft. Wind calm, no obstacles. Procedure?',
        o:[
-        {l:'Stabilized approach at POH speed (66 KIAS, flaps 40, P100i). Full flaps. Aim short of TD point. Minimal flare \u2014 land FIRMLY at TD point. Nose down immediately, heavy braking. Full elevator into wind.',ok:true},
+        {l:'Stabilized approach at POH speed (66 KIAS, flaps 40, P100i). Aim short of the point so the roundout carries you to it. Touch down on the point or within 100 ft beyond, minimum float. Then brakes as needed for the shortest safe stop.',ok:true},
         {l:'Carry +10-15 kt extra speed for a margin against gusts. Land soft by floating through the flare to the desired touchdown point.',ok:false,err:'Excess speed = FLOAT = miss the touchdown point past +100 ft = bust. Short-field is a PRECISION landing at a precise speed (POH approach \u00B15 kt).'},
         {l:'Idle power at 500 AGL. Glide to the runway. Braking during the flare to slow the airplane before touchdown.',ok:false,err:'Power off + glide = power-off 180, different maneuver. Short-field uses POWER as needed for precise descent rate control to the exact TD point.'},
-        {l:'Soft-field technique: nose high after touchdown, minimum braking. Better for the brakes and tires of the airplane.',ok:false,err:'Opposite. Short-field: heavy braking, nose-down ASAP. Soft-field: nose up, minimal braking. Two distinct techniques.'},
+        {l:'Soft-field technique: nose high after touchdown, minimum braking. Better for the brakes and tires of the airplane.',ok:false,err:'Opposite. Short-field: brakes as needed for the shortest safe stop. Soft-field: nose wheel held off, minimal braking. Two distinct techniques.'},
        ],c:0,
-       e:'Short-field landing: precision over speed control. POH speed (66 KIAS, P100i), full flaps, minimal flare, land firmly at TD point. Heavy braking after nose down. Commercial standard: TD within +100/-0 ft of designated point (private was +200, commercial tighter).'},
+       e:'Short-field landing: precision over speed control. POH speed (66 KIAS, P100i), full flaps, minimum float, touch down on the point. Then brakes as needed for the shortest safe stop. Commercial standard: TD within +100/-0 ft of designated point (private was +200, commercial tighter).'},
 
       {q:'Why FULL FLAPS rather than partial for short- field landing?',
        o:[
@@ -19039,7 +19039,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['nose-down ASAP','Heavy braking after nose','Full elevator into wind','Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');

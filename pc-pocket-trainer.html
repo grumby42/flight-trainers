@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T01:50:41Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T02:36:14Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T01:50:41Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T02:36:14Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -7562,6 +7562,13 @@ function drawSCR(){drawQR(scd.ch===scd.c,scd.setup+'\u2014 '+scd.q,scd.o[scd.c],
 // Field design rotates: each new game randomly assigns which field is
 // "best" (large, into wind, reachable), "challenging", "trap" so the
 // student cannot memorize a pattern \u2014 they must evaluate every time.
+// Turn 29 review. Glide from the POH chart the trainer already uses (Fig 5-39: 1.867 nm per 1,000 ft, about 11.3:1 at 76 KIAS).
+// Away from 76 the glide ratio falls off both ways while sink is lowest below 76 (ACS IX.B.K2b). Turn rate is g tan(bank) / V.
+// MODEL: no flare, no flaps, field boxes are touchdown targets, not landing distances.
+function eoSink(spd,bnk){const r=spd/76,ld=11.3*2/(r*r+1/(r*r));return spd*101.27/ld/Math.pow(Math.cos(bnk*D),1.5);}      // fpm
+function eoTurn(spd,bnk){return 1092*Math.tan(bnk*D)/Math.max(50,spd);}      // deg per second
+// ACS IX.B.S1 best glide within 10 kt; S3 a suitable field; S4 fly to it. Touchdown sink is not graded: there is no flare to grade.
+function eoScore(inField,kmax,q){const score=(inField?50:0)+(kmax<=5?30:kmax<=10?24:kmax<=15?10:0)+(q==='best'?20:q==='challenging'?12:0);return {score,pass:inField&&kmax<=10};}
 function nwEO(){
   // Wind: random cardinal, 5-15 kt
   const wDir=[0,90,180,270][ri(0,3)];
@@ -7614,9 +7621,10 @@ function nwEO(){
   const fields=shuf([fieldA,fieldB,fieldC]);
   fields.forEach((f,i)=>{f.label=['A','B','C'][i]});
   // Reset aircraft: origin, heading 000, 3500 AGL, 70 kt (best glide)
-  rstAC(0,0,0,3500,70);
+  rstAC(0,0,0,3500,76);// Turn 29: best glide is 76 KIAS (POH 3.5b), was 70
   wnd.d=wDir;wnd.s=wSpd;
   eod={
+    kmax:0,
     phase:'pick',// pick \u2192 glide \u2192 done
     pickIdx:0,
     chosen:null,
@@ -7643,7 +7651,7 @@ function updEO(){
   if(kd['ArrowUp'])ac.spd=Math.max(50,ac.spd-15*d);
   else if(kd['ArrowDown'])ac.spd=Math.min(110,ac.spd+15*d);
   // Heading from bank
-  ac.hdg=nH(ac.hdg+ac.bnk*0.18*d);
+  ac.hdg=nH(ac.hdg+eoTurn(ac.spd,ac.bnk)*d);// Turn 29: was bank x 0.18, about 60 percent of the real rate
   // Position integration: airspeed + wind vector
   const hr=ac.hdg*D;
   const acSpdFps=ac.spd*1.69;
@@ -7659,13 +7667,8 @@ function updEO(){
   // glide ratio \u2248 11.5:1, which at 76 kt (7696 fpm horizontal) gives
   // base sink \u2248 670 fpm. Bank and speed deviation from best glide
   // degrade L/D and increase sink, which is what the maneuver grades.
-  const baseSinkFpm=670;
-  const bnkAbs=Math.abs(ac.bnk);
-  const bankSinkFpm=bnkAbs>10?(bnkAbs-10)*9:0;
-  // Speed away from best-glide (76 kt, POH \u00A73.3 / \u00A74.3) costs energy
-  const spdDev=Math.abs(ac.spd-76);
-  const spdSinkFpm=spdDev*10;
-  ac.vsi=-(baseSinkFpm+bankSinkFpm+spdSinkFpm);
+  ac.vsi=-eoSink(ac.spd,ac.bnk);
+  if(ac.alt>300){const dv=Math.abs(ac.spd-76);if(dv>eod.kmax)eod.kmax=dv;}// ACS IX.B.S1, measured down to 300 ft
   ac.alt+=ac.vsi/60*d;
   // Trail
   eod.trailT+=d;
@@ -7693,21 +7696,14 @@ function updEO(){
     const inField=Math.abs(xAlongFt)<=f.sizeAlong/2&&Math.abs(xAcrossFt)<=f.sizeAcross/2;
     // Score: 100 if landed in field + soft touchdown + appropriate speed.
     // Deductions: speed deviation, sink rate, off-field penalty.
-    let score=100;
-    if(!inField)score=Math.max(0,score-50);
-    const spdAt=ac.spd;
-    if(spdAt>75)score-=Math.min(40,(spdAt-75)*2);
-    if(spdAt<55)score-=Math.min(40,(55-spdAt)*2);
-    const sinkAt=Math.abs(ac.vsi);
-    if(sinkAt>300)score-=Math.min(30,(sinkAt-300)/10);
-    score=Math.max(0,Math.round(score));
+    const g=eoScore(inField,eod.kmax,f.quality),score=g.score,spdAt=ac.spd;// Turn 29: the old score took 30 off for sink on every landing, so 70 was the ceiling and best glide scored 68
     eod.touchdown={
-      x:ac.x,y:ac.y,inField,spd:spdAt,vsi:ac.vsi,score,
+      x:ac.x,y:ac.y,inField,spd:spdAt,vsi:ac.vsi,score,pass:g.pass,kmax:eod.kmax,
       xAlongFt,xAcrossFt,
     };
     eod.phase='done';
-    hs(sc.eo,inField&&score>=70);
-    if(score>=70)sO();else sX();
+    hs(sc.eo,g.pass);
+    if(g.pass)sO();else sX();
   }
 }
 function drawEOMap(viewX,viewY,viewW,viewH,sc2){
@@ -7793,26 +7789,27 @@ function drawEOB(){cls();
   bx(2,2,156,12,P.bar,P.rd);
   tc('\u2708 ENGINE OUT',5,P.rd,7);
   // Map preview \u2014 reduced to 60px tall to make room for instruction text.
-  drawEOMap(2,16,156,60,30);
+  drawEOMap(2,16,156,56,30);// Turn 29: 4 px shorter so the rows below fit
   // Instruction line \u2014 tells the student what to do.
-  bx(2,78,156,12,P.pn,P.am);
-  tx('Pick best field within glide.',5,80,P.am,5);
-  tx('A: commit \u00B7 \u25C4\u25BA: pick',5,86,P.t2,4);
+  bx(2,74,156,14,P.pn,P.am);
+  tx('Pick the best field within glide.',5,76,P.am,5);
+  tx('A: commit \u00B7 \u25C4\u25BA: pick',5,82,P.t2,4);
   // Brief: altitude + glide range
-  bx(2,92,156,14,P.bar,P.bd);
-  tx(`ALT: ${Math.round(ac.alt)} ft AGL`,5,94,P.am,5);
-  tx(`Glide ~9:1 \u2192 ~5 nm range`,5,101,P.t2,4);
+  bx(2,89,156,14,P.bar,P.bd);
+  tx(`ALT: ${Math.round(ac.alt)} ft AGL`,5,91,P.am,5);
+  tx(`Glide 1.9 nm per 1,000 ft: ${(ac.alt/1000*1.867).toFixed(1)} nm, no wind`,5,97,P.t2,4);
   // Field picker
-  bx(2,108,156,26,P.pn,P.bd2);
-  tx('FIELDS:',5,110,P.am,5);
+  bx(2,104,156,29,P.pn,P.bd2);
+  tx('FIELDS:',5,106,P.am,5);
   eod.fields.forEach((f,i)=>{
     const sel=eod.pickIdx===i;
-    const bx2=4+i*51,by2=117;
-    bx(bx2,by2,49,15,sel?'#0c2028':P.pn,sel?P.cy:P.bd2);
+    const bx2=4+i*51,by2=113;
+    // Turn 29: sizes are touchdown targets in feet, not landing distances
+    bx(bx2,by2,49,18,sel?'#0c2028':P.pn,sel?P.cy:P.bd2);
     tx(f.label,bx2+5,by2+2,sel?P.cy:P.wh,7);
     tx(`${f.dist.toFixed(1)}nm`,bx2+15,by2+2,sel?P.cy:P.t2,4);
     tx(`${f.sizeAlong}x${f.sizeAcross}`,bx2+15,by2+7,sel?P.cy:P.t3,4);
-    tx(`L:${String(f.landDir).padStart(3,'0')}`,bx2+15,by2+11,sel?P.cy:P.t3,4);
+    tx(`L:${String(f.landDir).padStart(3,'0')}`,bx2+15,by2+12,sel?P.cy:P.t3,4);
   });
   ftr('\u25C4\u25BA pick','A: GO');
 }
@@ -7827,7 +7824,7 @@ function drawEOL(){cls();
   tx('ft AGL',4,102,P.t3,3);
   // Airspeed
   tx('IAS',54,82,P.t3,4);
-  const spdC=ac.spd>=65&&ac.spd<=75?P.gn:ac.spd<55||ac.spd>85?P.rd:P.am;
+  const spdC=Math.abs(ac.spd-76)<=5?P.gn:Math.abs(ac.spd-76)<=10?P.am:P.rd;// Turn 29: centred on 76, ACS 10
   tx(`${Math.round(ac.spd)}`,54,90,spdC,8);
   tx('kt',54,102,P.t3,3);
   tx('best glide 76',54,108,P.t3,3);
@@ -7861,28 +7858,28 @@ function drawEOL(){cls();
 }
 function drawEOR(){cls();
   const t=eod.touchdown||{score:0,inField:false};
-  const ok=t.inField&&t.score>=70;
-  hdr(ok?'\u2713 SAFE LANDING':t.inField?'ROUGH LANDING':'OFF-FIELD CRASH');
+  const ok=!!t.pass,q=eod.chosen?eod.chosen.quality:'',kOk=(t.kmax||0)<=10;
+  hdr(ok?'\u2713 IN THE FIELD':t.inField?'IN THE FIELD, OFF SPEED':'OFF-FIELD');
   bx(0,12,160,3,ok?'#0a2a0a':'#2a0a0a',ok?P.gn:P.rd);
-  // Top-down at touchdown
-  drawEOMap(2,18,156,60,28);
-  // Stats
-  bx(2,80,156,40,P.bar,P.bd);
-  tx(`SCORE: ${t.score}/100`,5,82,t.score>=70?P.gn:t.score>=40?P.am:P.rd,8);
-  if(eod.chosen)tx(`FIELD: ${eod.chosen.label} (${eod.chosen.quality.toUpperCase()})`,5,93,P.cy,5);
-  tx(`Touchdown speed: ${Math.round(t.spd||0)} kt`,5,101,Math.abs((t.spd||60)-60)<10?P.gn:P.am,5);
-  tx(`Touchdown sink: ${Math.round(Math.abs(t.vsi||0))} fpm`,5,109,Math.abs(t.vsi||0)<300?P.gn:P.am,5);
-  // Tip
-  bx(2,122,156,16,P.pn,P.bd2);
+  drawEOMap(2,17,156,52,28);
+  bx(2,71,156,39,P.bar,P.bd);
+  tx(`SCORE: ${t.score}/100`,5,73,ok?P.gn:t.score>=40?P.am:P.rd,8);
+  if(eod.chosen)tx(`FIELD ${eod.chosen.label}: ${q==='best'?'INTO WIND, LONGEST':q==='challenging'?'CROSSWIND, SHORTER':'DOWNWIND, SHORTEST'}`,5,84,q==='best'?P.gn:q==='trap'?P.rd:P.am,5);
+  tx(`Best glide, worst off: ${Math.round(t.kmax||0)} kt (ACS 10)`,5,92,kOk?P.gn:P.rd,5);
+  tx(`Touchdown ${Math.round(t.spd||0)} kt. No flare or flaps in this drill.`,5,101,P.t3,4);
+  bx(2,112,156,20,P.pn,P.bd2);// Turn 29: the tip's second line used to sit under the footer
   if(!t.inField){
-    tx('Missed the field. Energy management',5,124,P.wh,4);
-    tx('and bearing control during glide.',5,130,P.t2,4);
-  }else if(t.score<70){
-    tx('Landed in field but rough touchdown.',5,124,P.wh,4);
-    tx('Flare for speed + soft sink at end.',5,130,P.t2,4);
+    tx('Missed the field. Energy management',5,115,P.wh,4);
+    tx('and bearing control during glide.',5,122,P.t2,4);
+  }else if(!ok){
+    tx('In the field, but the glide speed wandered.',5,115,P.wh,4);
+    tx('Hold 76, within 10, down to short final.',5,122,P.t2,4);
+  }else if(q==='trap'){
+    tx('Made it, into the worst field: downwind',5,115,P.am,4);
+    tx('and shortest. Read the wind before you pick.',5,122,P.t2,4);
   }else{
-    tx('Strong execution. Energy at flare,',5,124,P.gn,4);
-    tx('field selection, glide all managed.',5,130,P.t2,4);
+    tx('In the field at best glide.',5,115,P.gn,4);
+    tx(q==='best'?'And the best field: into the wind.':'A better field was into the wind.',5,122,P.t2,4);
   }
   ftr('SEL: MENU','A: AGAIN');
 }
@@ -18990,7 +18987,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');
@@ -19038,6 +19035,13 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 29: ENGINE-OUT LANDING review ──
+  {const nmPerK=(76*101.27/eoSink(76,0))*1000/6076,gr=v=>v*101.27/eoSink(v,0);
+   ok(Math.abs(nmPerK-1.867)<0.03,'engine-out: glide at 76 kt is '+nmPerK.toFixed(2)+' nm per 1,000 ft (POH Fig 5-39: 1.87)');
+   ok(gr(66)<gr(76)&&gr(90)<gr(76)&&eoSink(60,0)<eoSink(76,0),'engine-out: glide ratio is best at 76; sink is lower below it (ACS IX.B.K2b)');
+   ok(Math.abs(360/eoTurn(76,30)-43.4)<1,'engine-out: a 30-degree banked turn at 76 kt takes '+(360/eoTurn(76,30)).toFixed(0)+' s per circle (physics 43)');
+   const a=eoScore(true,2,'best'),b=eoScore(true,14,'best'),c=eoScore(false,2,'best');
+   ok(a.pass&&a.score===100&&!b.pass&&!c.pass,'engine-out: in the field at best glide scores 100 and passes; off speed or off field does not');}
   // ── Turn 28: touchdown point on the walk-through landings ──
   {const land=k=>{const m=WKM.find(x=>x.k===k),R=wkStart(m,'DEMO',{fast:true});let n=0,e=0;while(!R.res&&n++<8000){wkTick(R,0.05,null);if(!R.s.gnd&&R.s.alt-R.s.fe>60)e=Math.max(e,Math.abs(wkPathE(R.s)));}return {spot:R.s.td?wkSpot(R.s,m.spot):-9999,e,flag:R.w.flag.length,note:R.w.note.join(' ')};};
    const a=land('nldg'),b=land('sldg'),c=land('fldg');

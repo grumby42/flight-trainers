@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T02:36:14Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T03:36:25Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T02:36:14Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T03:36:25Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -4580,23 +4580,34 @@ const crEmergencies=[
    ctx:'Cruise at 4,500 MSL.\nSuddenly the engine quits.\nProp windmilling.\nAll fuel/oil normal seconds ago.',
    q:'YOUR FIRST 3 ACTIONS?',
    options:[
-     {l:'(1) Pitch for best glide (70 kt). (2) Identify a landing field within glide range. (3) Attempt restart: fuel pump ON, mixture rich, carb heat, mag check.',ok:true},
+     {l:'(1) Pitch for best glide, 76 KIAS. (2) Pick a field within glide range. (3) Restart flow: fuel selector to a tank with fuel, pump ON, mixture RICH, alt air OPEN, mags off then on one at a time.',ok:true},
      {l:'(1) Declare emergency on 121.5 immediately. (2) Squawk 7700. (3) THEN pitch for best glide and pick a field.',ok:false,err:'AVIATE first. Pitch + field FIRST. Communicate ONLY after aircraft is stabilized and field selected.'},
      {l:'(1) Full power restart. (2) Continue to destination at reduced altitude if engine restores. (3) Avoid declaring an emergency for the report.',ok:false,err:'Aviate-Navigate-Communicate. Pitch for glide BEFORE attempting restart. Declare emergency for safety \u2014 it doesn\u2019t harm your record.'},
-     {l:'(1) Lower landing gear. (2) Full flaps to slow. (3) Attempt restart at slower airspeed.',ok:false,err:'GEAR + FLAPS = increased drag = reduced glide range. Establish glide FIRST. Gear/flaps near touchdown only.'},
+     {l:'(1) Lower landing gear. (2) Full flaps to slow. (3) Attempt restart at slower airspeed.',ok:false,err:'The gear on this airplane is fixed. Flaps add drag and shorten the glide: establish the glide first and hold the flaps until the field is made.'},
    ],
-   passNote:'ACS Task IX.B: identify suitable field, establish best glide, troubleshoot, communicate. Most accidents in actual engine failure scenarios show pilots failing AVIATE first.'},
+   passNote:'POH 3.5b: 76 KIAS, fuel selector, fuel pump ON, mixture RICH, alt air OPEN, mags off then on. ACS Task IX.B: identify suitable field, establish best glide, troubleshoot, communicate. Most accidents in actual engine failure scenarios show pilots failing AVIATE first.'},
   {name:'SMOKE IN CABIN',
    ctx:'Cruise at 5,500 MSL.\nAcrid smoke from panel.\nElectrical smell. Visible\nhaze in the cockpit area.',
    q:'YOUR IMMEDIATE ACTIONS?',
    options:[
-     {l:'Master switch OFF (or identify and isolate the faulty bus). Vents OPEN. Initiate emergency descent to land ASAP. Don oxygen if available. Declare on any frequency.',ok:true},
+     {l:'Battery master OFF and alternator OFF. Vents OPEN, heat and defrost OFF. Put the fire out if you can. Emergency descent to a safe altitude, then land.',ok:true},
      {l:'Continue to destination as the smoke may clear. Monitor instruments and radio for the rest of the planned flight.',ok:false,err:'Electrical smoke = LAND ASAP. Source could be electrical fire. Continuing risks total avionics failure or fire spread.'},
-     {l:'Turn off only the broken radio. Leave other electrical systems on for normal operation during the diversion.',ok:false,err:'Without identifying the source, broad MASTER off is safer. Then re-enable systems one at a time after the source is isolated.'},
+     {l:'Turn off only the broken radio. Leave other electrical systems on for normal operation during the diversion.',ok:false,err:'The POH checklist starts with the battery master and the alternator OFF. It does not have you hunt for the faulty item first.'},
      {l:'Climb to higher altitude to increase glide range in case of total electrical failure or engine consequences.',ok:false,err:'Climb consumes energy and time. Get DOWN to safe altitude for landing. Pressurization loss aside, an electrical fire is a "land NOW" emergency.'},
    ],
-   passNote:'Electrical fires are time-critical. Identify and isolate source. If cannot isolate quickly, master OFF and emergency descent for nearest landing. Open vents to clear smoke.'},
-  {name:'PARTIAL PANEL',
+   passNote:'POH 3.5a Electrical Fire in Flight: battery master OFF, ALTR OFF, vents OPEN, heat and defrost OFF, extinguish, emergency descent to a safe altitude. With the master off the radios are off too.'},
+  // Turn 30: the Pilot 100i has no vacuum system (G3X displays, G5 standby). It gets this instead of PARTIAL PANEL. POH 3.5d.
+  {name:'ELECTRICAL FAILURE',p100:true,
+   ctx:'Cruise at 4,500 MSL.\nPFD and MFD go dark.\nBoth radios are dead.\nOnly the G5 standby\nis still lit.',
+   q:'YOUR BEST RESPONSE?',
+   options:[
+     {l:'Check the G5 standby is working and fly by it. Hold 110 KIAS or less. Stay in visual conditions and land as soon as practical. Expect no stall horn.',ok:true},
+     {l:'Speed up to get on the ground sooner: descend at 130 KIAS toward the nearest airport and sort the electrics out on the way.',ok:false,err:'POH limit with a complete electrical failure: do not exceed 110 KIAS, to keep RPM within limits. There is no tachometer left to read.'},
+     {l:'Slow to just above the stall for the approach and let the stall horn tell you when you are close.',ok:false,err:'All aural alerts, including the stall warning, are inoperative. Carry extra airspeed awareness instead of waiting for a horn.'},
+     {l:'Hold cruise speed and keep trying the radios and the transponder until someone answers.',ok:false,err:'Com 1, Com 2, GPS, VHF nav and the transponder are all unpowered. Fly the airplane on the standby and land as soon as practical.'},
+   ],
+   passNote:'POH 3.5d Complete Electrical Failure: verify the standby instrument, fly by it, 110 KIAS maximum, exit and avoid IFR conditions, land as soon as practical. PFD, MFD, both coms, GPS, VHF nav and transponder are out.'},
+  {name:'PARTIAL PANEL',vac:true,
    ctx:'Cruise, attitude indicator\nshowing wings level but\nturn coordinator shows\nright turn. Compass slowly\ndrifting. Vacuum failure?',
    q:'YOUR BEST RESPONSE?',
    options:[
@@ -4610,14 +4621,14 @@ const crEmergencies=[
 
 // XC and diversion phase data (questions + options)
 const crXcOptions=[
-  {l:'Climbing through 1,800 to 3,500 MSL on hdg 250\u00B0, 7 nm out. Next checkpoint: Martinsville (DCY) VOR at 14 nm, 4 minutes ETA.',ok:true},
+  {l:'Climbing through 1,800 for 3,500 MSL on heading 250\u00B0, 7 nm out. Next checkpoint is 7 nm ahead, about 4 minutes at this groundspeed.',ok:true},
   {l:'On the 320\u00B0 radial from MQJ at 5 DME. Next checkpoint is the lake ahead in 10 minutes.',ok:false,err:'KMQJ runway 25 departure heading is 250, not 320. Position awareness requires accurate situational knowledge.'},
   {l:'Don\u2019t know exactly \u2014 will check the GPS in a moment after scanning more of the instruments.',ok:false,err:'Position awareness is continuous, not "check later." DPE looks for situational awareness from departure.'},
   {l:'Approaching pattern altitude at KMQJ; haven\u2019t left the airport vicinity yet. Should turn out of the pattern now toward course.',ok:false,err:'Stated mission has us 7 nm out; the answer must match the situation. This shows position confusion.'},
 ];
 const crDivOptions=[
-  {l:'Plot on chart: KEYE bears ~280\u00B0 at ~12 nm. Adjust for 250@8 wind: heading 275\u00B0, GS 95 kt. ETA 7-8 min. Fuel: 9.5 gph \u00D7 .15 hr = 1.4 gal. Set new course, advise ATC.',ok:true},
-  {l:'Turn directly toward KEYE at my best guess heading; adjust en route when I can see the airport. ATC notification optional.',ok:false,err:'Diversion REQUIRES heading + distance + ETA + fuel. ATC notification IS required per 91.3 / aviate-navigate-communicate. "Best guess" = no plan.'},
+  {l:'Plot on chart: KEYE bears ~280\u00B0 at ~12 nm. Wind 250 at 8: heading 278\u00B0, groundspeed 108 kt. ETA 7 min. Fuel: 9.5 gph \u00D7 0.11 hr = about 1.1 gal. Turn, note the time, advise ATC.',ok:true},
+  {l:'Turn directly toward KEYE at my best guess heading; adjust en route when I can see the airport. ATC notification optional.',ok:false,err:'Diversion REQUIRES heading + distance + ETA + fuel. Tell ATC or FSS when you are using their services or are on a flight plan. "Best guess" = no plan.'},
   {l:'Continue on current heading until I see KEYE below; then descend and land straight in.',ok:false,err:'KEYE is not on current heading. Diversion is a PLANNED course change with explicit numbers, not opportunistic flight.'},
   {l:'Return to KMQJ instead; KEYE is unfamiliar and the diversion adds risk. Fly the known route home.',ok:false,err:'DPE explicitly asked for KEYE. Returning to departure is not the requested diversion. Demonstrate diversion skill on the asked-for field.'},
 ];
@@ -4633,7 +4644,8 @@ function nwCR(){
   // the evaluator may vary the order, not skip one.
   const ldgPicks=['normal'].concat(shuf(['shortField','softField','poweroff180']));
   // Emergency injection: pick 1, decide insertion point
-  const emInjection=crEmergencies[ri(0,crEmergencies.length-1)];
+  const p1=getAC()===AIRCRAFT_PRESETS.p100i,emPool=crEmergencies.filter(e=>p1?!e.vac:!e.p100);// Turn 30: no vacuum scenario for the Pilot 100i
+  const emInjection=emPool[ri(0,emPool.length-1)];
   // Insertion points: after XC, after diversion, after maneuvers, after pylons, during return
   const insertPoints=['post_xc','post_div','post_maneuvers','post_pylons'];
   const emInsert=insertPoints[ri(0,insertPoints.length-1)];
@@ -4642,7 +4654,7 @@ function nwCR(){
     phaseIdx:0,
     maneuvers:[ab,cd,e],// names
     landings:ldgPicks,
-    emInjection,emInsert,emInjected:false,
+    emInjection,emInsert,emInjected:false,perm:shuf([0,1,2,3]),
     // Aircraft state (persisted across phases)
     ac:{alt:850,spd:0,hdg:250,fuel:48,// KMQJ field elev 862, fuel 48 gal Piper P100i
         config:'parked'},
@@ -4716,17 +4728,22 @@ function drawCRPhase(phaseLabel,task,options,colorAccent){
   }else{
     var optY=16;
   }
-  // Options
-  let cy=optY;
+  // Options. Turn 30: long option sets ran off the bottom of the screen (up to 6 px past it), so the list now scrolls to keep
+  // the selected option in view, and the order is shuffled per question (crd.perm).
+  const pm=crd.perm||[0,1,2,3],L=options.map((o,i)=>wrap(options[pm[i]].l,138,4)),H=L.map(l=>3+l.length*5);
+  let tot=0,selEnd=0;H.forEach((h,i)=>{tot+=h+1;if(i===si)selEnd=tot;});
+  const avail=143-optY,scroll=tot>avail?Math.min(tot-avail,Math.max(0,selEnd-avail)):0;
+  cx.save();cx.beginPath();cx.rect(0,optY-1,160,145-optY);cx.clip();
+  let cy=optY-scroll;
   for(let i=0;i<options.length;i++){
-    const lines=wrap(options[i].l,138,4);
-    const h=3+lines.length*5;
-    const sel=si===i;
+    const lines=L[i],h=H[i],sel=si===i;
     bx(2,cy,156,h,sel?'#0c2028':P.pn,sel?P.cy:P.bd2);
     if(sel)txn('\u25B6',4,cy+2,P.cy,4);
     lines.forEach((l,j)=>txn(l,14,cy+2+j*5,sel?P.cy:P.t2,4));
     cy+=h+1;
   }
+  cx.restore();
+  if(tot>avail){if(scroll<tot-avail)tx('\u25BC',155,138,P.am,5,'right');if(scroll>0)tx('\u25B2',155,optY,P.am,5,'right');}
 }
 
 function drawCRX(){
@@ -4841,7 +4858,7 @@ function crCommit(){
     return;
   }
   // Grade this phase
-  const choice=curOptions[crd.si];
+  const choice=curOptions[(crd.perm||[0,1,2,3])[crd.si]];
   const correct=choice&&choice.ok;
   // Helmet fire: stricter grading after consecutive busts. Right answer
   // recovers; wrong answer increments + lowers next score margin.
@@ -4861,7 +4878,7 @@ function crCommit(){
 }
 
 function crAdvance(){
-  crd.si=0;si=0;crd.answered=false;
+  crd.si=0;si=0;crd.answered=false;crd.perm=shuf([0,1,2,3]);
   const ph=crd.phase;
   // Update aircraft state based on completed phase
   if(ph==='briefing'){crd.phase='xc';crd.ac.alt=2500;crd.ac.spd=110;return}
@@ -4923,6 +4940,7 @@ function crAdvance(){
     // Return to whatever was supposed to come next
     // If emergency was inserted after maneuvers, go to landings
     // If emergency was during XC or diversion, go to maneuvers
+    if(crd.emInsert==='post_xc'){crd.phase='diversion';crd.ac.alt=3500;crd.ac.spd=115;return;}// Turn 30: an emergency right after the first question used to skip the diversion
     if(crd.maneuvers&&crd.phaseIdx<crd.maneuvers.length&&['post_xc','post_div'].includes(crd.emInsert)){
       crd.phase='maneuver';
       crd.ac.alt=crManeuvers[crd.maneuvers[0]].entry.alt;
@@ -18987,7 +19005,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');
@@ -19035,6 +19053,13 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 30: CHECKRIDE SIM facts ──
+  {const E=n=>crEmergencies.find(e=>e.name===n),eng=E('ENGINE FAILURE').options.find(o=>o.ok).l,fire=E('SMOKE IN CABIN').options.find(o=>o.ok).l,el=E('ELECTRICAL FAILURE');
+   ok(/76 KIAS/.test(eng)&&/alt air OPEN/.test(eng)&&!/carb heat/i.test(eng),'checkride sim: engine failure answer is the POH 3.5b flow at 76 KIAS, alternate air, no carburetor heat');
+   ok(/Battery master OFF and alternator OFF/.test(fire)&&!/frequency/.test(fire),'checkride sim: electrical fire answer follows POH 3.5a and does not call on a radio it has just switched off');
+   ok(!!el&&/110 KIAS/.test(el.options.find(o=>o.ok).l)&&E('PARTIAL PANEL').vac===true,'checkride sim: the Pilot 100i gets a complete electrical failure (POH 3.5d), not a vacuum failure');
+   const d=crDivOptions.find(o=>o.ok).l,xw=8*Math.sin(30*Math.PI/180),hw=8*Math.cos(30*Math.PI/180),gs=Math.round(115-hw),hdg=Math.round(280-Math.asin(xw/115)*180/Math.PI);
+   ok(d.indexOf('heading '+hdg)>=0&&d.indexOf('groundspeed '+gs+' kt')>=0&&Math.round(12/gs*60)===7,'checkride sim: diversion answer matches its own wind triangle (heading '+hdg+', groundspeed '+gs+', 7 min)');   {let top=0,N=40;for(let i=0;i<N;i++){nwCR();if(crd.perm[0]===0)top++;}ok(top>2&&top<25,'checkride sim: the right answer is no longer always the top row (top in '+top+' of '+N+' fresh checkrides)');crd={};}}
   // ── Turn 29: ENGINE-OUT LANDING review ──
   {const nmPerK=(76*101.27/eoSink(76,0))*1000/6076,gr=v=>v*101.27/eoSink(v,0);
    ok(Math.abs(nmPerK-1.867)<0.03,'engine-out: glide at 76 kt is '+nmPerK.toFixed(2)+' nm per 1,000 ft (POH Fig 5-39: 1.87)');

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T20:54:27Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T22:11:07Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T20:54:27Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T22:11:07Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -3198,7 +3198,7 @@ const stallDemos=[
    intro:'Go-around with full nose-up trim creates a strong uncommanded pitch-up that the pilot must actively counter. If they don\'t, AOA reaches critical \u2014 stall.',
    phases:[
      {label:'SETUP',
-      narr:'Configured for slow approach: gear down, full flaps, trim set well NOSE-UP for approach speed. Altitude above 1,500 AGL. Power at low approach setting. CFI verbalizes: "I will simulate a balked landing \u2014 go-around with the trim still set for approach."',
+      narr:'Configured for slow approach: full flaps, trim set well NOSE-UP for approach speed. Altitude above 1,500 AGL. Power at low approach setting. CFI verbalizes: "I will simulate a balked landing \u2014 go-around with the trim still set for approach."',
       viz:'approach',spd:60,alt:3500,bnk:0,pit:5,
       kc:'Why does the trim setting matter for go-around behavior?',
       kcOpts:['Trim presets a control force. Nose-up trim for slow approach means the elevator wants to deflect up; at go-around power this becomes a strong pitch-up force.',
@@ -3222,12 +3222,12 @@ const stallDemos=[
               'Go-arounds should be avoided when the trim is set for approach \u2014 only initiate go-around if trim is already in cruise position.',
               'The autopilot should handle the go-around procedure to prevent pilot-induced pitch errors during the critical go-around phase.'],c:0},
      {label:'RECOVERY',
-      narr:'Recovery: push column FORWARD firmly to reduce AOA. Retrim toward neutral. Pitch DOWN to climb attitude (~10\u00B0). Full power already applied. Flaps retract per POH (typically incremental). This is the correct go-around sequence: power, pitch (control firmly), positive rate, gear up, flaps up incrementally, retrim.',
+      narr:'Recovery: push column FORWARD firmly to reduce AOA. Retrim toward neutral. Pitch DOWN to climb attitude (~10\u00B0). Full power already applied. Flaps retract per POH (typically incremental). This is the correct go-around sequence: power, pitch (control firmly), positive rate, flaps up incrementally, retrim.',
       viz:'recovery',spd:75,alt:3500,bnk:0,pit:8,
       kc:'What\'s the correct GO-AROUND sequence?',
-      kcOpts:['(1) Full power, (2) PITCH attitude (firmly counter the trim), (3) Positive rate of climb confirmed, (4) Gear up, (5) Flaps up incrementally, (6) Retrim.',
-              '(1) Gear up first to reduce drag, (2) flaps up, (3) full power, then (4) pitch up to climb attitude with retrim later.',
-              '(1) Retrim to neutral, (2) full power, (3) gear up, (4) flaps up. Pitch follows naturally from the trim and power changes.',
+      kcOpts:['(1) Full power, (2) PITCH attitude (firmly counter the trim), (3) Positive rate of climb confirmed, (4) Flaps up incrementally, (5) Retrim.',// Turn 34: gear items removed, the gear is fixed
+              '(1) Flaps up first to reduce drag, (2) full power, then (3) pitch up to climb attitude with retrim later.',
+              '(1) Retrim to neutral, (2) full power, (3) flaps up. Pitch follows naturally from the trim and power changes.',
               '(1) Pitch up first to initiate climb, (2) flaps up, (3) power applied as the aircraft achieves the climb attitude desired.'],c:0},
      {label:'DEBRIEF',
       narr:'Student takeaway: GO-AROUNDS DEMAND ACTIVE PITCH CONTROL. The aircraft trim is fighting you. Always: power then PITCH (push forward firmly) then positive rate then clean up. Retrim EARLY in the sequence \u2014 don\'t let the trim wrestle you the whole climb.',
@@ -7975,7 +7975,7 @@ const xcScen=[
  vizDefault:'spinL_skid',
  ex:'Ball OUT in a turn = SKID. Pilot is using too much INSIDE rudder. At pattern speed near stall AOA, this is the spin setup. Fix: ease off inside rudder, coordinate with aileron, accept the wider turn. Aileron-only correction without coordinating rudder will create adverse yaw \u2014 still cross-controlled. Coordinate FIRST.'},
 
-{setup:'Departure climb, gear up, full power, climbing attitude steep, bank 20\u00B0 left turn out.',
+{setup:'Departure climb, full power, climbing attitude steep, bank 20\u00B0 left turn out.',
  q:'WHAT IS THE THREAT?',
  o:[
   'Climb attitude + bank + P-factor + torque = high AOA on the LEFT wing. Cross-controlled stall risk.',
@@ -18102,10 +18102,10 @@ function slmEvalScore(db){
 function slmCFINote(db){
   const notes=[];
   if(db.stallHornBeforeFlare){
-    notes.push('Stall horn sounded before the flare \u2014 the maneuver requires a go-around the moment that happens.');
+    notes.push('Stall horn sounded before the flare: too slow, too high. This drill counts it as a fault; many instructors want a go-around right there.');
   }
   if(db.floatedPastDeck){
-    notes.push('You floated past the first third of the runway. ACS calls for go-around.');
+    notes.push('You floated more than 2,000 ft down the runway without touching. Go around when the landing will not be inside tolerance.');// Turn 34: the ACS has no first-third rule for this task
   }
   if(db.spotErr<-50){
     notes.push('Touchdown short of the mark by '+Math.round(-db.spotErr)+' ft. Aim slightly farther down next time.');
@@ -19039,7 +19039,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['nose-down ASAP','Heavy braking after nose','Full elevator into wind','Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['ACS calls for go-around','requires a go-around the moment','(4) Gear up','nose-down ASAP','Heavy braking after nose','Full elevator into wind','Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');

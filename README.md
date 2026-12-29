@@ -22,6 +22,7 @@ Single-file, offline-capable HTML flight-training tools. GitHub Pages serves the
 - HORN DRILL (menu item 5): four stall-warning exposure drills.
 - DIVERT + LOST (menu item 6): decision drills for ACS diversion and lost procedures. DIVERT works a fresh scenario in cockpit order (turn, heading, groundspeed, time, fuel, one judgment call). TAS 110 kt and 10 gph are round drill figures, not POH numbers.
 - SPIRAL LAB (menu item 7): the steep spiral flown over the ground with wind, so radius about the point is shown and scored. ACS V.B gives no number for constant radius; the 200 ft spread is a training target. Airspeed is easier to hold here than in the airplane.
+- CFI WALK-THROUGH landings measure the touchdown from a specified point: 0 to 200 ft beyond it for the normal landing (ACS IV.B), 0 to 100 ft for the short-field (IV.F); the soft-field distance is shown and not graded. The runway is not drawn; a PATH bar and a distance readout stand in for it.
 - CFI PRACTICE AREA calls 11 air-work tasks cold, with stalls in six examiner-style variations. Chandelle, steep turns, lazy eight and eights on pylons in COMM. MANEUVERS and the practice area use the walk-through and the Pylon Lab.
 - Free flight: Settings → TILT YOKE turns the phone into a yoke. Turn it like a wheel to roll; tilt the top away from or toward you for pitch. The d-pad left/right buttons become rudder pedals.
 - This is a ground-based cognitive training aid. It does not replace flight instruction, the POH, or the ACS.

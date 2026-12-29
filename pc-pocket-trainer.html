@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-28T23:56:02Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T01:50:41Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-28T23:56:02Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T01:50:41Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -19038,6 +19038,12 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 28: touchdown point on the walk-through landings ──
+  {const land=k=>{const m=WKM.find(x=>x.k===k),R=wkStart(m,'DEMO',{fast:true});let n=0,e=0;while(!R.res&&n++<8000){wkTick(R,0.05,null);if(!R.s.gnd&&R.s.alt-R.s.fe>60)e=Math.max(e,Math.abs(wkPathE(R.s)));}return {spot:R.s.td?wkSpot(R.s,m.spot):-9999,e,flag:R.w.flag.length,note:R.w.note.join(' ')};};
+   const a=land('nldg'),b=land('sldg'),c=land('fldg');
+   ok(a.spot>=100&&a.spot<=200&&a.flag===0&&a.e<=20,'landing spot: CFI normal landing holds the path and touches '+a.spot+' ft beyond the point (ACS IV.B: 0 to 200)');
+   ok(b.spot>=50&&b.spot<=100&&b.flag===0,'landing spot: CFI short-field landing touches '+b.spot+' ft beyond the point (ACS IV.F: 0 to 100)');
+   ok(c.flag===0&&/the point/.test(c.note)&&!/ACS 0 to/.test(c.note),'landing spot: soft-field distance is noted and not graded (ACS IV.D has no distance)');}
   // ── Turn 27: SPIRAL LAB ──
   {const fly=(w,dir,see)=>{const p=slNew(0,w,dir,see);let n=0;while(!p.res&&n++<8000)slStep(p,0.05,null);return p.res||{why:'no result'};};
    const a=fly(15,1),b=fly(10,-1),c=fly(0,0,1),d=fly(0,0,0);
@@ -21773,6 +21779,7 @@ const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane.
  ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
  ['NAV DRILLS',['DIVERT + LOST follows ACS VI.C and VI.D. The ACS asks for a reasonable estimate of heading, groundspeed, time and fuel and sets no tolerance for it.','The 60 / TAS crosswind rule, the 5 Cs and the order of work are technique (TECH). TAS 110 kt and 10 gph are round drill figures, not POH numbers.','Divert fields are invented names. Directions are treated as magnetic throughout.']],
  ['SPIRAL LAB',['SPIRAL LAB flies the steep spiral over the ground with wind from 270. ACS V.B: at least three turns, bank not over 60, specified airspeed within 10 kt, rollout within 10 degrees, done by 1,500 AGL.','The ACS asks for a constant radius and gives no number. The 200 ft spread is a training target. The 515 ft radius is a MODEL choice: 45 of bank at 76 kt in calm air.','Entering abeam the point on the downwind heading is technique (TECH). Clearing the engine is from the handbook (AFH 10-4); once a turn is a school habit, not an FAA interval.']],
+ ['LANDING SPOT',['CFI WALK-THROUGH landings now measure the touchdown from a specified point. ACS IV.B: on the point or within 200 ft beyond it. IV.F: within 100 ft, minimum float. IV.D sets no distance, so the soft-field distance is shown and not graded.','The 4.5 degree approach path and where the point sits are MODEL choices: a fully held-off, on-speed landing touches 150 ft (normal) or 75 ft (short) beyond it. Power for the path and pitch for 66 is technique (TECH).','The runway is not drawn. The PATH bar and the distance to the point stand in for what you would see.']],
  ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
  ['CHECK IT',['Add ?selftest to the address to run the built-in checks on this device.','Maneuver content was checked against ACS-7B, POH VB-2960 and AFH-3C on 2026-12-27. Regulation questions were last compared with the eCFR on 2026-11-27: 61.133, 91.147, 91.207, 91.409. Rules change: check the current text.','Found an error? The POH, ACS and CFR are right and this file is wrong.','BUILD '+(typeof BUILD!=='undefined'?BUILD:'')]]];
 function drawSRC(){cls();const p=SRC_PG[srcPg];hdr('SOURCES & LIMITS',(srcPg+1)+'/'+SRC_PG.length+' '+p[0]);let y=16;
@@ -21938,7 +21945,8 @@ function wkStep(s,dt){const m=FM.W/32.174,R=Math.PI/180;let t=dt;
       s.g=Math.max(-1,Math.min(1,s.g+((L*Math.cos(b)-FM.W*Math.cos(s.g))/(m*s.V))*d));
       s.hdg=(((s.hdg+(L*Math.sin(b))/(m*s.V*Math.cos(s.g))/R*d)%360)+360)%360;
       s.alt+=s.V*Math.sin(s.g)*d;
-      if(s.alt<=s.fe&&s.g<0){s.td={vs:-s.V*Math.sin(s.g)*60,kt:s.V/FM.KT,pit:s.pit};s.alt=s.fe;s.gnd=true;s.g=0;s.bnk=0;}}
+      if(s.alt<=s.fe&&s.g<0){s.td={vs:-s.V*Math.sin(s.g)*60,kt:s.V/FM.KT,pit:s.pit,x:(s.dx||0)+s.V*Math.cos(s.g)*d};s.alt=s.fe;s.gnd=true;s.g=0;s.bnk=0;}}
+    s.dx=(s.dx||0)+s.V*Math.cos(s.g)*d;      // distance flown over the ground (Turn 28: touchdown point)
     s.n=L/FM.W;s.al=al;s.ast=c.AST;}
   return s;}
 const wkKt=s=>s.V/FM.KT,wkVs=s=>s.V*Math.sin(s.g)*60,wkHorn=s=>!s.gnd&&s.al>s.ast-WK.HORN,wkT=w=>Math.abs(w.turn),wkHe=(s,h)=>boxDiff(s.hdg,h);
@@ -22015,19 +22023,31 @@ function wkStallOut(g,top){return [
    wkCall(g,'CALL THE WARNING','There is the horn. Say it out loud: stall warning. Keep the wings level with rudder.','ACS S7',{stall:true,rdy:(s,w)=>w.hornT>0,c:(s,w)=>({hdg:w.h0,bmax:8,aoa:s.ast-4.2,thr:s.thr}),lk:(s,w)=>({b:[-12,12],p:[-6,top]})}),
    wkFly(g,'TO THE BREAK','Keep the yoke coming back until it breaks. Heading within 10, ball centered.','ACS S6,S8',{f:'p',stall:true,c:(s,w)=>({hdg:w.h0,bmax:8,pt:top,prate:1.6,thr:s.thr}),lk:(s,w)=>({b:[-12,12],p:[-6,top]}),ok:(s,w)=>s.stalled,done:(s,w)=>{const e=wkHe(s,w.h0);w.note.push('break at '+Math.round(wkKt(s))+' kt, heading '+(e>=0?'+':'')+Math.round(e));if(Math.abs(e)>10)w.flag.push('heading off '+Math.round(e)+' at the stall (ACS 10)');}}),
    wkFly(g,'REDUCE ANGLE OF ATTACK','Recover: nose down first. Reduce the angle of attack until the wing is flying again.','ACS S8 \u00B7 AFH 5',{f:'p',stall:true,c:(s,w)=>({bk:0,aoa:s.ast-9,thr:s.thr}),lk:(s,w)=>({b:[-12,12],p:[-14,top]}),ok:(s,w)=>!s.stalled&&s.al<s.ast-6})];}
+// Touchdown point (Turn 28). The approach now flies a 4.5-degree path to an aim point, power for the path and pitch for 66, and the
+// touchdown is measured from a specified point. ACS IV.B.S10: on the point or within 200 ft beyond it. IV.F.S10: within 100 ft, minimum float.
+// IV.D has no distance. MODEL: the point sits 150 ft (normal, soft) or 75 ft (short) before where the CFI's on-speed, fully held-off landing touches, so touching down a little early still counts and extra speed or power does not.
+const WKL={G0:4.5,AIM:500/Math.tan(4.5*Math.PI/180),PT:{n:6995,s:7070,f:7375},TOL:{n:200,s:100}};
+function wkPathE(s){return (s.alt-s.fe)-Math.max(0,WKL.AIM-(s.dx||0))*Math.tan(WKL.G0*Math.PI/180);}      // + = above the path, ft
+function wkPathThr(s){const V=Math.max(50,s.V),vs=-V*Math.sin(WKL.G0*Math.PI/180)+Math.max(-4,Math.min(4,-wkPathE(s)*0.25)),g2=Math.asin(vs/V);
+  return Math.max(0,Math.min(0.6,(wkDrag(s,g2)+FM.W*Math.sin(g2))/(0.8*Math.min(600,74250/Math.max(40,s.V)))));}
+function wkSpot(s,kind){return Math.round(((s.td&&s.td.x)||0)-WKL.PT[kind]);}
 function wkLanding(kind){const N=kind==='n',S=kind==='s',F=kind==='f',A=N?'ACS IV.B':S?'ACS IV.F':'ACS IV.D';
-  const fl=(s,w)=>{const h=s.alt-s.fe;return h>35?{hdg:w.h0,ias:66,thr:s.thr}:{hdg:w.h0,bmax:5,prate:6,vs:h>6?-(60+(h-6)*24.8):-20*(h-3),thr:s.thr};};   // round out from 35 ft, then hold it off a few feet up until it quits flying
+  const fl=(s,w)=>{const h=s.alt-s.fe;if(h>35)return {hdg:w.h0,ias:66,thr:s.thr};
+    // the hold-off stops at the same angle of attack with the locks on or off, so the CFI's target and the touchdown are the same in every stage (Turn 28)
+    const tp=wkAuto(s,{vs:h>6?-(60+(h-6)*24.8):-20*(h-3)}).tp,cap=s.g*180/Math.PI+s.ast-WK.AOA;return {hdg:w.h0,bmax:5,prate:6,pt:Math.min(tp,cap,14),thr:s.thr};};   // round out from 35 ft, then hold it off a few feet up until it quits flying
   const st=[
    wkCall('FINAL','BEFORE-LANDING CHECK','Fuel pump ON, fullest tank, mixture RICH, belts on. Runway and final are clear.','POH 4.5m \u00B7 '+A+'.S1,S4'),
    wkCall('FINAL','FLAPS 40','Landing flaps, 40. You are below 102, in the white arc.','POH 4.5m',{on:(s,w)=>{s.ft=40;}}),
-   wkFly('FINAL','STABILIZED AT 66',S?'66, within 5. Aim just short of your point. No extra speed: extra speed is float.':'66, within 5. Aim point steady in the windscreen. Pitch and power together.','POH 4.5m \u00B7 '+A+'.S6,S7',{f:'pt',c:(s,w)=>({hdg:w.h0,ias:66,thr:0.2}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),hold:3,ok:(s,w)=>Math.abs(wkKt(s)-66)<=4&&s.flap>=38,
+   wkFly('FINAL','STABILIZED AT 66',S?'66, within 5. Aim just short of your point. No extra speed: extra speed is float.':'66, within 5. Aim point steady in the windscreen. Pitch and power together.','POH 4.5m \u00B7 '+A+'.S6,S7',{f:'pt',c:(s,w)=>({hdg:w.h0,ias:66,thr:wkPathThr(s)}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),hold:3,ok:(s,w)=>Math.abs(wkKt(s)-66)<=4&&s.flap>=38,
      why:'66 KIAS is the POH final approach speed with flaps 40 at gross weight. The ACS holds you to the published speed, within 5, with any gust factor added.'})];
-  if(F)st.push(wkFly('TOUCHDOWN','KEEP A LITTLE POWER','Into the roundout carry a little power. It softens the touchdown.','TECH \u00B7 ACS IV.D.S9',{f:'t',c:(s,w)=>({hdg:w.h0,ias:66,thr:0.12}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),ok:(s,w)=>s.thr<=0.15&&s.thr>=0.06&&s.alt<=s.fe+70,
+  if(F)st.push(wkFly('TOUCHDOWN','KEEP A LITTLE POWER','Into the roundout carry a little power. It softens the touchdown.','TECH \u00B7 ACS IV.D.S9',{f:'t',c:(s,w)=>({hdg:w.h0,ias:66,thr:s.alt<s.fe+70?0.12:wkPathThr(s)}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),ok:(s,w)=>s.thr<=0.15&&s.thr>=0.06&&s.alt<=s.fe+70,
      why:'The POH has no soft-field checklist. Power in the flare is common school technique; the ACS asks for minimum sink rate and the nose wheel held off.'}));
-  else st.push(wkFly('TOUCHDOWN','POWER TO IDLE',S?'Obstacle cleared and the landing assured: smoothly to idle.':'Runway made: ease the throttle to idle. Keep the nose from dropping.','TECH',{f:'t',c:(s,w)=>({hdg:w.h0,ias:66,thr:s.alt<s.fe+55?0:0.2}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),ok:(s,w)=>s.thr<=0.03&&s.alt<=s.fe+70}));
+  else st.push(wkFly('TOUCHDOWN','POWER TO IDLE',S?'Obstacle cleared and the landing assured: smoothly to idle.':'Runway made: ease the throttle to idle. Keep the nose from dropping.','TECH',{f:'t',c:(s,w)=>({hdg:w.h0,ias:66,thr:s.alt<s.fe+55?0:wkPathThr(s)}),lk:(s,w)=>({b:[-10,10],p:[-10,6]}),ok:(s,w)=>s.thr<=0.03&&s.alt<=s.fe+70}));
   st.push(wkFly('TOUCHDOWN','ROUND OUT','From about 20 feet: eyes down the runway. Ease the nose up and level off just above it.',A+'.S9 \u00B7 AFH 9',{f:'p',c:fl,lk:(s,w)=>({b:[-6,6],p:[-10,12]}),ok:(s,w)=>s.alt<=s.fe+5||s.gnd}));
   st.push(wkFly('TOUCHDOWN',F?'TOUCH DOWN SOFT':S?'ON THE POINT, NO FLOAT':'HOLD IT OFF',F?'Hold it off. Let it settle with almost no sink. Mains first.':S?'Hold it off just long enough for the mains. Within 100 feet of your point, minimum float.':'Keep it flying. More back pressure as it slows. Mains first.',A+(S?'.S10':'.S10')+' \u00B7 POH 4.5m',{f:'p',c:fl,lk:(s,w)=>({b:[-6,6],p:[-4,14]}),ok:(s,w)=>s.gnd,
-     done:(s,w)=>{const t=s.td||{vs:0,pit:0,kt:0};w.note.push('touchdown '+Math.round(t.kt)+' kt, '+Math.round(t.vs)+' fpm');if(t.vs>(F?300:450))w.flag.push('firm touchdown '+Math.round(t.vs)+' fpm');if(t.pit<2)w.flag.push('flat touchdown: nose wheel with the mains');}}));
+     done:(s,w)=>{const t=s.td||{vs:0,pit:0,kt:0};w.note.push('touchdown '+Math.round(t.kt)+' kt, '+Math.round(t.vs)+' fpm');
+       {const dd=wkSpot(s,kind),tol=WKL.TOL[kind];w.note.push((dd>=0?dd+' ft beyond':-dd+' ft short of')+' the point'+(tol?' (ACS 0 to '+tol+')':''));
+        if(tol&&dd<0)w.flag.push('touched down '+(-dd)+' ft short of the point (ACS: on it or beyond)');else if(tol&&dd>tol)w.flag.push('touched down '+dd+' ft beyond the point (ACS '+tol+')');}if(t.vs>(F?300:450))w.flag.push('firm touchdown '+Math.round(t.vs)+' fpm');if(t.pit<2)w.flag.push('flat touchdown: nose wheel with the mains');}}));
   if(F){st.push(wkFly('ROLLOUT','HOLD THE NOSE OFF','Yoke coming back. Keep the nose wheel off until the elevator quits. Power to idle.',A+'.S9',{f:'pt',c:(s,w)=>({pt:8,thr:0}),lk:(s,w)=>({b:[0,0],p:[0,12]}),ok:(s,w)=>wkKt(s)<=38&&s.thr<=0.03&&s.pit>=5}));
     st.push(wkCall('ROLLOUT','KEEP IT ROLLING','Do not stop in the soft stuff. Yoke aft, enough power to taxi clear.',A+'.S11,S13'));}
   else{st.push(wkFly('ROLLOUT','LOWER THE NOSE','Mains are on. Gently lower the nose wheel to the runway.','POH 4.5m',{f:'p',c:(s,w)=>({pt:0,thr:0}),lk:(s,w)=>({b:[0,0],p:[0,12]}),ok:(s,w)=>s.pit<=1.5}));
@@ -22195,11 +22215,11 @@ function wkBuild(){const M=[];
    wkFly('CLIMB','CLIMB AT 76','Now pitch up and climb. 64 if there is an obstacle, otherwise 76, within 5.','ACS IV.C.S10,S12',{f:'p',c:(s,w)=>wkKt(s)<73?{hdg:w.h0,bmax:8,vs:250,thr:1}:{hdg:w.h0,bmax:8,ias:76,thr:1},lk:(s,w)=>({b:[-10,10],p:[0,16]}),ok:(s,w)=>Math.abs(wkKt(s)-76)<=5&&s.alt>=s.fe+200}),
    wkCall('CLIMB','FLAPS UP','Positive rate and a safe altitude: flaps up, then the climb check.','ACS IV.C.S11',{rdy:(s,w)=>wkVs(s)>50,on:(s,w)=>{s.ft=0;s.fr=4;},c:(s,w)=>({hdg:w.h0,bmax:8,ias:76,thr:1})})]});
  // \u2500\u2500 IV.B / IV.F / IV.D LANDINGS \u2500\u2500
- const lin=w=>{const s=wkAir(WK.FE+500,70,250,25,-4.5);s.thr=0.2;return s;},llk={b:[-10,10],p:[-10,6]};
- M.push({low:true,k:'nldg',n:'NORMAL LANDING',ref:'CA.IV.B',init:lin,lk:llk,then:'DUCK ON A POND scores the spot',brief:['From final to the rollout: the order of the hands and eyes. The spot is not scored here.','ACS: POH approach speed within 5 kt (66 KIAS, flaps 40), touch down within 200 ft beyond the point, no drift, aligned.','Idle point and flare timing are technique. The POH says mains first, then gently lower the nose.'],steps:wkLanding('n')});
- M.push({low:true,k:'sldg',n:'SHORT-FIELD LANDING',ref:'CA.IV.F',init:lin,lk:llk,then:'LAND ON THE MARK scores the spot',brief:['Stabilized, on speed, minimum float, then stop it.','ACS: POH approach speed within 5 kt, touch down within 100 ft beyond the point with minimum float, manufacturer braking and configuration.','VB-2960 has no separate short-field landing checklist. 66 KIAS, flaps 40 is the POH final approach speed.'],steps:wkLanding('s')});
- M.push({low:true,k:'fldg',n:'SOFT-FIELD LANDING',ref:'CA.IV.D',init:lin,lk:llk,then:'SHORT / SOFT FIELD has the reasons',brief:['Touch down as softly as you can and keep the nose wheel out of it.','ACS: POH approach speed within 5 kt, minimum sink rate at touchdown, nose wheel held off until elevator effectiveness is lost.','VB-2960 has no soft-field checklist. Power in the flare is technique.'],steps:wkLanding('f')});
- M.forEach(m=>{if(m.k==='nldg'||m.k==='sldg'||m.k==='fldg')m.steps.forEach(x=>{if(x.k==='call'&&!x.c)x.c=(s,w)=>s.gnd?{pt:0,thr:0}:{hdg:w.h0,ias:66,thr:0.2};});});
+ const lin=w=>{const s=wkAir(WK.FE+500,70,250,25,-4.5);s.thr=0.2;s.dx=0;return s;},llk={b:[-10,10],p:[-10,6]};
+ M.push({low:true,k:'nldg',spot:'n',n:'NORMAL LANDING',ref:'CA.IV.B',init:lin,lk:llk,then:'DUCK ON A POND scores the spot',brief:['From final to the rollout: the order of the hands and eyes. Power holds the path, pitch holds 66.','ACS: POH approach speed within 5 kt (66 KIAS, flaps 40), touch down within 200 ft beyond the point, no drift, aligned.','Idle point and flare timing are technique. The POH says mains first, then gently lower the nose.'],steps:wkLanding('n')});
+ M.push({low:true,k:'sldg',spot:'s',n:'SHORT-FIELD LANDING',ref:'CA.IV.F',init:lin,lk:llk,then:'LAND ON THE MARK scores the spot',brief:['Stabilized, on speed, minimum float, then stop it.','ACS: POH approach speed within 5 kt, touch down within 100 ft beyond the point with minimum float, manufacturer braking and configuration.','VB-2960 has no separate short-field landing checklist. 66 KIAS, flaps 40 is the POH final approach speed.'],steps:wkLanding('s')});
+ M.push({low:true,k:'fldg',spot:'f',n:'SOFT-FIELD LANDING',ref:'CA.IV.D',init:lin,lk:llk,then:'SHORT / SOFT FIELD has the reasons',brief:['Touch down as softly as you can and keep the nose wheel out of it.','ACS: POH approach speed within 5 kt, minimum sink rate at touchdown, nose wheel held off until elevator effectiveness is lost.','VB-2960 has no soft-field checklist. Power in the flare is technique.'],steps:wkLanding('f')});
+ M.forEach(m=>{if(m.k==='nldg'||m.k==='sldg'||m.k==='fldg')m.steps.forEach(x=>{if(x.k==='call'&&!x.c)x.c=(s,w)=>s.gnd?{pt:0,thr:0}:{hdg:w.h0,ias:66,thr:wkPathThr(s)};});});
  // \u2500\u2500 IV.N GO-AROUND \u2500\u2500
  M.push({low:true,k:'goar',n:'GO-AROUND',ref:'CA.IV.N',init:w=>{const s=wkAir(WK.FE+220,66,250,40,-5);s.thr=0.18;return s;},lk:{b:[-10,10],p:[-10,12]},then:'the CFI VOICE CIRCUIT throws these at you unannounced',
   brief:['POH 4.5n: mixture full rich, throttle full open, back pressure to a positive climb attitude, flaps up incrementally.','ACS: a timely decision, takeoff power immediately, VX or VY within 5 kt, configure after a positive rate.','Full flaps and full power pitch the nose up hard. Hold the attitude you want.'],
@@ -22488,6 +22508,11 @@ function drawWKF(){const R=wkR;if(!R)return;if(R.card)return drawWKCard();if(R.r
   wkRow('ALT',String(Math.round(s.alt/10)*10),Math.round(s.alt-s.fe)+' AGL',57,P.wh);
   if(x.pyl){const e=s.alt-wkPA(s),px=Math.max(-18,Math.min(18,e/6));tx('PYLON',rx+3,72,P.am,4);bx(rx+4,79,rw-8,7,P.bg,P.bd2);cx.fillStyle=P.t2;cx.fillRect(rx+rw/2,78,1,9);
     cx.fillStyle=Math.abs(e)<40?P.gn:P.am;cx.fillRect(rx+rw/2+px-1.5,80,3,5);tx(Math.abs(e)<40?'ON':e>0?'AHEAD':'BEHIND',rx+rw-3,72,Math.abs(e)<40?P.gn:P.am,4,'right');}
+  else if(R.m.spot&&s.gnd&&s.td){const dd=wkSpot(s,R.m.spot),tol=WKL.TOL[R.m.spot];wkRow('SPOT',(dd>=0?'+':'')+dd,dd>=0?'ft beyond':'ft short',72,!tol?P.wh:dd>=0&&dd<=tol?P.gn:P.rd);}
+  else if(R.m.spot&&!s.gnd){const e=wkPathE(s),to=WKL.PT[R.m.spot]-(s.dx||0),on=Math.abs(e)<15;
+    if(s.alt-s.fe>35){const px=Math.max(-18,Math.min(18,e/3.5));tx('PATH',rx+3,72,P.am,4);bx(rx+4,79,rw-8,7,P.bg,P.bd2);cx.fillStyle=P.t2;cx.fillRect(rx+rw/2,78,1,9);
+      cx.fillStyle=on?P.gn:P.am;cx.fillRect(rx+rw/2+px-1.5,80,3,5);tx(on?'ON':e>0?'HIGH':'LOW',rx+rw-3,72,on?P.gn:P.am,4,'right');}
+    else wkRow('POINT',String(Math.abs(Math.round(to/10)*10)),to>=0?'ft to go':'ft past',72,P.wh);}
   else wkRow('HDG',String((Math.round(s.hdg)%360)||360).padStart(3,'0'),'turned '+Math.round(wkT(w)),72,P.wh);
   tx('PWR',rx+3,89,P.am,4);bx(rx+17,88,rw-21,5,P.bg,P.bd2);cx.fillStyle=s.dead?P.rd:P.gn;cx.fillRect(rx+18,89,Math.round((rw-23)*s.thr),3);if(!solo)tx(who('t'),rx+rw-3,94,who('t')==='CFI'?P.t3:P.cy,4,'right');
   tx('FLAP '+Math.round(s.flap),rx+3,95,P.am,4);

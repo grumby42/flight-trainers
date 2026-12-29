@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T03:36:25Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-29T10:44:03Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T03:36:25Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-29T10:44:03Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -3995,6 +3995,17 @@ function drawAeDemo(key,t){
 //   ammeter: +charge = normal after start; - = alternator failed
 //   suction: 4.5-5.5 inHg normal vacuum pump output
 const eiScen=[
+// Turn 31: the Pilot 100i is fuel injected with no vacuum system. It skips the scenarios marked na100 and gets this one. POH Engine Roughness checklist.
+{p100:true,ctx:'Pilot 100i in cruise.\nIn and out of visible\nmoisture, OAT 34\u00B0F.\nRPM 2250 (was 2400).\nEngine turning rough.\nOil and fuel normal.',
+ g:{oilP:72,oilT:180,cht:350,egt:1320,rpm:2250,mp:21,fuelF:9.0,fuelL:17,fuelR:17,amm:5,suc:5.0},
+ q:'FIRST ACTION?',
+ o:[
+  'ALT AIR OPEN. Fuel injection does not prevent induction icing. If it is still rough after one minute, work the rest of the roughness checklist.',
+  'Apply full carburetor heat and wait for the RPM to come back as the ice melts.',
+  'Lean hard to burn the roughness off, and keep ALT AIR closed to protect the air filter.',
+  'Switch both magnetos off and back on together to clear the plugs.'
+ ],c:0,
+ e:'POH Engine Roughness: ALT. AIR OPEN. If still rough after one minute: mixture for max smoothness, ALT. AIR CLOSE, fuel pump ON, switch tanks, check indications, then each magneto.'},
 {ctx:'Cruise, 5,500 MSL,\nlevel flight 30 min.\nOil pressure: 35 psi\n(was 65 psi at takeoff).\nOil temp: 245\u00B0F (rising).\nAll else normal.',
  g:{oilP:35,oilT:245,cht:380,egt:1380,rpm:2400,mp:21,fuelF:9.2,fuelL:18,fuelR:18,amm:5,suc:5.0},
  q:'MOST LIKELY PROBLEM?',
@@ -4006,7 +4017,7 @@ const eiScen=[
  ],c:0,
  e:'Oil pressure DROPPING while oil temp RISING = oil starvation. Mechanically: leak (most likely), pump failure, or contamination. Engine is operating on reduced lubrication; bearing failure can happen suddenly. IMMEDIATE action: declare emergency, find a field, land. Don\u2019t troubleshoot in the air \u2014 every minute increases the chance of catastrophic engine failure. The oil temp rise confirms the diagnosis.'},
 
-{ctx:'Climb-out after takeoff,\n800 AGL, full throttle.\nCarbureted engine.\nRPM: 2280 (was 2400).\nManifold press: 23 in.\nRoughness, slow drop.',
+{na100:true,ctx:'Climb-out after takeoff,\n800 AGL, full throttle.\nCarbureted engine.\nRPM: 2280 (was 2400).\nManifold press: 23 in.\nRoughness, slow drop.',
  g:{oilP:75,oilT:160,cht:340,egt:1280,rpm:2280,mp:23,fuelF:11,fuelL:22,fuelR:22,amm:8,suc:5.0},
  q:'BEST DIAGNOSIS + ACTION?',
  o:[
@@ -4061,7 +4072,7 @@ const eiScen=[
  ],c:0,
  e:'4 gal in a tank during flight = UNPORT RISK. The fuel pickup is designed to draw fuel reliably when the tank has sufficient depth. In turbulence or a turn, the small remaining fuel sloshes and the pickup can momentarily run dry \u2192 engine quits. Switch to the FULLER tank. Then verify fuel state, plan to use the remaining left-tank fuel in level flight only or after landing. NEVER let a tank run completely dry in flight \u2014 unstart risk is real.'},
 
-{ctx:'Cruise, descending into\ndestination. You begin\nfeeling slight roughness.\nCarb heat: not applied.\nOutside air: 38\u00B0F.\nDew point: 35\u00B0F. Cloudy.',
+{na100:true,ctx:'Cruise, descending into\ndestination. You begin\nfeeling slight roughness.\nCarb heat: not applied.\nOutside air: 38\u00B0F.\nDew point: 35\u00B0F. Cloudy.',
  g:{oilP:70,oilT:175,cht:340,egt:1280,rpm:2280,mp:18,fuelF:6.5,fuelL:14,fuelR:14,amm:5,suc:5.0},
  q:'MOST LIKELY ISSUE?',
  o:[
@@ -4072,7 +4083,7 @@ const eiScen=[
  ],c:0,
  e:'Carb icing risk is HIGHEST in moderate temperatures (20-70\u00B0F) with high humidity. Visible moisture (cloudy) + temp/dew-point close together = high risk. DESCENT at reduced throttle is the classic setup: throttle plate partially closed concentrates the venturi effect, more pressure drop = more cooling = more ice formation. Apply carb heat as a PROPHYLACTIC in these conditions; don\u2019t wait for symptoms. If you feel roughness, apply IMMEDIATELY.'},
 
-{ctx:'Cruise, all green for\n1 hour. Suddenly:\nVacuum/suction: 1.5 in\n(was 5.0 in).\nAttitude indicator drifts.\nHeading indicator drifts.\nAll engine gauges normal.',
+{na100:true,ctx:'Cruise, all green for\n1 hour. Suddenly:\nVacuum/suction: 1.5 in\n(was 5.0 in).\nAttitude indicator drifts.\nHeading indicator drifts.\nAll engine gauges normal.',
  g:{oilP:75,oilT:175,cht:350,egt:1320,rpm:2400,mp:22,fuelF:9.0,fuelL:16,fuelR:16,amm:5,suc:1.5},
  q:'DIAGNOSIS + ACTION?',
  o:[
@@ -4094,7 +4105,18 @@ const eiScen=[
  ],c:0,
  e:'Flap motor jam or wire-short \u2192 over-current draw \u2192 breaker pops. Negative ammeter after the pop = battery is now powering circuits without the alternator topping it off (if the breaker is feeding the alternator field) or just that load went away faster than reads. DO NOT reset a tripped breaker in flight for a non-essential system \u2014 if the short is still there, you risk fire. Land at next suitable airport; deal with the flap configuration you have (partial flaps or no flaps).'},
 
-{ctx:'Run-up, throttle to 1700.\nRPM:    1700 (steady)\nOil P:  50 psi (low normal)\nOil T:  120\u00B0F (warming)\nVac:    4.8 in (normal)\nFuel:   adequate.\nAlt:    sea level.\nYou\'re ready to depart.',
+{p100:true,ctx:'Pilot 100i run-up.\nThrottle 2000 RPM.\nL mag drop: 90 RPM.\nR mag drop: 110 RPM.\nVolts 28.2, amps OK.\nALT AIR open: -60 RPM,\nthen back when closed\nOil T and P green.',
+ g:{oilP:60,oilT:140,cht:280,egt:1100,rpm:2000,mp:20,fuelF:6.0,fuelL:22,fuelR:22,amm:6,suc:5.0},
+ q:'OK TO TAKE OFF?',
+ o:[
+  'YES. Both mag drops are inside 175 and they differ by 20, inside 50. Volts are 28 plus or minus 1. The ALT AIR drop shows the valve moves. Close it and go.',
+  'NO. The RPM drop with ALT AIR open means the induction system is partly blocked. Have it inspected first.',
+  'NO. A 110 RPM mag drop is over the limit of 100. Lean to clear the plugs and repeat the check.',
+  'NO. 28.2 volts is an overvoltage. Cycle the alternator switch and recheck before departure.'
+ ],c:0,
+ e:'POH 4.5g Ground Check, 2000 RPM: mag drop 175 max, difference 50 max. Volts 28 plus or minus 1. ALT. AIR: check for RPM drop. Do not run long on the ground with it open: that air is unfiltered.'},
+
+{na100:true,ctx:'Run-up, throttle to 1700.\nRPM:    1700 (steady)\nOil P:  50 psi (low normal)\nOil T:  120\u00B0F (warming)\nVac:    4.8 in (normal)\nFuel:   adequate.\nAlt:    sea level.\nYou\'re ready to depart.',
  g:{oilP:50,oilT:120,cht:240,egt:1080,rpm:1700,mp:22,fuelF:8.0,fuelL:22,fuelR:22,amm:6,suc:4.8},
  q:'OK TO TAKE OFF?',
  o:[
@@ -4107,13 +4129,14 @@ const eiScen=[
 ];
 let eiRecent=[];
 function nwEI(){
-  const pool=eiScen.length;
+  const p1=getAC()===AIRCRAFT_PRESETS.p100i,ids=eiScen.map((s,i)=>i).filter(i=>p1?!eiScen[i].na100:!eiScen[i].p100);// Turn 31
+  const pool=ids.length;
   const avoidN=Math.min(eiRecent.length,Math.floor(pool/2));
   const recent=eiRecent.slice(-avoidN);
   let idx;
   let attempts=0;
   do{
-    idx=ri(0,pool-1);
+    idx=ids[ri(0,pool-1)];
     attempts++;
   }while(recent.includes(idx)&&attempts<20);
   eiRecent.push(idx);
@@ -4165,7 +4188,7 @@ function drawEIGauges(x0,y0,w,h,g){
     {key:'fuelR',label:'FUEL R',val:g.fuelR,unit:'gal'},
     {key:'amm',label:'AMMETER',val:g.amm,unit:'A'},
     {key:'suc',label:'SUCTION',val:g.suc,unit:'in'},
-  ];
+  ].filter(x=>!(x.key==='suc'&&getAC()===AIRCRAFT_PRESETS.p100i));// Turn 31: no vacuum system on the Pilot 100i
   // Layout: 11 gauges in 2 columns, 6 rows (last cell empty)
   for(let i=0;i<gauges.length;i++){
     const col=Math.floor(i/6),row=i%6;
@@ -19053,6 +19076,11 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 31: engine-instrument scenarios fit the airplane ──
+  {const keep=eid,rec=eiRecent.slice();let carb=0,vac=0,p=0;for(let i=0;i<200;i++){nwEI();if(/Carb|carb/.test(eid.ctx))carb++;if(/Vacuum/.test(eid.ctx))vac++;if(/Pilot 100i/.test(eid.ctx))p++;}
+   eid=keep;eiRecent.length=0;rec.forEach(x=>eiRecent.push(x));
+   ok(getAC()===AIRCRAFT_PRESETS.p100i&&carb===0&&vac===0&&p>5,'engine instruments: the Pilot 100i never draws a carburetor or vacuum scenario and does draw the alternate-air one ('+p+' of 200)');
+   ok(eiScen.filter(s=>s.na100).length===4&&eiScen.filter(s=>s.p100).length===2&&/ALT AIR OPEN/.test(eiScen.find(s=>s.p100).o[0]),'engine instruments: four scenarios are marked not applicable to the Pilot 100i and two replace them; the roughness answer starts with ALT AIR OPEN (POH)');}
   // ── Turn 30: CHECKRIDE SIM facts ──
   {const E=n=>crEmergencies.find(e=>e.name===n),eng=E('ENGINE FAILURE').options.find(o=>o.ok).l,fire=E('SMOKE IN CABIN').options.find(o=>o.ok).l,el=E('ELECTRICAL FAILURE');
    ok(/76 KIAS/.test(eng)&&/alt air OPEN/.test(eng)&&!/carb heat/i.test(eng),'checkride sim: engine failure answer is the POH 3.5b flow at 76 KIAS, alternate air, no carburetor heat');
@@ -19914,10 +19942,10 @@ const CFV_DRILLS=[
    l:a=>['Ammeter! Discharge!','Shed the load!','Alternator! Off! Then on!','Check the breaker!',
          'Battery only! Land soon!']},
   {id:'gumps',n:'GUMPS · PRE-LANDING',acs:'IV',
-   l:a=>['Gas! Fullest tank!','Undercarriage! Down and welded!','Mixture! Rich!','Prop! Forward!',
+   l:a=>['Gas! Fullest tank!','Undercarriage! Down and welded!','Mixture! Rich!',(a===AIRCRAFT_PRESETS.p100i?'Prop! Fixed pitch!':'Prop! Forward!'),
          'Switches! Lights! Belts!']},
   {id:'runup',n:'BEFORE TAKEOFF',acs:'II.F',
-   l:a=>['Controls! Free and correct!','Instruments! Set!','Run up! Mags and carb heat!',
+   l:a=>['Controls! Free and correct!','Instruments! Set!',(a===AIRCRAFT_PRESETS.p100i?'Run up! Mags and alt air!':'Run up! Mags and carb heat!'),
          'Gauges! In the green!','Flaps! Set!','Doors and belts! Secure!']},
   {id:'steep',n:'STEEP TURNS',acs:'V.A',
    l:a=>['Clear the area!','Speed! At or below '+Math.round(a.Va)+'!','Roll! Fifty degrees!',
@@ -20145,7 +20173,14 @@ function drawMenu(){cls();hdr('MAIN MENU',`${tC()}/${tT()}`);
   if(streak>0){bx(88,13,68,10,P.bar,P.bd2);tx(`\u2605${streak}`,91,14,streak>=5?P.gn:P.am,6)}
   if(mTop>0)tx('\u25B2',80,24,P.t3,6,'center');const sy=mTop>0?30:26,end=Math.min(mTop+MVIS,menuItems.length);for(let i=mTop;i<end;i++){const it=menuItems[i],y=sy+(i-mTop)*20,sel=mi===i;if(sel){bx(3,y,154,18,'#0c1c28',P.cy);tx('\u25B6',6,y+4,P.cy,7)}else bx(3,y,154,18,P.pn,P.bd2);tx(it.l,18,y+3,sel?P.cy:P.tx,6);tx(it.d,18,y+11,sel?P.t2:P.t3,5);if(it.s&&sc[it.s].t>0){const pc=Math.round(sc[it.s].c/sc[it.s].t*100);tx(`${pc}%`,150,y+3,pc>=80?P.gn:pc>=60?P.am:P.rd,5,'right')}}if(end<menuItems.length)tx('\u25BC',80,sy+MVIS*20,P.t3,6,'center');ftr('B:SETTINGS','A:SELECT')}
 
+// Turn 31: the explanation used to be cut to whatever fitted, with no sign that more existed. Now a cut explanation
+// shows "B: READ ALL" and B pages through the whole text (shared by every quiz result screen).
+let qrKey='',qrPage=0,qrPages=1,qrTick=0;
 function drawQR(ok,qText,ansText,yourText,exText){
+  const qk=(qText||'')+'|'+(ansText||'')+'|'+(yourText||'');if(qk!==qrKey){qrKey=qk;qrPage=0;}qrTick=2;
+  if(qrPage>0&&exText){const eA=wrap(exText,152,5),per=19;qrPages=1+Math.ceil(eA.length/per);if(qrPage>=qrPages)qrPage=0;
+    else{cls();hdr('WHY',qrPage+'/'+(qrPages-1));const ch=eA.slice((qrPage-1)*per,qrPage*per);bx(2,15,156,4+ch.length*6,P.pn,P.bd2);ch.forEach((l,i)=>txn(l,6,17+i*6,P.am,5));tx('B: '+(qrPage<qrPages-1?'MORE':'BACK'),156,136,P.cy,5,'right');return;}}
+  qrPages=1;
   cls();hdr(ok?'\u2713 CORRECT':'\u2717 INCORRECT');bx(0,12,160,3,ok?'#0a2a0a':'#2a0a0a',ok?P.gn:P.rd);
   let y=18;const BOT=142;
   const qL=wrap(qText||'',152,5);const qH=2+qL.length*6;
@@ -20156,10 +20191,12 @@ function drawQR(ok,qText,ansText,yourText,exText){
   if(!ok&&yourText){const yL=wrap(yourText,130,5);const yH=2+yL.length*6;
     if(y+yH+2<=BOT){bx(2,y,156,yH,'#1a0808',P.rd);txn('YOU:',5,y+1,P.t3,5);
       yL.forEach((l,i)=>txn(l,26,y+1+i*6,P.rd,5));y+=yH+2}}
-  if(exText&&y<BOT-4){const eL=wrap(exText,152,5);const remain=BOT-y;
-    const maxLines=Math.floor((remain-2)/6);const showL=eL.slice(0,maxLines);
-    bx(2,y,156,2+showL.length*6,P.pn,P.bd2);
-    showL.forEach((l,i)=>txn(l,6,y+1+i*6,P.am,5))}
+  if(exText){const eL=wrap(exText,152,5);const remain=BOT-y;
+    const maxLines=Math.max(0,Math.floor((remain-2)/6)),cut=eL.length>maxLines;
+    if(cut)qrPages=1+Math.ceil(eL.length/19);
+    const showL=cut?eL.slice(0,Math.max(0,maxLines-1)):eL;
+    if(showL.length||cut){const hh=2+(showL.length+(cut?1:0))*6,yy=Math.min(y,BOT-hh);bx(2,yy,156,hh,P.pn,P.bd2);
+      showL.forEach((l,i)=>txn(l,6,yy+1+i*6,P.am,5));if(cut)tx('B: READ ALL',155,yy+1+showL.length*6,P.cy,5,'right');}}
 }
 
 function drawAS(){cls();const qL=wrap(asd.q,132,7);const qH=4+qL.length*9;bx(2,2,156,qH,P.bar,P.bd);qL.forEach((l,i)=>txn(l,5,4+i*9,P.wh,7));let cy=qH+6;for(let i=0;i<asd.o.length;i++){const lines=wrap(asd.o[i],138,6);const h=4+lines.length*8;const sel=si===i;bx(2,cy,156,h,sel?'#0c2028':P.pn,sel?P.cy:P.bd2);if(sel)txn('\u25B6',4,cy+2,P.cy,7);lines.forEach((l,j)=>txn(l,14,cy+2+j*8,sel?P.cy:P.t2,6));cy+=h+1}if(sc.as.t>0)tx(`${sc.as.c}/${sc.as.t}`,156,2,P.t3,5,'right')}
@@ -28749,6 +28786,7 @@ function drawST(){cls();hdr('SESSION STATS');const t=tT(),c=tC(),pc=t>0?Math.rou
 // (the longest approach-buffet cycle) after the user has left the maneuver.
 let _prevStForHaptic=null;
 function update(){
+  if(qrTick>0){qrTick--;if(qrPages>1&&J('z')){qrPage=(qrPage+1)%qrPages;sN();}}// Turn 31: B pages a cut explanation
   if(_prevStForHaptic!==st){
     const flyingStates=[S.CMC,S.LZC,S.STC];
     if(_prevStForHaptic!==null&&flyingStates.includes(_prevStForHaptic)&&!flyingStates.includes(st)){

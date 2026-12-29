@@ -21,6 +21,7 @@ Single-file, offline-capable HTML flight-training tools. GitHub Pages serves the
 - PYLON LAB (menu item 4): eights on pylons flown on the real geometry with wind. SEE IT cases (including the handbook's find-pivotal-altitude descent), DEMO, TRAIN, CHECK, ERRORS (the CFI makes an error, shows the symptom, then fixes it) and SPOT IT (name the cause). Ride scoring for smoothness.
 - HORN DRILL (menu item 5): four stall-warning exposure drills.
 - DIVERT + LOST (menu item 6): decision drills for ACS diversion and lost procedures. DIVERT works a fresh scenario in cockpit order (turn, heading, groundspeed, time, fuel, one judgment call). TAS 110 kt and 10 gph are round drill figures, not POH numbers.
+- SPIRAL LAB (menu item 7): the steep spiral flown over the ground with wind, so radius about the point is shown and scored. ACS V.B gives no number for constant radius; the 200 ft spread is a training target. Airspeed is easier to hold here than in the airplane.
 - CFI PRACTICE AREA calls 11 air-work tasks cold, with stalls in six examiner-style variations. Chandelle, steep turns, lazy eight and eights on pylons in COMM. MANEUVERS and the practice area use the walk-through and the Pylon Lab.
 - Free flight: Settings → TILT YOKE turns the phone into a yoke. Turn it like a wheel to roll; tilt the top away from or toward you for pitch. The d-pad left/right buttons become rudder pedals.
 - This is a ground-based cognitive training aid. It does not replace flight instruction, the POH, or the ACS.

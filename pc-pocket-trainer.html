@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-30T01:56:09Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-30T03:29:41Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-30T01:56:09Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-30T03:29:41Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -4641,6 +4641,27 @@ const crEmergencies=[
      {l:'Hold cruise speed and keep trying the radios and the transponder until someone answers.',ok:false,err:'Com 1, Com 2, GPS, VHF nav and the transponder are all unpowered. Fly the airplane on the standby and land as soon as practical.'},
    ],
    passNote:'POH 3.5d Complete Electrical Failure: verify the standby instrument, fly by it, 110 KIAS maximum, exit and avoid IFR conditions, land as soon as practical. PFD, MFD, both coms, GPS, VHF nav and transponder are out.'},
+  // Turn 36: two more Pilot 100i avionics failures, from POH 3.5e (pages 3-26 to 3-29).
+  {name:'PFD FAILURE',p100:true,
+   ctx:'Cruise at 4,500 MSL.\nThe PFD goes blank.\nNo engine gauges,\nno CAS messages.\nThe G5 standby works.',
+   q:'YOUR BEST RESPONSE?',
+   options:[
+     {l:'Verify the G5 standby and fly by it. Hold 110 KIAS or less. Tune COM 1 as needed, navigate on the G5 with GPS 1 or NAV 2, and stay out of IFR conditions.',ok:true},
+     {l:'Fly by the G5 and expect no stall horn, the same as a complete electrical failure. Carry extra speed down final.',ok:false,err:'With a PFD failure the stall warning still works; every other aural alert is lost. It is the complete electrical failure that takes the stall warning too.'},
+     {l:'Fly by the G5 and keep cruise power: the engine is fine, so there is no reason to slow down.',ok:false,err:'Engine indications went with the PFD, RPM included. POH: do not exceed 110 KIAS, which keeps RPM within limits.'},
+     {l:'Use COM 2 to tell ATC, and leave the autopilot off for the rest of the flight.',ok:false,err:'COM 2 is inoperative with the PFD failed; use COM 1. The autopilot drops out with no tone but may be re-engaged through the G5.'},
+   ],
+   passNote:'POH 3.5e PFD Failure: standby instrument verify operational, fly by it, do not exceed 110 KIAS, COM 1, navigate on the G5 with GPS 1 or NAV 2, exit and avoid IFR conditions. Lost: engine indications, CAS messages, COM 2, aft-seat intercom. The stall warning still works.'},
+  {name:'ADAHRS FAILURE',p100:true,
+   ctx:'Cruise. AHRS FAIL and\nADC FAIL appear. Red X\nover the heading on the\nG3X and on the G5.',
+   q:'YOUR BEST RESPONSE?',
+   options:[
+     {l:'Fly by the standby instrument. Navigate by GPS track, NAV 2 or the magnetic compass. Reset the ADAHRS breaker (row 1, column 3). If the data stays invalid, stay out of IFR conditions.',ok:true},
+     {l:'Wait for the G3X to take its data from the G5, then navigate by heading as before.',ok:false,err:'After the delay the G3X shows attitude, altitude and airspeed from the G5. Heading stays inoperative on both: use GPS track, NAV 2 or the magnetic compass.'},
+     {l:'Pull the ADAHRS breaker and leave it out so the bad data cannot come back.',ok:false,err:'The POH step is RESET. If the data is still invalid, carry on by the standby instrument and exit and avoid IFR conditions.'},
+     {l:'Treat it as a complete electrical failure: 110 KIAS maximum and expect the transponder to be dead.',ok:false,err:'Power is fine and this checklist has no 110 KIAS limit. The transponder window on the G3X shows a Red X; work the GNX 375 directly.'},
+   ],
+   passNote:'POH 3.5e ADAHRS Failures: fly by the standby instrument; navigate by TRK mode, NAV 2 or the magnetic compass; ADAHRS breaker (row 1, col 3) RESET; if still invalid, exit and avoid IFR conditions. Lost: OAT, true airspeed, heading.'},
   {name:'PARTIAL PANEL',vac:true,
    ctx:'Cruise, attitude indicator\nshowing wings level but\nturn coordinator shows\nright turn. Compass slowly\ndrifting. Vacuum failure?',
    q:'YOUR BEST RESPONSE?',
@@ -14104,28 +14125,30 @@ function drawGrrRes(){cls();
       tx('Keep all 4 phases in one unbroken flow.',6,88,P.t2,4);
     }
   }else if(passed){
-    const ln=wrapNL(ex&&ex.longDesc?ex.longDesc:'Nice work.',150,5);
-    ln.slice(0,4).forEach((l,i)=>tx(l,6,38+i*7,P.wh,5));
+    const ln=wrapNL(ex&&ex.longDesc?ex.longDesc:'Nice work.',150,5).slice(0,8);
+    const o=Math.max(0,ln.length-3)*7;// Turn 36: the block below moves down so a long description is shown whole (it was cut at 4 lines and ran into PROGRESS)
+    if(o>0)bx(2,34,156,60+o,P.pn,P.bd2);
+    ln.forEach((l,i)=>tx(l,6,38+i*7,P.wh,5));
     // Progress dots
-    tx('PROGRESS:',6,64,P.am,5);
+    tx('PROGRESS:',6,64+o,P.am,5);
     for(let j=0;j<3;j++){
-      const dx=60+j*10,dy=66;
+      const dx=60+j*10,dy=66+o;
       cx.fillStyle=j<grr.repsAfter?P.gn:'#0c1620';
       cx.beginPath();cx.arc(dx,dy,3,0,Math.PI*2);cx.fill();
       cx.strokeStyle=P.bd2;cx.lineWidth=.5;cx.stroke();
     }
     if(grr.justMastered){
-      tx('\u2605 MASTERED \u2605',80,76,P.gn,6,'center');
+      tx('\u2605 MASTERED \u2605',80,76+o,P.gn,6,'center');
       const m=grr.maneuver;const list=GRR_EXERCISES[m]||[];
       const idx=list.findIndex(e=>e.id===grr.exerciseId);
       const next=idx>=0&&idx+1<list.length?list[idx+1]:null;
       if(next&&next.setup){
-        tx('Next unlocked:',80,84,P.t2,4,'center');
-        tx(next.name,80,89,P.cy,5,'center');
+        tx('Next unlocked:',80,84+o,P.t2,4,'center');
+        tx(next.name,80,89+o,P.cy,5,'center');
       }
     }else{
       const left=3-grr.repsAfter;
-      tx(`${left} more rep${left===1?'':'s'} to master`,80,80,P.t2,5,'center');
+      tx(`${left} more rep${left===1?'':'s'} to master`,80,80+o,P.t2,5,'center');
     }
   }else{
     let msg='Try again \u2014 smooth control inputs are the key.';
@@ -19091,6 +19114,18 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 36: DECONSTRUCT routing and result-screen descriptions ──
+  {const s0=st,i0=cmd.idx,c0=cmsIdx,w0={mi:wkSel.mi,si:wkSel.si},g0=grrSelIdx,x0=jp['x'],f0=fldt;const sp0=SET.soundPal;SOUND_PALETTES.__q={N(){},S(){},O(){},X(){}};SET.soundPal='__q';// silent while the menu is driven
+   const go=n=>{cmd.idx=cmData.findIndex(c=>c.n===n);cmsIdx=1;st=S.CMS;fldt=0;jp['x']=true;try{update();}catch(e){return 'ERR '+e.message;}finally{jp['x']=false;}return st===S.WKM?'WK:'+WKM[wkSel.mi].k+':'+WK.STG[wkSel.si]:st===S.GRR_SEL?'GRR':'other';};
+   try{
+    const a=go('LAZY 8'),b=go('CHANDELLE'),c=go('STEEP TURNS'),e=go('STEEP SPIRAL');
+    ok(a==='WK:lazy:STEPS'&&b==='WK:chand:STEPS'&&c==='GRR'&&e==='GRR','deconstruct: lazy eight and chandelle open the walk-through STEPS stage, the other maneuvers keep their drills ('+[a,b,c,e].join(', ')+')');
+    const mx=Math.max(...Object.values(GRR_EXERCISES).flatMap(l=>l.map(x=>wrapNL(x.longDesc||'',150,5).length)));
+    ok(mx<=8,'deconstruct: every pass description fits the result screen in full (longest is '+mx+' lines; they were cut at 4)');
+   }finally{SET.soundPal=sp0;delete SOUND_PALETTES.__q;st=s0;cmd.idx=i0;cmsIdx=c0;wkSel.mi=w0.mi;wkSel.si=w0.si;grrSelIdx=g0;jp['x']=x0;fldt=f0;}}
+  {const pf=crEmergencies.find(e=>e.name==='PFD FAILURE'),ad=crEmergencies.find(e=>e.name==='ADAHRS FAILURE'),R=e=>e&&e.options.filter(o=>o.ok);
+   ok(pf&&ad&&pf.p100&&ad.p100&&R(pf).length===1&&R(ad).length===1&&/110 KIAS/.test(R(pf)[0].l)&&/COM 1/.test(R(pf)[0].l)&&/row 1, column 3/.test(R(ad)[0].l)&&/compass/.test(R(ad)[0].l)&&!/110/.test(R(ad)[0].l),'checkride sim: PFD failure and ADAHRS failure are in the Pilot 100i emergency pool with the POH 3.5e actions (110 KIAS and COM 1; breaker row 1 column 3, compass)');
+   ok(pf&&ad&&[pf,ad].every(e=>e.ctx.split('\n').length<=5&&e.options.length===4&&e.options.filter(o=>!o.ok).every(o=>o.err&&o.err.length>20)),'checkride sim: the two new emergencies have a five-line set-up, four options and a correction on every wrong answer');}
   // ── Turn 35: DECONSTRUCT drills measured ──
   {const svSave=saveSettings,gm=JSON.stringify(SET.grrMastery||{}),g0=grr,f0=fldt,ps0=SET.practiceSpeed,w0=[wnd.d,wnd.s],lv0=SET.profLevel,rnd0=Math.random,joy0=SET.joystick,tilt0=SET.tilt;
    const K=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','x'],kd0=K.map(k=>kd[k]);
@@ -19796,8 +19831,8 @@ const CFV_EXEC={
     c('Bank not to exceed sixty degrees at the steepest.',6),
     c('Steepen on the downwind side... shallow on the upwind side.',7),
     c('Airspeed plus or minus ten. Do not let the nose drop.',7),
-    c('Turn one complete. Clear the engine.',8),
-    c('Turn two. Hold that radius.',8),
+    c('Turn one complete. Clear the engine.',13),// Turn 36: 8 gave about 16 s between turn calls; a turn takes about 25 s
+    c('Turn two. Hold that radius.',13),
     c('Turn three. Start thinking about your rollout.',8),
     c('Roll out on your reference, plus or minus ten degrees. Wings level glide.',6)],
   // ACS CA.V.E.S2-S8
@@ -21895,7 +21930,7 @@ const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane.
  ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
  ['NAV DRILLS',['DIVERT + LOST follows ACS VI.C and VI.D. The ACS asks for a reasonable estimate of heading, groundspeed, time and fuel and sets no tolerance for it.','The 60 / TAS crosswind rule, the 5 Cs and the order of work are technique (TECH). TAS 110 kt and 10 gph are round drill figures, not POH numbers.','Divert fields are invented names. Directions are treated as magnetic throughout.']],
  ['SPIRAL LAB',['SPIRAL LAB flies the steep spiral over the ground with wind from 270. ACS V.B: at least three turns, bank not over 60, specified airspeed within 10 kt, rollout within 10 degrees, done by 1,500 AGL.','The ACS asks for a constant radius and gives no number. The 200 ft spread is a training target. The 515 ft radius is a MODEL choice: 45 of bank at 76 kt in calm air.','Entering abeam the point on the downwind heading is technique (TECH). Clearing the engine is from the handbook (AFH 10-4); once a turn is a school habit, not an FAA interval.']],
- ['DECONSTRUCT',['DECONSTRUCT drills were measured in Turn 35. Glide drills now sink at the POH glide ratio (Fig 5-39, about 11.3:1, 680 fpm at 76 KIAS); steep-turn, pylon, power-off 180 and spiral drills turn at the coordinated rate, 1091 x tan(bank) / knots.','ACS V.B in the spiral capstone: airspeed within 10 kt, rollout within 10 degrees, 1,500 AGL floor. The radius figures (80 and 110 ft average) are training targets; the ACS gives no number.','MODEL figures: 600 fpm for the slip, a 3 degree balloon at flaps 25, gusts of 5 to 8 kt, start offsets. Chandelle and lazy-eight drills still use the older, faster turn model.']],
+ ['DECONSTRUCT',['DECONSTRUCT drills were measured in Turn 35. Glide drills now sink at the POH glide ratio (Fig 5-39, about 11.3:1, 680 fpm at 76 KIAS); steep-turn, pylon, power-off 180 and spiral drills turn at the coordinated rate, 1091 x tan(bank) / knots.','ACS V.B in the spiral capstone: airspeed within 10 kt, rollout within 10 degrees, 1,500 AGL floor. The radius figures (80 and 110 ft average) are training targets; the ACS gives no number.','MODEL figures: 600 fpm for the slip, a 3 degree balloon at flaps 25, gusts of 5 to 8 kt, start offsets. DECONSTRUCT on the chandelle and lazy eight opens the walk-through STEPS stage (Turn 36): their old drills flew a symmetric 15 up, 15 down pitch curve that the measured lazy eight in this trainer does not fly.']],
  ['LANDING SPOT',['CFI WALK-THROUGH landings now measure the touchdown from a specified point. ACS IV.B: on the point or within 200 ft beyond it. IV.F: within 100 ft, minimum float. IV.D sets no distance, so the soft-field distance is shown and not graded.','The 4.5 degree approach path and where the point sits are MODEL choices: a fully held-off, on-speed landing touches 150 ft (normal) or 75 ft (short) beyond it. Power for the path and pitch for 66 is technique (TECH).','The runway is not drawn. The PATH bar and the distance to the point stand in for what you would see.']],
  ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
  ['CHECK IT',['Add ?selftest to the address to run the built-in checks on this device.','Maneuver content was checked against ACS-7B, POH VB-2960 and AFH-3C on 2026-12-27. Regulation questions were last compared with the eCFR on 2026-11-27: 61.133, 91.147, 91.207, 91.409. Rules change: check the current text.','Found an error? The POH, ACS and CFR are right and this file is wrong.','BUILD '+(typeof BUILD!=='undefined'?BUILD:'')]]];
@@ -28527,7 +28562,7 @@ function drawCMS(){cls();const m=cmData[cmd.idx];
   tx(`Your CFI: "I'll demo, we'll break it down, then you fly."`,80,23,P.am,3,'center');
   const opts=[
     {l:'WATCH DEMO',d:'CFI flies it for you',c:P.gn},
-    {l:'DECONSTRUCT',d:'Practice one skill at a time',c:P.am},
+    {l:'DECONSTRUCT',d:(m.n==='LAZY 8'||m.n==='CHANDELLE')?'Step by step in the CFI walk-through':'Practice one skill at a time',c:P.am},
     {l:'FLY IT MYSELF',d:'Full maneuver w/ coaching',c:P.cy},
     {l:'BACK TO STUDY',d:'Return to maneuver card',c:P.t2}
   ];
@@ -30539,7 +30574,10 @@ case S.CMS:
       else if(n==='STEEP SPIRAL'){sl=slNew(0,SL.WINDS[slSet.wind],slSet.dir?-1:1);st=S.SLF;sS()}// Turn 27: SPIRAL LAB
       else if(n==='LAND ON THE MARK'){slmTarget=2;slmIsDemo=true;st=S.SLS;sS()}
     }else if(cmsIdx===1){// DECONSTRUCT ("we do")
-      grrSelIdx=0;st=S.GRR_SEL;sS();
+      // Turn 36: for these two the step-by-step practice is the walk-through's STEPS stage. Their old drills flew a
+      // symmetric +15/-15 pitch curve on a turn model about 65% too fast; the walk-through's measured lazy eight is +16/-4.5.
+      if(n==='LAZY 8'||n==='CHANDELLE'){wkSel.mi=WKM.findIndex(m=>m.k===(n==='LAZY 8'?'lazy':'chand'));wkSel.si=1;st=S.WKM;sS()}
+      else{grrSelIdx=0;st=S.GRR_SEL;sS();}
     }else if(cmsIdx===2){// PRACTICE ("you do")
       if(n==='CHANDELLE'){wkSel.mi=WKM.findIndex(m=>m.k==='chand');wkSel.si=4;st=S.WKM;sS()}// Turn 25
       else if(n==='STEEP TURNS'){wkSel.mi=WKM.findIndex(m=>m.k==='steep');wkSel.si=4;st=S.WKM;sS()}// Turn 25

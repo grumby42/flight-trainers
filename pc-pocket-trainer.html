@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-29T22:11:07Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-30T01:56:09Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-29T22:11:07Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-30T01:56:09Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -11052,23 +11052,23 @@ const GRR_EXERCISES={
     {id:'bank50',name:'Bank to 50\u00B0',
      desc:'Roll smoothly to and hold 50\u00B0 bank',
      longDesc:'You established and held a 50\u00B0 bank for the mastery time \u2014 the foundational steep-turn attitude. Pitch and altitude were unscored on this rep so you could focus on the bank feel alone.',
-     setup:grrSetup_steep_bank50,check:grrCheck_hold,coach:grrCoach_steep_bank50},
+     setup:()=>{grrSetup_steep_bank50();grrSteepTune();},check:grrCheck_hold,coach:grrCoach_steep_bank50},
     {id:'backpressure',name:'Sustain bank + alt',
-     desc:'At 50\u00B0 bank, hold altitude with back-pressure',
+     desc:'At 50\u00B0 bank and 40 ft low: get back and hold',
      longDesc:'You held 50\u00B0 bank AND altitude (\u00B150 ft) simultaneously \u2014 the defining steep-turn skill. Without back-pressure the aircraft sinks in a bank; you fed in pitch (~3\u20134\u00B0) to offset the load-factor lift loss.',
-     setup:grrSetup_steep_backpressure,check:grrCheck_bankAlt,coach:grrCoach_steep_backpressure},
+     setup:()=>{grrSetup_steep_backpressure();grrSteepTune();grr.prerollMsg='40 ft low, no back pressure';grr.alt-=40;grr.pit=0;grr.prerollPit=0;},check:grrCheck_bankAlt,coach:grrCoach_steep_backpressure},
     {id:'rollin',name:'Smooth roll-in',
      desc:'Roll wings\u2192level to 50\u00B0 in 2\u20136 sec, hold alt',
      longDesc:'Your roll-in to 50\u00B0 was smooth (within the 2\u20136 sec window), with back-pressure applied during the roll so altitude held within \u00B175 ft. The defining entry technique for a steep turn.',
-     setup:grrSetup_steep_rollin,check:grrCheck_rollin,coach:grrCoach_steep_rollin},
+     setup:()=>{grrSetup_steep_rollin();grrSteepTune();},check:grrCheck_rollin,coach:grrCoach_steep_rollin},
     {id:'rolloutLead',name:'Lead the rollout',
      desc:'Roll out so wings level meets target hdg \u00B15\u00B0',
      longDesc:'You rolled out so that wings level coincided with the bug heading within \u00B15\u00B0 \u2014 leading the rollout by approximately half the bank angle, the textbook technique.',
-     setup:grrSetup_steep_rolloutLead,check:grrCheck_rolloutLead,coach:grrCoach_steep_rolloutLead},
+     setup:()=>{grrSetup_steep_rolloutLead();grrSteepTune();},check:grrCheck_rolloutLead,coach:grrCoach_steep_rolloutLead},
     {id:'reversal',name:'R50 \u2192 L50 reversal',
      desc:'Reverse direction holding altitude',
      longDesc:'You transitioned from right 50\u00B0 to left 50\u00B0 through wings level while holding altitude (within \u00B125 ft). This mirrors the Commercial requirement of two turns in opposite directions \u2014 the full steep-turns sequence packed into one reversal.',
-     setup:grrSetup_steep_reversal,check:grrCheck_reversal,coach:grrCoach_steep_reversal}
+     setup:()=>{grrSetup_steep_reversal();grrSteepTune();},check:grrCheck_reversal,coach:grrCoach_steep_reversal}
   ],
   'LAZY 8':[
     {id:'gentlePitchUp',name:'Gentle pitch up',
@@ -11108,15 +11108,15 @@ const GRR_EXERCISES={
     {id:'bank33Hold',name:'Bank to 33\u00B0',
      desc:'Establish and hold 33\u00B0 bank',
      longDesc:'You established and held a 33\u00B0 bank \u2014 the middle of the typical EOP bank range (30\u201340\u00B0). Pylon work demands a specific bank that produces the right turn radius around the pylon.',
-     setup:grrSetup_pylon_bank33Hold,check:grrCheck_hold,coach:grrCoach_pylon_bank33Hold},
+     setup:()=>{grrSetup_pylon_bank33Hold();grr.realTurn=true;},check:grrCheck_hold,coach:grrCoach_pylon_bank33Hold},
     {id:'pivotalShift',name:'Pivotal shift reaction',
      desc:'GS drops mid-orbit \u2014 descend to new pivotal',
      longDesc:'The simulated groundspeed dropped mid-exercise (a wind shift), and you descended to the new pivotal altitude within the 8-second window. The cognitive skill: GS changed, pivotal changed, you must adjust.',
      setup:grrSetup_pylon_pivotalShift,check:grrCheck_pivotalShift,coach:grrCoach_pylon_pivotalShift},
     {id:'bankPlusAlt',name:'Bank + pivotal alt',
-     desc:'33\u00B0 bank AND pivotal alt simultaneously',
+     desc:'33\u00B0 bank, 35 ft low: regain pivotal alt, hold',
      longDesc:'You held 33\u00B0 of bank AND pivotal altitude (\u00B125 ft) simultaneously while turning \u2014 the integrated skill of pylon orbit. Bank-induced sink required ~3\u00B0 of pitch up to maintain altitude in the steep turn.',
-     setup:grrSetup_pylon_bankPlusAlt,check:grrCheck_bankPivotal,coach:grrCoach_pylon_bankPlusAlt},
+     setup:()=>{grrSetup_pylon_bankPlusAlt();grr.prerollMsg='35 ft below pivotal altitude';grr.realTurn=true;const R=grr.pivotalAlt/Math.tan(33*D)/6076;grr.x=grr.targetDir==='R'?-R:R;grr.alt-=35;grr.pit=0;grr.prerollPit=0;},check:grrCheck_bankPivotal,coach:grrCoach_pylon_bankPlusAlt},
     {id:'windCorrection',name:'Wind correction',
      desc:'Track varying pivotal as GS oscillates',
      longDesc:'Across a 60-second simulated orbit you tracked the changing pivotal altitude with mean error under 50 ft \u2014 the dynamic skill of EOP: GS up means climb, GS down means descend, NEVER use rudder. You read the GS and let pitch do the work.',
@@ -11126,45 +11126,45 @@ const GRR_EXERCISES={
     {id:'glideSpeed',name:'Establish glide speed',
      desc:'From cruise + idle, slow to glide speed and hold',
      longDesc:'You bled cruise speed back to glide speed (POH best glide, 76 KIAS in the P100i) using pitch alone, then held it within \u00B15 kt for the mastery time \u2014 the foundational power-off skill.',
-     setup:grrSetup_po180_glideSpeed,check:grrCheck_speedHold,coach:grrCoach_po180_glideSpeed},
+     setup:()=>{grrSetup_po180_glideSpeed();grr.prerollMsg='Power idle, nose has dropped';grr.pit=-3;grr.prerollPit=-3;},check:grrCheck_speedHold,coach:grrCoach_po180_glideSpeed},
     {id:'flapsAdd',name:'Add flaps on glide',
-     desc:'Hold descent rate through a flap deployment',
-     longDesc:'You held the -500 fpm descent rate steady through the flap drag transition \u2014 pitching up to compensate for the additional sink that flap extension produces. The trim instinct that keeps approaches stabilized.',
+     desc:'Hold glide speed as the flaps balloon the nose',
+     longDesc:'Flaps out, the nose ballooned, and you pushed it back to hold glide speed within 5 kt. Flaps steepen the descent; airspeed is what you hold.',
      setup:grrSetup_po180_flapsAdd,check:grrCheck_flapsAdd,coach:grrCoach_po180_flapsAdd},
     {id:'finalAlign',name:'Final alignment',
      desc:'From base turn, roll out aligned with runway',
      longDesc:'You rolled out of the base turn wings-level on the runway heading within \u00B15\u00B0 \u2014 the pattern-flying skill of leading the rollout to nail final alignment without overshooting or undershooting.',
-     setup:grrSetup_po180_finalAlign,check:grrCheck_rolloutLead,coach:grrCoach_po180_finalAlign},
-    {id:'aimSpot',name:'Hold aim point',
-     desc:'Adjust pitch so predicted touchdown stays on aim',
-     longDesc:'You held the predicted touchdown point within \u00B1100 ft of the aim for the mastery time \u2014 the cognitive skill of "aim point on the windscreen": is it moving up (undershoot) or down (overshoot)? Pitch corrects either drift.',
+     setup:()=>{grrSetup_po180_finalAlign();grr.realTurn=true;grr.vsi=-grrBaseSink(grr.entrySpd);},check:grrCheck_rolloutLead,coach:grrCoach_po180_finalAlign},
+    {id:'aimSpot',name:'High on final: slip',
+     desc:'Slip down to the aim point, hold glide speed',
+     longDesc:'High, so you slipped until the glide met the point, released, and held glide speed. Too low? Hold best glide: nothing stretches a glide.',
      setup:grrSetup_po180_aimSpot,check:grrCheck_aimSpot,coach:grrCoach_po180_aimSpot},
     {id:'cleanGlide',name:'Sustained glide',
-     desc:'Hold glide speed from 1000 to 200 ft',
-     longDesc:'You held glide speed within \u00B15 kt RMS through 800 ft of descent \u2014 the sustained energy management that keeps a power-off approach predictable and stable.',
-     setup:grrSetup_po180_cleanGlide,check:grrCheck_cleanGlide,coach:grrCoach_po180_cleanGlide}
+     desc:'Hold glide speed through gusts, 1000 to 200 ft',
+     longDesc:'You held glide speed through 800 ft of descent while gusts knocked it 5 to 8 kt off, correcting each one with pitch.',
+     setup:()=>{grrSetup_po180_cleanGlide();grr.prerollMsg='Gusts ahead: hold glide speed';grr.vsi=-grrBaseSink(grr.trimSpd);grr.timeout=110;grr.gustTm=0;grr.gustNext=4;},check:grrCheck_cleanGlide,coach:grrCoach_po180_cleanGlide}
   ],
   'STEEP SPIRAL':[
     {id:'glideHold',name:'Establish glide',
      desc:'From cruise + idle, settle at glide speed',
      longDesc:'You bled cruise speed back to glide speed (POH best glide, 76 KIAS in the P100i) using pitch alone with the engine at idle, then held it within tolerance \u2014 the foundational steep-spiral skill. A steep spiral is a power-off descending turn; if glide speed isn\'t established and held BEFORE the bank, the maneuver collapses around an unstable energy state.',
-     setup:grrSetup_spiral_glideHold,check:grrCheck_spiral_glideHold,coach:grrCoach_spiral_glideHold},
+     setup:()=>{grrSetup_spiral_glideHold();grr.prerollMsg='Power idle, nose has dropped';grr.pit=-3;grr.prerollPit=-3;},check:grrCheck_spiral_glideHold,coach:grrCoach_spiral_glideHold},
     {id:'bankAndGlide',name:'Banked glide',
-     desc:'At target bank, hold glide speed simultaneously',
-     longDesc:'You held bank AND glide speed simultaneously \u2014 the integrated skill that adds load-factor management to the descent. Steep bank with idle power demands more pitch-up to offset induced drag; the student must trim the airspeed back to glide while in the bank.',
-     setup:grrSetup_spiral_bankAndGlide,check:grrCheck_spiral_bankAndGlide,coach:grrCoach_spiral_bankAndGlide},
+     desc:'Steepen to 45\u00B0 and bring the speed back to glide',
+     longDesc:'You steepened to 45\u00B0, brought a fast airplane back to glide speed, and held both. Bank raises the sink rate; pitch still holds airspeed.',
+     setup:()=>{grrSetup_spiral_bankAndGlide();grr.prerollMsg='30\u00B0 bank, 10 kt fast';grrSpiralTune();const s=grr.targetDir==='R'?1:-1;grr.bnk=30*s;grr.prerollBank=30*s;grr.pit=0;grr.prerollPit=0;grr.spd=grr.targetSpd+10;},check:grrCheck_spiral_bankAndGlide,coach:grrCoach_spiral_bankAndGlide},
     {id:'radiusHold',name:'Constant radius',
-     desc:'Orbit a point holding radius (no wind)',
-     longDesc:'You orbited the reference point at the target bank, holding a constant radius for one full turn \u2014 the visual skill of recognizing radius drift before it becomes a bust. With no wind the bank stays constant; this isolates the eyes-on-point geometry from wind-correction reasoning.',
-     setup:grrSetup_spiral_radiusHold,check:grrCheck_spiral_radiusHold,coach:grrCoach_spiral_radiusHold},
+     desc:'150 ft off the circle: capture it, then hold (no wind)',
+     longDesc:'From 150 ft off the circle you captured it in the first half-turn and held it through the second, the half that is scored.',
+     setup:()=>{grrSetup_spiral_radiusHold();grr.prerollMsg='150 ft off the circle';grrSpiralTune(Math.random()<0.5?150:-150);grr.pit=0;grr.prerollPit=0;},check:grrCheck_spiral_radiusHold,coach:grrCoach_spiral_radiusHold},
     {id:'windCorrect',name:'Bank for wind',
      desc:'Modulate bank as GS varies through the turn',
      longDesc:'You varied the bank correctly through one full turn \u2014 steeper downwind (high GS), shallower upwind (low GS) \u2014 holding radius across the wind cycle. The defining cognitive skill of a steep spiral: bank is not constant, it is whatever the wind requires this instant.',
-     setup:grrSetup_spiral_windCorrect,check:grrCheck_spiral_windCorrect,coach:grrCoach_spiral_windCorrect},
+     setup:()=>{grrSetup_spiral_windCorrect();grrSpiralTune(0);grr.pit=0;grr.prerollPit=0;},check:grrCheck_spiral_windCorrect,coach:grrCoach_spiral_windCorrect},
     {id:'threeTurns',name:'Three turns to floor',
      desc:'Full maneuver: 3 turns, glide hold, recover \u22651500 AGL',
-     longDesc:'You completed three full 360\u00B0 turns around the point with glide hold, radius hold, and wind correction integrated, recovering above 1500 ft AGL on the entry heading. The full ACS-spec capstone.',
-     setup:grrSetup_spiral_threeTurns,check:grrCheck_spiral_threeTurns,coach:grrCoach_spiral_threeTurns}
+     longDesc:'Three turns, radius held in the wind, airspeed within 10 kt, rollout within 10\u00B0 of the entry heading above 1,500 AGL (ACS V.B).',
+     setup:()=>{grrSetup_spiral_threeTurns();grrSpiralTune(0);grr.pit=0;grr.prerollPit=0;},check:grrCheck_spiral_threeTurns,coach:grrCoach_spiral_threeTurns}
   ]
 };
 
@@ -12142,7 +12142,7 @@ function grrSetup_po180_flapsAdd(){
     targetVsi:-500,vsiTol:100,// ±100 fpm = [-400, -600] band
     flapDeployTm:3,// seconds into 'run' phase to deploy
     flapDeployed:false,
-    holdAfterDeployTm:0,holdAfterDeployTarget:5,
+    holdAfterDeployTm:0,holdAfterDeployTarget:6,
     glideMode:true,
     idleTm:0,timeout:25,
     prerollPit:0,// preroll: hold trim attitude
@@ -12153,25 +12153,24 @@ function grrSetup_po180_flapsAdd(){
   };
 }
 function grrCheck_flapsAdd(d){
+  // Turn 35: was "hold -500 fpm by pitching up", which bleeds airspeed. Now: flaps 25 balloon the nose 3 degrees and the
+  // student pushes back to hold glide speed. Doing nothing lets the speed decay out of the band.
   if(grr.phase!=='run')return;
-  // Auto-deploy flaps at the configured time (one-shot)
   if(!grr.flapDeployed&&grr.tm>=grr.flapDeployTm+3){// +3 accounts for preroll
-    grr.flaps=20;
-    grr.flapDeployed=true;
-    grr.flapDeployedAtTm=grr.tm;
+    grr.flaps=25;grr.flapDeployed=true;grr.flapDeployedAtTm=grr.tm;grr.balloon=3;
   }
-  // Score only AFTER flaps deployed: VSI must stay in target band
+  if(grr.balloon>0){const k=Math.min(grr.balloon,3*d);grr.pit+=k;grr.balloon-=k;}
   if(grr.flapDeployed){
-    const vsiInBand=Math.abs(grr.vsi-grr.targetVsi)<=grr.vsiTol;
-    if(vsiInBand){
+    const inBand=Math.abs(grr.spd-grr.targetSpd)<=5&&!(grr.balloon>0);
+    if(inBand){
       grr.holdAfterDeployTm=Math.min(grr.holdAfterDeployTarget,grr.holdAfterDeployTm+d);
       if(grr.holdAfterDeployTm>=grr.holdAfterDeployTarget){
-        grr.phase='done';grr.passed=true;grr.scoreMsg='STABLE DESCENT';
+        grr.phase='done';grr.passed=true;grr.scoreMsg='SPEED HELD';
         grr.repsAfter=grrAddRep(grr.maneuver,grr.exerciseId);
         grr.justMastered=(grr.repsAfter>=3&&grr.repsBefore<3);
       }
     }else{
-      grr.holdAfterDeployTm=Math.max(0,grr.holdAfterDeployTm-d*0.5);
+      grr.holdAfterDeployTm=0;// leaving the band starts the count again
     }
   }
   if(grr.tm>grr.timeout){
@@ -12181,23 +12180,16 @@ function grrCheck_flapsAdd(d){
 function grrCoach_po180_flapsAdd(){
   if(!grr.flapDeployed){
     const tToDeploy=Math.max(0,grr.flapDeployTm+3-grr.tm);
-    return `Flaps deploy in ${tToDeploy.toFixed(1)}s \u00B7 hold trim`;
+    return `Flaps 25 in ${tToDeploy.toFixed(1)}s \u00B7 hold ${grr.targetSpd} kt`;
   }
-  const dev=grr.vsi-grr.targetVsi;
-  if(dev<-grr.vsiTol-100)return 'Sinking fast \u2014 pitch up to restore -500';
-  if(dev<-grr.vsiTol)return `Sink rate high (${Math.round(grr.vsi)}fpm) \u2014 pitch up`;
-  if(dev>grr.vsiTol+100)return 'VSI too shallow \u2014 ease pitch';
-  if(dev>grr.vsiTol)return `Sink rate shallow (${Math.round(grr.vsi)}fpm)`;
-  return `Holding -500 fpm \u00B7 ${grr.holdAfterDeployTm.toFixed(1)} / 5.0 sec`;
+  const dev=grr.spd-grr.targetSpd;
+  if(dev<-5)return `Slow (${Math.round(grr.spd)}kt) \u2014 lower the nose`;
+  if(dev>5)return `Fast (${Math.round(grr.spd)}kt) \u2014 ease the nose up`;
+  if(grr.pit>1)return 'Nose ballooned \u2014 push it back down';
+  return `On speed \u00B7 ${grr.holdAfterDeployTm.toFixed(1)} / ${grr.holdAfterDeployTarget.toFixed(1)} sec`;
 }
 
-// ── Exercise 3: "Final alignment" ──────────────────────────────────
-// Aircraft starts in a base turn 45\u00B0 offset from runway heading. Bug
-// marks runway heading. Student rolls out wings level, aligned within
-// \u00B15\u00B0. Reuses the steep-turn rolloutLead mechanic exactly \u2014 same
-// snapshot logic, different framing (this is "turning final" rather
-// than "finishing a steep turn"). Pedagogically, pattern flying is
-// the same skill.
+// Exercise 3: "Final alignment". Base turn 45 degrees off the runway heading; roll out wings level within 5 degrees.
 function grrSetup_po180_finalAlign(){
   const ac=getAC();
   const trimSpd=ac.Vglide||Math.round(ac.Vs*1.5);
@@ -12259,87 +12251,76 @@ function grrCoach_po180_finalAlign(){
 // \u2192 predicted aim moves PAST the target. pit down \u2192 more sink \u2192
 // shorter glide \u2192 aim moves SHORT.
 function grrSetup_po180_aimSpot(){
+  // Turn 35: rebuilt. The old drill started about 1,500 ft short of the aim point and could only be passed by raising
+  // the nose to stretch the glide. Now the airplane is 400 to 900 ft high (long); A held is a forward slip.
   const ac=getAC();
   const trimSpd=ac.Vglide||Math.round(ac.Vs*1.5);
-  // Position so trim attitude (pit=0) flies SHORT of aim by ~500 ft.
-  // Student must pitch up gently to extend the glide to the aim.
-  // Aim at x=0, aircraft at x=-3000.
-  // At pit=0: vsi=-500fpm, spd=75kt. Time-to-touch=300/500*60=36s.
-  // Distance covered=36*75*1.69=4563 ft \u2192 lands at +1563. WAY long.
-  // Need to start farther from aim. Try x=-5000:
-  // \u2192 lands at -437 (short by 437). Better. Student pitches up slightly
-  // to extend.
+  const sink=grrBaseSink(trimSpd)+10*8;// flaps 10
+  const reach=500/(sink/60)*trimSpd*1.6878;// still-air distance covered from 500 ft
+  const high=ri(4,9)*100;
   grr={
     maneuver:'POWER-OFF 180',exerciseId:'aimSpot',
     phase:'preroll',tm:0,prerollTm:0,
-    bnk:0,pit:0,alt:300,spd:trimSpd,hdg:0,vsi:-500,flaps:20,
-    entryAlt:300,entrySpd:trimSpd,entryHdg:0,
-    aimX:0,// ground-track position of the aim point (ft)
-    acX:-5000,// current aircraft position (ft); separate from grr.x
-    trimSpd,
-    aimTol:100,// predicted touchdown within \u00B1100 ft of aim = in band
-    predictedX:0,
-    holdTm:0,holdTarget:grrHoldTarget(),
-    qualityPct:100,// drives the gauge \u2014 100% when aim is dead-on, 0% at 400 ft off
-    gaugeMode:'quality',
+    bnk:0,pit:0,alt:500,spd:trimSpd,hdg:0,vsi:-sink,flaps:10,
+    entryAlt:500,entrySpd:trimSpd,entryHdg:0,
+    aimX:0,acX:-(reach-high),
+    trimSpd,targetSpd:trimSpd,spdTol:5,
+    aimTol:100,predictedX:high,
+    slipKey:true,slipSink:600,slipTm:0,
+    holdTm:0,holdTarget:Math.max(4,grrHoldTarget()),// 4 s minimum: a nose-up after the slip runs out of the speed band first
+    qualityPct:100,gaugeMode:'quality',
     glideMode:true,
-    idleTm:0,timeout:30,
+    idleTm:0,timeout:60,
     coachTip:'',coachTipPending:'',coachTipPendingTm:0,
     scoreMsg:'',passed:false,resultRecorded:false,
     acProfile:ac,
     repsBefore:grrGetReps('POWER-OFF 180','aimSpot'),repsAfter:0,justMastered:false
   };
+  grr.prerollMsg='High on final \u00B7 hold A to slip';
 }
 function grrCheck_aimSpot(d){
   if(grr.phase!=='run')return;
-  // Advance ground position based on current speed
-  const gsFps=grr.spd*1.69;// kt \u2192 ft/sec
+  const gsFps=grr.spd*1.6878;
   grr.acX+=gsFps*d;
-  // Predicted touchdown: if vsi is non-trivial sink, calculate where
-  // aircraft would touch down at constant attitude. acX + (alt/|vsi|/60)*gs.
-  const sinkFps=Math.max(1,-grr.vsi/60);// guard against zero-divide
-  const tToTouch=grr.alt/sinkFps;
-  grr.predictedX=grr.acX+tToTouch*gsFps;
-  // For gauge: 0% when predictedX is way off, 100% when on aim
-  const dev=Math.abs(grr.predictedX-grr.aimX);
-  grr.qualityPct=Math.max(0,100-dev/4);// 0 ft dev=100%, 400 ft=0%
-  // Hold check
-  const inBand=dev<=grr.aimTol;
-  if(inBand){
+  if(grr.slipOn)grr.slipTm+=d;
+  // Where the glide ends from this height at glide speed with the slip released. Pitch is left out on purpose:
+  // diving at the point only moves the answer by the height it really costs, and the speed band then withholds credit.
+  const steadyFpm=grrBaseSink(grr.trimSpd)+(grr.flaps||0)*8;
+  grr.predictedX=grr.acX+grr.alt/(steadyFpm/60)*grr.trimSpd*1.6878;
+  const dev=grr.predictedX-grr.aimX;
+  grr.qualityPct=Math.max(0,100-Math.abs(dev)/4);
+  const spdOk=Math.abs(grr.spd-grr.targetSpd)<=grr.spdTol;
+  if(Math.abs(dev)<=grr.aimTol&&spdOk&&!grr.slipOn&&Math.abs(grr.pit)<=1.5){// attitude counts too: the nose leads the airspeed
     grr.holdTm=Math.min(grr.holdTarget,grr.holdTm+d);
     if(grr.holdTm>=grr.holdTarget){
-      grr.phase='done';grr.passed=true;grr.scoreMsg='STABLE AIM';
+      grr.phase='done';grr.passed=true;grr.scoreMsg='ON THE POINT';
       grr.repsAfter=grrAddRep(grr.maneuver,grr.exerciseId);
       grr.justMastered=(grr.repsAfter>=3&&grr.repsBefore<3);
     }
   }else{
     grr.holdTm=Math.max(0,grr.holdTm-d*0.5);
   }
-  // Hard fail: if aircraft sinks below 50 ft (effectively touches down)
-  if(grr.alt<=50){
-    grr.phase='done';grr.passed=false;grr.scoreMsg='RAN OUT OF ALT';
+  if(grr.alt<=50&&grr.phase!=='done'){
+    grr.phase='done';grr.passed=false;
+    grr.scoreMsg=!spdOk?'OFF GLIDE SPEED':(dev>grr.aimTol?`LONG ${Math.round(dev/10)*10} FT`:(dev<-grr.aimTol?`SHORT ${Math.round(-dev/10)*10} FT`:'ON AIM TOO LATE'));
   }
   if(grr.tm>grr.timeout){
     grr.phase='done';grr.passed=false;grr.scoreMsg='TIMEOUT';
   }
 }
 function grrCoach_po180_aimSpot(){
-  const dev=grr.predictedX-grr.aimX;
-  if(dev<-grr.aimTol*2)return 'Way short \u2014 pitch up to extend glide';
-  if(dev<-grr.aimTol)return `Short by ${Math.round(-dev)}ft \u2014 ease pitch up`;
-  if(dev>grr.aimTol*2)return 'Way long \u2014 ease pitch forward';
-  if(dev>grr.aimTol)return `Long by ${Math.round(dev)}ft \u2014 ease pitch down`;
-  return `On aim \u00B7 ${grr.holdTm.toFixed(1)} / ${grr.holdTarget.toFixed(1)} sec`;
+  const dev=grr.predictedX-grr.aimX,sd=grr.spd-grr.targetSpd;
+  if(sd<-grr.spdTol)return `Slow (${Math.round(grr.spd)}kt) \u2014 nose down, never stretch`;
+  if(sd>grr.spdTol)return `Fast (${Math.round(grr.spd)}kt) \u2014 ease the nose up`;
+  if(grr.pit>1.5)return 'Nose is high \u2014 a glide does not stretch';
+  if(grr.pit<-1.5)return 'Nose is low \u2014 hold the glide attitude';
+  if(dev>grr.aimTol)return grr.slipOn?`Slipping \u00B7 ${Math.round(dev)} ft long`:`HIGH \u00B7 ${Math.round(dev)} ft long \u00B7 hold A to slip`;
+  if(dev<-grr.aimTol)return grr.slipOn?'Release the slip':`LOW \u00B7 ${Math.round(-dev)} ft short \u00B7 hold best glide`;
+  if(grr.slipOn)return 'On the point \u2014 release the slip';
+  return `On the point \u00B7 ${grr.holdTm.toFixed(1)} / ${grr.holdTarget.toFixed(1)} sec`;
 }
 
-// ── Exercise 5: "Sustained clean glide" ────────────────────────────
-// Aircraft glides from 1000 ft to 200 ft, clean (no flaps). Quality
-// scored on RMS speed deviation from glide trim throughout the
-// descent. Tests sustained energy management \u2014 the segment of a
-// PO180 from abeam to base is ~30-40 sec of holding speed, exactly
-// what this exercise simulates.
-//
-// Pass: quality \u2265 75% (RMS dev \u22645 kt). Quality bar live updates.
+// Exercise 5: "Sustained glide". 1,000 ft down to 200 ft clean, holding glide speed through gusts.
 function grrSetup_po180_cleanGlide(){
   const ac=getAC();
   const trimSpd=ac.Vglide||Math.round(ac.Vs*1.5);
@@ -12363,6 +12344,9 @@ function grrSetup_po180_cleanGlide(){
 }
 function grrCheck_cleanGlide(d){
   if(grr.phase!=='run')return;
+  // Turn 35: gusts. Without them the trimmed airplane holds the speed by itself and doing nothing scored 100%.
+  grr.gustTm=(grr.gustTm||0)+d;
+  if(grr.gustTm>=(grr.gustNext||4)){grr.gustTm=0;grr.gustNext=5+Math.random()*4;const gd=grr.spd-grr.targetSpd;grr.spd+=(Math.abs(gd)>1?Math.sign(gd):(Math.random()<0.5?-1:1))*(5+Math.random()*3);}// a gust pushes an existing error further, so an uncorrected error grows
   // Accumulate RMS speed error
   const err=grr.spd-grr.targetSpd;
   grr.spdErrSqSum+=err*err*d;
@@ -12510,7 +12494,7 @@ function grrSetup_lazy_climbEntry(){
     snapTurn:45,
     snapPassMsg:'ENTRY SET',
     snapped:false,
-    idleTm:0,timeout:18,
+    idleTm:0,timeout:25,
     coachTip:'',coachTipPending:'',coachTipPendingTm:0,
     scoreMsg:'',passed:false,resultRecorded:false,
     acProfile:ac,
@@ -12586,7 +12570,7 @@ function grrCheck_turnSnap(d){
     }
   }else{grr.rollOutDetectTm=0;}
   // Snapshot at trigger turn
-  if(absTurn>=grr.snapTurn&&!grr.snapped){
+  if(grr.maxTurn>=Math.min(grr.snapTurn,178)&&!grr.snapped){// Turn 35: |heading change| never reads 180 exactly, so a 180 target is taken at 178
     grr.snapped=true;
     let allOk=true;
     let failMsg='';
@@ -12710,7 +12694,7 @@ function grrSetup_lazy_reset180(){
   const startHdg=nH(135*dirSign);
   const startBank=15*dirSign;// AFH: ~15\u00B0 bank at the 135\u00B0 point (linear profile)
   const startPit=-15;// target at 135° per symmetric AFH profile
-  const startAlt=3550;// entryAlt + 50, partway through descent
+  const startAlt=3685;// Turn 35: where the drill's own curve puts the airplane at the 135 point (was entry+50, which the curve then took 135 ft below entry)
   grr={
     maneuver:'LAZY 8',exerciseId:'reset180',
     phase:'preroll',tm:0,prerollTm:0,
@@ -12775,7 +12759,7 @@ function grrSetup_lazy_smoothFlow(){
     qualityPct:100,
     gaugeMode:'quality',
     snapTurn:180,
-    idleTm:0,timeout:40,
+    idleTm:0,timeout:70,// Turn 35: tracking the curve takes about 45 s; 40 timed out
     coachTip:'',coachTipPending:'',coachTipPendingTm:0,
     scoreMsg:'',passed:false,resultRecorded:false,
     acProfile:ac,
@@ -12801,7 +12785,7 @@ function grrCheck_smoothFlow(d){
   const avgErr=grr.errSum/Math.max(0.1,grr.errSamples);
   grr.qualityPct=Math.max(0,Math.min(100,100-avgErr*2));
   // Completion: full half-turn
-  if(absTurn>=grr.snapTurn){
+  if(grr.maxTurn>=Math.min(grr.snapTurn,178)){// Turn 35: same 180-degree fix
     const passQ=grr.qualityPct>=60;
     grr.phase='done';grr.passed=passQ;
     if(passQ){
@@ -12868,7 +12852,7 @@ function grrSetup_lazy_fullFlow(){
       {turn:180,label:'RESET', passed:null,bnk:null,pit:null}
     ],
     cpIdx:0,errSum:0,errSamples:0,qualityPct:100,
-    idleTm:0,timeout:45,
+    idleTm:0,timeout:70,
     coachTip:'',coachTipPending:'',coachTipPendingTm:0,
     scoreMsg:'',passed:false,resultRecorded:false,
     acProfile:ac,
@@ -13315,6 +13299,22 @@ function grrCoach_pylon_windCorrection(){
 //   STUDENT    \u00B110 kt (= ACS spec)
 //   PROFICIENT \u00B17  kt
 //   CHECKRIDE  \u00B15  kt (tighter than ACS \u2014 mastery margin)
+const SPIRAL_RMS={calm:80,wind:110};
+// Radius cue that looks at the trend as well as the error: once the error is closing, the cue is to hold, so the
+// student does not chase the circle back and forth (a cue on the error alone made a cue-follower worse than a fixed bank).
+function grrWindBank(){
+  const hr=grr.hdg*D,wr=((grr.windDir||0)+180)*D,v=grr.spd*1.6878,w=(grr.wind||0)*1.6878;
+  const gs=Math.hypot(Math.sin(hr)*v+Math.sin(wr)*w,-Math.cos(hr)*v-Math.cos(wr)*w);
+  return {gs:Math.round(gs/1.6878),b:Math.round(Math.atan(gs*gs/(32.174*grr.r_ideal*6076))/D)};
+}
+function grrRadiusCue(errFt,dead){
+  const rate=(grr._re===undefined||grr._rt===grr.tm)?(grr._rr||0):(errFt-grr._re)/Math.max(1e-3,grr.tm-grr._rt);
+  grr._rr=rate;grr._re=errFt;grr._rt=grr.tm;// ft/s, positive = moving out
+  const n=Math.round(Math.abs(errFt));
+  if(errFt>dead)return rate<-6?`${n}ft out, closing \u2014 ease back to 45\u00B0`:`${n}ft OUT \u2014 steepen a little`;
+  if(errFt<-dead)return rate>6?`${n}ft in, opening \u2014 back to 45\u00B0`:`${n}ft IN \u2014 shallow a little`;
+  return '';
+}// ft, average distance off the circle (MODEL training targets, set in Turn 35 from measured runs)
 function spiralIasTol(){
   // 5 + slack*10. slack: 0 \u2192 5, 0.33 \u2192 8.3, 0.67 \u2192 11.7, 1.0 \u2192 15
   // Round to nearest integer; 8.3 \u2192 8, 11.7 \u2192 12. Slight quantization but
@@ -13498,8 +13498,7 @@ function grrCheck_spiral_radiusHold(d){
   const r=Math.sqrt(dx*dx+dy*dy);
   const radErr=r-grr.r_ideal;
   if(Math.abs(radErr)>Math.abs(grr.radDevPeak))grr.radDevPeak=radErr;
-  grr.radSqSum+=radErr*radErr*d;
-  grr.radSamples+=d;
+  if(grr.turnsDone>=0.5){grr.radSqSum+=radErr*radErr*d;grr.radSamples+=d;}// Turn 35: first half-turn is the capture, second half is scored
   // Turn progress (heading delta accumulator)
   let dH=grr.hdg-grr.prevHdg;
   if(dH>180)dH-=360;if(dH<-180)dH+=360;
@@ -13511,8 +13510,8 @@ function grrCheck_spiral_radiusHold(d){
     const radRMS=Math.sqrt(grr.radSqSum/Math.max(0.1,grr.radSamples));// nm
     const radRMS_ft=radRMS*6076;
     grr.finalRadRMS_ft=radRMS_ft;
-    // Pass: average within 200 ft (about 20% of an ideal 1000-ft orbit)
-    const passQuality=radRMS_ft<=200;
+    // Turn 35: starts 150 ft off the circle; pass is an average within 90 ft (was 200 from a start already on the circle)
+    const passQuality=radRMS_ft<=SPIRAL_RMS.calm;
     grr.phase='done';grr.passed=passQuality;
     if(passQuality){
       grr.scoreMsg='RADIUS HELD';
@@ -13531,8 +13530,7 @@ function grrCoach_spiral_radiusHold(){
   const r=Math.sqrt(dx*dx+dy*dy);
   const radErr_ft=(r-grr.r_ideal)*6076;
   const turnPct=Math.min(100,Math.round(grr.turnsDone*100));
-  if(radErr_ft>200)return `Drifting OUT \u2014 steepen bank (${Math.round(radErr_ft)}ft)`;
-  if(radErr_ft<-200)return `Spiraling IN \u2014 shallow bank (${Math.round(-radErr_ft)}ft)`;
+  const cue=grrRadiusCue(radErr_ft,60);if(cue)return cue;
   return `On radius \u00B7 ${turnPct}% of turn done`;
 }
 
@@ -13592,8 +13590,8 @@ function grrCheck_spiral_windCorrect(d){
     const radRMS=Math.sqrt(grr.radSqSum/Math.max(0.1,grr.radSamples));
     const radRMS_ft=radRMS*6076;
     grr.finalRadRMS_ft=radRMS_ft;
-    // Looser tolerance than no-wind (wind correction is harder): 350 ft RMS
-    const passQuality=radRMS_ft<=350;
+    // Turn 35: was 350 ft, which a fixed 45-degree bank passed in the 10 kt wind
+    const passQuality=radRMS_ft<=SPIRAL_RMS.wind;
     grr.phase='done';grr.passed=passQuality;
     if(passQuality){
       grr.scoreMsg='WIND CORRECTED';
@@ -13619,12 +13617,11 @@ function grrCoach_spiral_windCorrect(){
   while(hd>180)hd-=360;while(hd<-180)hd+=360;
   const alignment=Math.cos(hd*D);
   const turnPct=Math.min(100,Math.round(grr.turnsDone*100));
-  if(radErr_ft>250)return `Drifting OUT \u2014 STEEPEN bank`;
-  if(radErr_ft<-250)return `Spiraling IN \u2014 shallow bank`;
+  const cue=grrRadiusCue(radErr_ft,60);if(cue)return cue;
   // Anticipatory cues based on wind quadrant
-  if(alignment>0.5)return `Downwind \u00B7 expect steep bank \u00B7 ${turnPct}%`;
-  if(alignment<-0.5)return `Upwind \u00B7 expect shallow bank \u00B7 ${turnPct}%`;
-  return `Crosswind \u00B7 ${turnPct}% of turn`;
+  // Turn 35: the cue gives the groundspeed and the bank that holds this radius at it (tan bank = GS squared / g R).
+  const gb=grrWindBank();
+  return `${alignment>0.5?'Downwind':alignment<-0.5?'Upwind':'Crosswind'} \u00B7 GS ${gb.gs} \u00B7 bank ~${gb.b}\u00B0`;
 }
 
 // ── Exercise 5: "Three turns to floor" ───────────────────────────────
@@ -13671,60 +13668,44 @@ function grrSetup_spiral_threeTurns(){
   wnd.d=wDir;wnd.s=wSpd;
 }
 function grrCheck_spiral_threeTurns(d){
+  // Turn 35: rewritten. Adds the ACS airspeed tolerance, scores the rollout heading once (the old check waited
+  // until the heading happened to be right), and no longer hangs when the wings come level just before 3 turns.
   if(grr.phase!=='run')return;
-  // Track radius across turns
   const dx=grr.x-grr.refX,dy=grr.y-grr.refY;
-  const r=Math.sqrt(dx*dx+dy*dy);
-  const radErr=r-grr.r_ideal;
-  grr.radSqSum+=radErr*radErr*d;
-  grr.radSamples+=d;
-  // Turn count
+  const radErr=Math.sqrt(dx*dx+dy*dy)-grr.r_ideal;
   let dH=grr.hdg-grr.prevHdg;
   if(dH>180)dH-=360;if(dH<-180)dH+=360;
-  grr.cumDelta+=dH;
-  grr.prevHdg=grr.hdg;
+  grr.cumDelta+=dH;grr.prevHdg=grr.hdg;
   grr.turnsDone=Math.abs(grr.cumDelta)/360;
-  // Safety: floor at 1500 AGL is HARD. Below = bust.
-  if(grr.alt<1500&&!grr.recovery){
-    grr.phase='done';grr.passed=false;grr.scoreMsg='BUST 1500 FLOOR';
-    return;
-  }
-  // After 3 turns, enter recovery phase
-  if(grr.turnsDone>=3&&!grr.recovery){
-    grr.recovery=true;
-  }
-  // Recovery: wings level + on entry heading
-  if(grr.recovery){
-    const wingsLevel=Math.abs(grr.bnk)<5;
+  grr.recovery=grr.turnsDone>=2.85;
+  if(!grr.recovery){grr.radSqSum+=radErr*radErr*d;grr.radSamples+=d;}
+  const fail=m=>{grr.phase='done';grr.passed=false;grr.scoreMsg=m;};
+  grr.spdOffTm=Math.abs(grr.spd-grr.targetSpd)>10?(grr.spdOffTm||0)+d:0;// ACS V.B: airspeed +/-10 kt
+  if(grr.spdOffTm>2)return fail('AIRSPEED OVER 10 KT OFF');
+  if(grr.alt<1500)return fail('BUST 1500 FLOOR');
+  grr.lvlTm=(grr.recovery&&Math.abs(grr.bnk)<5)?(grr.lvlTm||0)+d:0;
+  if(grr.lvlTm>=1){
     let hErr=grr.hdg-grr.entryHdg;
     while(hErr>180)hErr-=360;while(hErr<-180)hErr+=360;
-    const onHeading=Math.abs(hErr)<=10;
-    if(wingsLevel&&onHeading){
-      const radRMS=Math.sqrt(grr.radSqSum/Math.max(0.1,grr.radSamples));
-      const radRMS_ft=radRMS*6076;
-      grr.finalRadRMS_ft=radRMS_ft;
-      grr.finalRecAlt=grr.alt;
-      grr.finalHdgErr=Math.abs(hErr);
-      // Pass: above 1500, radius RMS \u2264 350 ft, heading \u00B110\u00B0 (already
-      // checked), AND 3 turns done. All true here.
-      const passQuality=grr.alt>=1500&&radRMS_ft<=350;
-      grr.phase='done';grr.passed=passQuality;
-      grr.scoreMsg=passQuality?'CAPSTONE PASS':`AVG ${Math.round(radRMS_ft)}ft OFF`;
-      if(passQuality){
-        grr.repsAfter=grrAddRep(grr.maneuver,grr.exerciseId);
-        grr.justMastered=(grr.repsAfter>=3&&grr.repsBefore<3);
-      }
+    const radRMS_ft=Math.sqrt(grr.radSqSum/Math.max(0.1,grr.radSamples))*6076;
+    grr.finalRadRMS_ft=radRMS_ft;grr.finalRecAlt=grr.alt;grr.finalHdgErr=Math.abs(hErr);
+    const hOk=Math.abs(hErr)<=10,rOk=radRMS_ft<=SPIRAL_RMS.wind;// ACS V.B: rollout heading +/-10 degrees
+    grr.phase='done';grr.passed=hOk&&rOk;
+    grr.scoreMsg=grr.passed?'CAPSTONE PASS':(!hOk?`ROLLED OUT ${Math.round(Math.abs(hErr))}\u00B0 OFF`:`AVG ${Math.round(radRMS_ft)}ft OFF`);
+    if(grr.passed){
+      grr.repsAfter=grrAddRep(grr.maneuver,grr.exerciseId);
+      grr.justMastered=(grr.repsAfter>=3&&grr.repsBefore<3);
     }
+    return;
   }
-  if(grr.tm>grr.timeout){
-    grr.phase='done';grr.passed=false;grr.scoreMsg='TIMEOUT';
-  }
+  if(grr.turnsDone>3.4)return fail('MISSED THE ROLLOUT');
+  if(grr.tm>grr.timeout)fail('TIMEOUT');
 }
 function grrCoach_spiral_threeTurns(){
   const turnPct=Math.min(100,Math.round(grr.turnsDone*100/3));
   if(grr.alt<1800)return `LOW ALT \u00B7 ${Math.round(grr.alt)}ft \u00B7 PREP RECOVERY`;
   if(!grr.recovery){
-    if(grr.turnsDone>=2.7)return `${grr.turnsDone.toFixed(1)} turns \u00B7 PREP ROLLOUT`;
+    if(grr.turnsDone>=2.7)return `${grr.turnsDone.toFixed(1)} turns \u00B7 LEAD THE ROLLOUT`;
     return `Turn ${Math.ceil(grr.turnsDone)} of 3 \u00B7 ${turnPct}%`;
   }
   // Recovery
@@ -13735,6 +13716,18 @@ function grrCoach_spiral_threeTurns(){
   if(Math.abs(hErr)>10)return `Capture entry hdg \u00B7 ${Math.round(hErr)}\u00B0 off`;
   return 'Wings level \u00B7 on heading \u2014 capturing';
 }
+
+// Turn 35 helpers for the deconstructed drills.
+// Turn rate: the old drills turned at 0.35 deg/s per degree of bank at any speed (17.5 deg/s at 50 deg; the airplane does about 12 at 107 kt).
+// Drills flagged realTurn use the coordinated-turn rate, 1091*tan(bank)/KTAS deg/s, so a rollout lead of half the bank angle works as taught.
+function grrTurnRate(g){return g.realTurn?1091*Math.tan(g.bnk*D)/Math.max(40,g.spd):g.bnk*0.35;}
+// Still-air sink at glide speed from the POH glide chart (Fig 5-39, about 11.3:1): 76 KIAS gives about 680 fpm.
+function grrBaseSink(v){return Math.round(v*101.27/11.3);}
+// Coordinated-turn radius in nm at v knots and b degrees of bank.
+function grrRadiusNm(v,b){const f=v*1.6878;return f*f/(32.174*Math.tan(b*D))/6076;}
+function grrSteepTune(){grr.bankMax=60;grr.realTurn=true;}
+function grrSpiralTune(offFt){grr.realTurn=true;grr.bankMax=58;grr.authMin=1;
+  if(grr.spiralOrbit){const R=grrRadiusNm(grr.trimSpd,45);grr.r_ideal=R;grr.x=(grr.targetDir==='R'?-1:1)*(R+(offFt||0)/6076);grr.y=0;}}
 
 function updGrrEx(){
   const d=fldt*SET.practiceSpeed;
@@ -13772,22 +13765,23 @@ function updGrrEx(){
   const prec=kd['z']?0.40:1;
   // Control authority scales with dynamic pressure (V^2), matching the
   // performance maneuvers these drills mirror: mushier as speed bleeds off.
-  const auth=controlAuthority(grr.spd,grr.acProfile||getAC());
+  const auth=Math.max(grr.authMin||0,controlAuthority(grr.spd,grr.acProfile||getAC()));// Turn 35: authMin keeps the glide-speed spiral drills from rolling at under half rate
   const anyInput=kd['ArrowLeft']||kd['ArrowRight']||kd['ArrowUp']||kd['ArrowDown'];
   grr.idleTm=anyInput?0:(grr.idleTm+d);
+  const bmax=grr.bankMax||45;// Turn 35: per-drill bank limit (was a fixed 45, below the 48 the steep-turn drills ask for)
   if((SET.joystick||SET.tilt)&&joy.active){
     const jy=SET.joyInvert?-joy.y:joy.y;
-    grr.bnk=Math.max(-45,Math.min(45,grr.bnk+joy.x*15*auth*d));
+    grr.bnk=Math.max(-bmax,Math.min(bmax,grr.bnk+joy.x*15*auth*d));
     grr.pit=Math.max(-15,Math.min(25,grr.pit+jy*5*auth*d));
   }else{
-    if(kd['ArrowLeft'])grr.bnk=Math.max(grr.bnk-12*prec*auth*d,-45);
-    else if(kd['ArrowRight'])grr.bnk=Math.min(grr.bnk+12*prec*auth*d,45);
+    if(kd['ArrowLeft'])grr.bnk=Math.max(grr.bnk-12*prec*auth*d,-bmax);
+    else if(kd['ArrowRight'])grr.bnk=Math.min(grr.bnk+12*prec*auth*d,bmax);
     if(kd['ArrowDown'])grr.pit=Math.min(grr.pit+4*prec*auth*d,25);
     else if(kd['ArrowUp'])grr.pit=Math.max(grr.pit-4*prec*auth*d,-15);
   }
   // Physics
   const ac=grr.acProfile||getAC();
-  grr.hdg=nH(grr.hdg+grr.bnk*0.07*d*5);
+  grr.hdg=nH(grr.hdg+grrTurnRate(grr)*d);
   if(grr.glideMode){
     // ── Power-off glide physics (PO180 GRR exercises) ──
     // No thrust. Speed converges on a glide-trim target via pitch input:
@@ -13802,7 +13796,7 @@ function updGrrEx(){
     const spdToTrim=(trimSpd-grr.spd)*0.06;
     const spdFromPit=-grr.pit*0.5;// pit up slows
     grr.spd=Math.max(ac.Vs-3,Math.min(ac.Vne,grr.spd+(spdToTrim+spdFromPit)*d));
-    const baseSinkFpm=500;
+    const baseSinkFpm=grrBaseSink(trimSpd);// Turn 35: POH Fig 5-39 glide, about 11.3:1 (was a flat 500 fpm)
     const pitOffsetFpm=-grr.pit*60;// pit=2\u00B0 \u2192 -120 fpm (less sink)
     const flapAddFpm=(grr.flaps||0)*8;
     // Optional bank-induced sink for spiral GRR exercises. Power-off glide
@@ -13813,9 +13807,11 @@ function updGrrEx(){
     let bankSinkFpm=0;
     if(grr.bankInducedSink){
       const bnkAbs=Math.abs(grr.bnk);
-      bankSinkFpm=bnkAbs>10?(bnkAbs-10)*9:0;
+      bankSinkFpm=baseSinkFpm*(1/Math.pow(Math.cos(Math.min(bnkAbs,70)*D),1.5)-1);// same turning-glide polar as SPIRAL LAB and ENGINE-OUT LANDING (MODEL)
     }
-    const targetVsi=-(baseSinkFpm+flapAddFpm+pitOffsetFpm+bankSinkFpm);
+    grr.slipOn=!!(grr.slipKey&&kd['x']);// forward slip while A is held (aim-point drill)
+    const slipFpm=grr.slipOn?(grr.slipSink||600):0;
+    const targetVsi=-(baseSinkFpm+flapAddFpm+pitOffsetFpm+bankSinkFpm+slipFpm);
     grr.vsi+=(targetVsi-grr.vsi)*2*d;
     grr.alt+=grr.vsi/60*d;
   }else{
@@ -14043,11 +14039,12 @@ function drawGrrEx(){cls();
     bx(0,113,160,10,P.bar,P.am);
     const tipText=grr.bugAdjustable
       ?`START to set bug \u00B7 begins in ${rem}`
-      :`S&L \u00B7 starting in ${rem} sec`;
+      :(grr.prerollMsg?`${grr.prerollMsg} \u00B7 ${rem}`:`S&L \u00B7 starting in ${rem} sec`);
     tx(tipText,80,115,P.am,5,'center');
   }else{
     bx(0,113,160,10,P.bar,P.bd2);
     if(grr.coachTip)tx(grr.coachTip,80,115,P.cy,5,'center');
+    if(grr.slipOn){bx(38,13,34,9,P.bar,P.am);tx('SLIP',55,15,P.am,5,'center');}
   }
   // Info strip
   bx(0,126,160,18,P.bar,P.bd);
@@ -14135,6 +14132,13 @@ function drawGrrRes(){cls();
     if(grr.scoreMsg==='STALLED')msg='Stalled \u2014 ease pitch forward, watch airspeed.';
     else if(grr.scoreMsg==='TIMEOUT')msg='Ran out of time. Focus on the target band.';
     else if(grr.scoreMsg==='NEEDS BANK')msg='A Lazy 8 turns on BANK, not pitch alone \u2014 roll into the bank as you pitch up.';
+    else if(/^LONG/.test(grr.scoreMsg))msg='Still high at the bottom. Slip sooner and hold it until the cue says you are on the point.';
+    else if(/^SHORT/.test(grr.scoreMsg))msg='Slipped past the point. Nothing gets that height back: release a little early and let the last of it come off in the glide.';
+    else if(grr.scoreMsg==='OFF GLIDE SPEED'||grr.scoreMsg==='ON AIM TOO LATE')msg='On the point only counts at glide speed with the nose in the glide attitude, held for the full time.';
+    else if(/^ROLLED OUT \d/.test(grr.scoreMsg))msg='Start the rollout before the entry heading: about half the bank angle early. ACS V.B allows 10\u00B0.';
+    else if(grr.scoreMsg==='MISSED THE ROLLOUT')msg='Three turns, then wings level on the entry heading. Count the turns on the heading tape.';
+    else if(/^AIRSPEED/.test(grr.scoreMsg))msg='ACS V.B holds the spiral airspeed within 10 kt. Leave the nose in the glide attitude while you work the bank.';
+    else if(/^AVG \d+ft OFF/.test(grr.scoreMsg)&&grr.maneuver==='STEEP SPIRAL')msg='Too far off the circle on average. Steepest where the groundspeed is highest, small changes, and ease back as the error closes.';
     else if(grr.scoreMsg==='LOST THE TURN')msg='Hold the bank through the turn \u2014 the wings leveled before reaching the target.';
     wrap(msg,150,5).forEach((l,i)=>tx(l,6,38+i*7,P.wh,5));
   }
@@ -19039,7 +19043,7 @@ const MVIS=5;let mTop=0;
 // ── SELF-TEST (Turn 16) ─────────────────────────────────────────────
 // Open with ?selftest (e.g. .../pc-pocket-trainer.html?selftest) to run the
 // shipped invariants on-device. The test suite now lives inside the file.
-const SELFTEST_FORBID=['ACS calls for go-around','requires a go-around the moment','(4) Gear up','nose-down ASAP','Heavy braking after nose','Full elevator into wind','Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
+const SELFTEST_FORBID=['pitch up to extend glide','pitch up to restore -500','ACS calls for go-around','requires a go-around the moment','(4) Gear up','nose-down ASAP','Heavy braking after nose','Full elevator into wind','Martinsville (DCY)','best glide (70 kt)','required per 91.3','Glide ~9:1','COMM. MANEUVERS has the ground track','Best glide (~70 kt)','COMM. MANEUVERS grades the full rubric','about fifteen degrees nose down','COMM. MANEUVERS grades both halves','TD point +400','NO go- around','labbadabba','Reddit','Boldmethod','61.31','Appendix 7','BAC must be 0.00','carb heat, attempt','prop forward','primer','Best glide ~70','best glide 70','wingtip on pylon','Pick a wingtip reference','INCREASING pitch','no float past 1/3','so no clearance','Mode C within 30nm','91.126 allows','~730d','Cessna 234','859+1000','50 in Piper P100i','Vglide||a.Vy','Vglide||ac.Vy','reference, you are too low. Climb','creeping ahead? You are low','~21\u00B0 of bank','abeam, into the wind','hit 1.3 Vso','Touch at 1.3 Vso'];
 function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
   ok(ACS_STD.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.ref&&e.src),'ACS_STD: 4 unique options + ref');
   ok(ACS_STD.find(e=>e.t==='NORMAL LANDING').a.includes('200')&&crLandings.normal.target==='TD point 0/+200 ft','normal landing 200 ft (table = sim)');
@@ -19087,6 +19091,40 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 35: DECONSTRUCT drills measured ──
+  {const svSave=saveSettings,gm=JSON.stringify(SET.grrMastery||{}),g0=grr,f0=fldt,ps0=SET.practiceSpeed,w0=[wnd.d,wnd.s],lv0=SET.profLevel,rnd0=Math.random,joy0=SET.joystick,tilt0=SET.tilt;
+   const K=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','x'],kd0=K.map(k=>kd[k]);
+   saveSettings=function(){};SET.practiceSpeed=1;SET.joystick=false;SET.tilt=false;
+   const fly=(m,id,law,lv,seed)=>{SET.profLevel=lv||'CHECKRIDE';let s=(seed||1)*7919+13;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};
+     GRR_EXERCISES[m].find(e=>e.id===id).setup();fldt=1/30;let n=0;const st={};
+     while(grr.phase!=='done'&&n++<9000){K.forEach(k=>kd[k]=false);if(grr.phase==='run'&&law){const sg=grr.targetDir==='L'?-1:1,t=law(grr,sg,st)||{};
+       if(t.b!==undefined){const e=t.b-grr.bnk;if(e>0.6)kd.ArrowRight=true;else if(e<-0.6)kd.ArrowLeft=true;}
+       if(t.p!==undefined){const e=t.p-grr.pit;if(e>0.25)kd.ArrowDown=true;else if(e<-0.25)kd.ArrowUp=true;}kd.x=!!t.x;}
+       updGrrEx();}
+     return {ok:grr.passed,msg:grr.scoreMsg};};
+   try{
+    let hands=[];for(const m of Object.keys(GRR_EXERCISES))for(const e of GRR_EXERCISES[m]){const r=fly(m,e.id,null,'NOVICE',3);if(r.ok)hands.push(m+'.'+e.id);}
+    ok(hands.length===0,'deconstruct: none of the '+Object.values(GRR_EXERCISES).reduce((a,l)=>a+l.length,0)+' drills passes with no control input (six did)'+(hands.length?': '+hands.join(', '):''));
+    ok(Math.abs(grrBaseSink(76)-681)<3&&Math.abs(grrTurnRate({realTurn:true,bnk:50,spd:107})-12.15)<0.1&&Math.abs(grrRadiusNm(76,45)*6076-511)<3,'deconstruct: glide sink 681 fpm at 76 kt (POH 11.3:1), 12.2 deg/s at 50 bank and 107 kt, 511 ft radius at 45 bank and 76 kt');
+    const ri_=fly('STEEP TURNS','rollin',(g,s)=>({b:50*s,p:3.3})),rv=fly('STEEP TURNS','reversal',(g,s)=>({b:-50,p:Math.max(0,(Math.abs(g.bnk)-10)*0.15/1.8)+(g.entryAlt-g.alt)*0.08}));
+    ok(ri_.ok&&rv.ok,'deconstruct: the steep-turn roll-in and reversal can be completed (bank was capped at 45, under their 48-degree trigger): '+ri_.msg+', '+rv.msg);
+    const lead=L=>fly('STEEP TURNS','rolloutLead',(g,s,st)=>{let d=(g.targetHdg-g.hdg)*s;while(d>180)d-=360;while(d<-180)d+=360;if(d<=L)st.o=1;return st.o?{b:0,p:3}:{b:50*s,p:3};});
+    ok(lead(25).ok&&!lead(40).ok&&!lead(10).ok,'deconstruct: steep-turn rollout passes with a lead of half the bank angle (25) and fails at 10 and 40 (it needed 40 to 45)');
+    const lz=(g,s)=>{const t=g.maxTurn||0;return {b:t>178.5?0:s*Math.max(t<90?9:3.5,Math.abs(lazyTargetBank(t+(t<90?12:4),1))),p:lazyTargetPit(t+8)};};
+    const r180=fly('LAZY 8','reset180',lz),sf=fly('LAZY 8','smoothFlow',lz);
+    ok(r180.ok&&sf.ok,'deconstruct: lazy-eight "Reset at 180" and "Smooth flow" complete (their 180-degree test could never be met): '+r180.msg+', '+sf.msg);
+    const spd=(g)=>Math.max(-1,Math.min(1,(g.spd-g.targetSpd)*0.5));
+    const a1=fly('POWER-OFF 180','aimSpot',(g)=>({p:spd(g),x:(g.predictedX-g.aimX)>30})),a2=fly('POWER-OFF 180','aimSpot',()=>({p:0})),a3=fly('POWER-OFF 180','aimSpot',(g)=>({p:(g.predictedX-g.aimX)>50?-4:0}));
+    ok(a1.ok&&!a2.ok&&/^LONG/.test(a2.msg)&&!a3.ok,'deconstruct: aim-point drill passes with a slip at glide speed; not slipping lands long and diving at the point does not pass ('+a2.msg+', '+a3.msg+')');
+    const fl=fly('POWER-OFF 180','flapsAdd',(g)=>({p:Math.max(-4,Math.min(4,(g.spd-g.targetSpd)*0.6))})),fl2=fly('POWER-OFF 180','flapsAdd',(g)=>({p:g.flapDeployed?3.3:0}));
+    ok(fl.ok&&!fl2.ok,'deconstruct: flaps drill passes by holding glide speed and not by pitching up to hold the old sink rate');
+    const w1=fly('STEEP SPIRAL','windCorrect',(g,s)=>({b:45*s,p:0})),w2=fly('STEEP SPIRAL','windCorrect',(g,s)=>({b:s*grrWindBank().b,p:0}));
+    ok(!w1.ok&&w2.ok,'deconstruct: spiral wind drill fails a fixed 45-degree bank ('+w1.msg+') and passes the bank the cue gives');
+    const c1=fly('STEEP SPIRAL','threeTurns',(g,s,st)=>{if(g.turnsDone>=3-27/360)st.o=1;return {b:st.o?0:s*grrWindBank().b,p:0};}),c2=fly('STEEP SPIRAL','threeTurns',(g,s)=>({b:s*grrWindBank().b,p:3}));
+    ok(c1.ok&&!c2.ok&&/AIRSPEED/.test(c2.msg),'deconstruct: spiral capstone passes with the radius held and a led rollout, and busts on airspeed more than 10 kt off (ACS V.B)');
+    const cg=fly('POWER-OFF 180','cleanGlide',(g)=>({p:Math.max(-6,Math.min(6,(g.spd-g.targetSpd)*0.8))}));
+    ok(cg.ok,'deconstruct: sustained glide can be finished inside its time limit (it timed out at 525 ft with perfect speed): '+cg.msg);
+   }finally{saveSettings=svSave;SET.grrMastery=JSON.parse(gm);grr=g0;fldt=f0;SET.practiceSpeed=ps0;wnd.d=w0[0];wnd.s=w0[1];SET.profLevel=lv0;Math.random=rnd0;SET.joystick=joy0;SET.tilt=tilt0;K.forEach((k,i)=>kd[k]=kd0[i]);}}
   // ── Turn 31: engine-instrument scenarios fit the airplane ──
   {const keep=eid,rec=eiRecent.slice();let carb=0,vac=0,p=0;for(let i=0;i<200;i++){nwEI();if(/Carb|carb/.test(eid.ctx))carb++;if(/Vacuum/.test(eid.ctx))vac++;if(/Pilot 100i/.test(eid.ctx))p++;}
    eid=keep;eiRecent.length=0;rec.forEach(x=>eiRecent.push(x));
@@ -21857,6 +21895,7 @@ const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane.
  ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
  ['NAV DRILLS',['DIVERT + LOST follows ACS VI.C and VI.D. The ACS asks for a reasonable estimate of heading, groundspeed, time and fuel and sets no tolerance for it.','The 60 / TAS crosswind rule, the 5 Cs and the order of work are technique (TECH). TAS 110 kt and 10 gph are round drill figures, not POH numbers.','Divert fields are invented names. Directions are treated as magnetic throughout.']],
  ['SPIRAL LAB',['SPIRAL LAB flies the steep spiral over the ground with wind from 270. ACS V.B: at least three turns, bank not over 60, specified airspeed within 10 kt, rollout within 10 degrees, done by 1,500 AGL.','The ACS asks for a constant radius and gives no number. The 200 ft spread is a training target. The 515 ft radius is a MODEL choice: 45 of bank at 76 kt in calm air.','Entering abeam the point on the downwind heading is technique (TECH). Clearing the engine is from the handbook (AFH 10-4); once a turn is a school habit, not an FAA interval.']],
+ ['DECONSTRUCT',['DECONSTRUCT drills were measured in Turn 35. Glide drills now sink at the POH glide ratio (Fig 5-39, about 11.3:1, 680 fpm at 76 KIAS); steep-turn, pylon, power-off 180 and spiral drills turn at the coordinated rate, 1091 x tan(bank) / knots.','ACS V.B in the spiral capstone: airspeed within 10 kt, rollout within 10 degrees, 1,500 AGL floor. The radius figures (80 and 110 ft average) are training targets; the ACS gives no number.','MODEL figures: 600 fpm for the slip, a 3 degree balloon at flaps 25, gusts of 5 to 8 kt, start offsets. Chandelle and lazy-eight drills still use the older, faster turn model.']],
  ['LANDING SPOT',['CFI WALK-THROUGH landings now measure the touchdown from a specified point. ACS IV.B: on the point or within 200 ft beyond it. IV.F: within 100 ft, minimum float. IV.D sets no distance, so the soft-field distance is shown and not graded.','The 4.5 degree approach path and where the point sits are MODEL choices: a fully held-off, on-speed landing touches 150 ft (normal) or 75 ft (short) beyond it. Power for the path and pitch for 66 is technique (TECH).','The runway is not drawn. The PATH bar and the distance to the point stand in for what you would see.']],
  ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
  ['CHECK IT',['Add ?selftest to the address to run the built-in checks on this device.','Maneuver content was checked against ACS-7B, POH VB-2960 and AFH-3C on 2026-12-27. Regulation questions were last compared with the eCFR on 2026-11-27: 61.133, 91.147, 91.207, 91.409. Rules change: check the current text.','Found an error? The POH, ACS and CFR are right and this file is wrong.','BUILD '+(typeof BUILD!=='undefined'?BUILD:'')]]];

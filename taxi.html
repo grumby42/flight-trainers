@@ -84,6 +84,23 @@ header b{letter-spacing:.18em;color:#f2c81e}
 .big{font-size:28px;font-weight:700;color:#7ee0a1;font-variant-numeric:tabular-nums}
 .rowb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .rowb button{flex:1;padding:10px}
+#drive{display:grid;grid-template-columns:1fr 92px;gap:8px}
+#ptt{grid-column:1/3}
+#pedals,#thr{display:block;height:150px;width:100%;touch-action:none;border-radius:10px;background:#10151b;border:1px solid #263140}
+.small{grid-column:1/3;margin-top:0}
+@media (orientation:landscape) and (max-height:560px){
+  #app{display:grid;grid-template-columns:210px 1fr 150px;grid-template-rows:auto auto 1fr auto;max-width:none}
+  header{grid-column:1/4;padding:3px 10px}
+  #panel,#drive{display:contents}
+  #pedals{grid-column:1;grid-row:2/5;width:calc(100% - 12px);height:calc(100% - 12px);margin:6px;min-height:0}
+  #radio{grid-column:2;grid-row:2;height:46px}
+  #stage{grid-column:2;grid-row:3/5;min-height:0}
+  #ptt{grid-column:3;grid-row:2;margin:6px 6px 0;width:auto;font-size:12px;padding:8px 4px}
+  #thr{grid-column:3;grid-row:3;width:calc(100% - 12px);height:calc(100% - 12px);margin:6px;min-height:0}
+  .small{grid-column:3;grid-row:4;margin:0 6px 6px;flex-wrap:wrap;gap:4px}
+  .small button{padding:5px 2px;font-size:11px;flex:1 1 40%}
+  #pad{position:absolute;right:0;top:34px;bottom:0;width:370px;overflow:auto;background:#151b23;padding:8px;z-index:4;border-left:1px solid #263140}
+}
 </style>
 </head>
 <body>
@@ -94,7 +111,7 @@ header b{letter-spacing:.18em;color:#f2c81e}
   <div id="panel">
     <div id="drive">
       <button id="ptt" disabled>&nbsp;</button>
-      <div class="ctl"><button id="bL" aria-label="Steer left">&#9664;</button><button id="bR" aria-label="Steer right">&#9654;</button><span class="gap"></span><button id="bB">BRAKE</button><button id="bP">POWER</button></div>
+      <canvas id="pedals" aria-label="Rudder pedals and toe brakes"></canvas><canvas id="thr" aria-label="Throttle lever"></canvas>
       <div class="small"><button id="bPad">Scratchpad</button><button id="bFast">Time 1&times;</button><button id="bZoom">Zoom</button></div>
     </div>
     <div id="pad" hidden></div>
@@ -103,7 +120,7 @@ header b{letter-spacing:.18em;color:#f2c81e}
 </div>
 <script>
 'use strict';
-const BUILD_ID='TAXI-20270101-1610Z',BUILD_UTC='2027-01-01 16:10 UTC';
+const BUILD_ID='TAXI-20270101-1628Z',BUILD_UTC='2027-01-01 16:28 UTC';
 const $=id=>document.getElementById(id);
 const HOLD=40,TW=8,RWH=15;
 const PH={A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
@@ -312,11 +329,11 @@ let S=null;const inp={left:false,right:false,pwr:false,brk:false};let zoomI=1,bi
 const FFLD=[['T','Turn','c',['left','right','none']],['H','Heading','n'],['A','Altitude','n']];
 const alt2=n=>Number(n).toLocaleString('en-US'),h3=n=>String(n).padStart(3,'0');
 function startFlight(i,L){const h0=10*(1+Math.floor(Math.random()*36));
-  S={i,L,A:AP.LARK,flight:true,st:0,ctaf:false,warp:1,phase:'intro',p:{x:0,y:0,h:0,v:0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},held:new Set(),over:false,padHidden:false,autoBrake:false,info:'A',hint:'',fac:'Approach',stats:{again:0,shown:0,tries:0,exec:0},
+  S={i,L,A:AP.LARK,flight:true,st:0,thr:.8,ctaf:false,warp:1,phase:'intro',p:{x:0,y:0,h:0,v:0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},held:new Set(),over:false,padHidden:false,autoBrake:false,info:'A',hint:'',fac:'Approach',stats:{again:0,shown:0,tries:0,exec:0},
     f:{x:0,y:0,hdg:h0,alt:3000,vs:0,bank:0,tH:h0,tA:3000,estH:true,estA:true,rewH:true,rewA:true,hT:0,aT:0,wrong:0,dir:'',n:0,tEst:null,trail:[],hist:[],lt:0}};
-  $('lvl').textContent=`${i+1}. ${L.name}`;$('bFast').textContent='Time 1×';$('bB').textContent='DESCEND';$('bP').textContent='CLIMB';renderLog();renderPad();
+  $('lvl').textContent=`${i+1}. ${L.name}`;$('bFast').textContent='Time 1×';renderLog();renderPad();
   ov(`<div class="card"><h2>${i+1}. ${esc(L.name)} <span class="tag i">IN FLIGHT</span></h2><p>${esc(L.desc)}</p>
-  <ul><li>Steer with &#9664; &#9654; (standard-rate turns). Hold CLIMB or DESCEND to change altitude; release to level off.</li><li>Each instruction opens the scratchpad: Turn, Heading, Altitude. Leave a box empty if ATC did not say it. The airplane keeps flying while you copy.</li><li>Fly to within 10 degrees and 100 feet, then hold it. The magenta bug and line show what you read back.</li><li>Radio text: <b>${L.audio?'hidden (copy by ear)':'shown'}</b></li></ul>
+  <ul><li>Bank with the two pads (standard-rate turns). The throttle sets climb and descent: 2,300 RPM holds level, marked LVL on the lever, and it snaps there. About 100 RPM below level gives 100 feet per minute down; full throttle climbs at 700.</li><li>That throttle figure is a constant-airspeed rule of thumb, not Piper handbook data.</li><li>Each instruction opens the scratchpad: Turn, Heading, Altitude. Leave a box empty if ATC did not say it. The airplane keeps flying while you copy.</li><li>Fly to within 10 degrees and 100 feet, then hold it. The magenta bug and line show what you read back.</li><li>Radio text: <b>${L.audio?'hidden (copy by ear)':'shown'}</b></li></ul>
   <p class="sub">First slice of flight mode: vectors and altitudes only. No terrain, traffic or speed control yet. Say each readback out loud.</p>
   <div class="rowb"><button class="pri" data-a="go">Start</button><button data-a="menu">Levels</button></div></div>`);}
 function fInstr(){const f=S.f,L=S.L,r=Math.random,parts=[],exp={T:'',H:'',A:''};const kind=f.n===0?'H':f.n===1?'A':(L.combo&&r()<.5?'HA':r()<.5?'H':'A');let nh=null,na=null,dir='';
@@ -328,7 +345,8 @@ function fInstr(){const f=S.f,L=S.L,r=Math.random,parts=[],exp={T:'',H:'',A:''};
     onOk(){if(nh!==null){f.tH=nh;f.dir=dir;f.estH=false;f.rewH=false;f.hT=0;f.wrong=0;}if(na!==null){f.tA=na;f.estA=false;f.rewA=false;f.aT=0;}f.tEst=null;}});}
 function stepF(dt){const f=S.f;S.t+=dt;
   let st=(inp.right?1:0)-(inp.left?1:0);if(!st&&store.d.tilt)st=tiltV;f.bank+=(st-f.bank)*Math.min(1,dt*3);f.hdg=(f.hdg+f.bank*3*dt+360)%360;
-  const cl=(inp.pwr?1:0)-(inp.brk?1:0);f.vs+=(cl*700-f.vs)*Math.min(1,dt*1.5);if(Math.abs(f.vs)<5&&!cl)f.vs=0;f.alt+=f.vs/60*dt;
+  if(inp.pwr)S.thr=Math.min(1,S.thr+dt*.35);if(inp.thd)S.thr=Math.max(0,S.thr-dt*.35);
+  const dR=700+2000*S.thr-2300,tv=Math.abs(dR)<45?0:dR>0?dR*1.75:dR;f.vs+=(tv-f.vs)*Math.min(1,dt*1.2);if(Math.abs(f.vs)<4&&!tv)f.vs=0;f.alt+=f.vs/60*dt;
   const r=f.hdg*Math.PI/180;f.x+=Math.sin(r)*100/3600*dt;f.y-=Math.cos(r)*100/3600*dt;
   if(S.t-f.lt>1){f.lt=S.t;f.trail.push(f.x,f.y);if(f.trail.length>600)f.trail.splice(0,2);f.hist.push(S.t,f.alt);if(f.hist.length>300)f.hist.splice(0,2);}
   if(S.phase!=='fly')return;
@@ -369,7 +387,7 @@ function drawF(c,W,H){const f=S.f,mh=Math.round(H*.66),k=Math.min(W,mh)/5,cx=W/2
   const ba=f.tH*Math.PI/180;c.save();c.translate(cx+Math.sin(ba)*R,cy-Math.cos(ba)*R);c.rotate(ba);c.fillStyle='#ff40c8';c.beginPath();c.moveTo(0,2);c.lineTo(-7,-10);c.lineTo(7,-10);c.closePath();c.fill();c.restore();
   const ha=f.hdg*Math.PI/180;c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(ha)*R,cy-Math.cos(ha)*R);c.stroke();
   c.save();c.translate(cx,cy);c.rotate(ha+f.bank*.0);c.scale(3.4,3.4);drawPlane(c,false);c.restore();c.restore();
-  const hud=`HDG ${h3(Math.round(f.hdg)%360||360)}°  ALT ${alt2(Math.round(f.alt/10)*10)}  VS ${f.vs>0?'+':''}${Math.round(f.vs/50)*50}`;c.font='600 12px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='top';
+  const hud=`HDG ${h3(Math.round(f.hdg)%360||360)}°  ALT ${alt2(Math.round(f.alt/10)*10)}  VS ${f.vs>0?'+':''}${Math.round(f.vs/50)*50}  ${Math.round((700+2000*S.thr)/10)*10} RPM`;c.font='600 12px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='top';
   c.fillStyle='rgba(10,14,18,.75)';c.fillRect(6,6,c.measureText(hud).width+12,38);c.fillStyle='#e8eef5';c.fillText(hud,12,10);c.fillStyle='#ff7ad9';c.fillText(`ASSIGNED ${h3(f.tH)}°  ${alt2(f.tA)}`,12,27);
   // profile strip
   const py=mh,ph=H-mh;c.fillStyle='#0d1116';c.fillRect(0,py,W,ph);c.strokeStyle='#263140';c.beginPath();c.moveTo(0,py+.5);c.lineTo(W,py+.5);c.stroke();
@@ -379,10 +397,10 @@ function drawF(c,W,H){const f=S.f,mh=Math.round(H*.66),k=Math.min(W,mh)/5,cx=W/2
   const px0=W-46,T=t=>px0-(S.t-t)*((px0-48)/120);c.save();c.beginPath();c.rect(44,py+1,W-44,ph-1);c.clip();c.strokeStyle='#8fe3ff';c.lineWidth=1.5;c.beginPath();let first=true;for(let i=0;i<f.hist.length;i+=2){const x=T(f.hist[i]);if(x<44)continue;const y=Y(f.hist[i+1]);first?c.moveTo(x,y):c.lineTo(x,y);first=false;}c.lineTo(px0,Y(f.alt));c.stroke();
   c.translate(px0,Y(f.alt));c.rotate(-Math.atan2(f.vs,2500));c.fillStyle='#f5f6f8';c.beginPath();c.moveTo(16,0);c.lineTo(-10,-4);c.lineTo(-14,-10);c.lineTo(-16,-10);c.lineTo(-13,0);c.lineTo(-10,4);c.closePath();c.fill();c.restore();
   c.fillStyle='#8a97a6';c.textAlign='left';c.fillText('PROFILE · last 2 min',50,H-9);}
-function startLevel(x){const i=typeof x==='number'?x:-1;let L=i>=0?LEVELS[i]:x;if(L.flight)return startFlight(i,L);$('bB').textContent='BRAKE';$('bP').textContent='POWER';if(L.gen)L=Object.assign(mkPractice(L.gen,L.ap,L.wind),{name:L.name,desc:L.desc,practice:false,traffic:false,night:false,lowvis:false,audio:!!L.audio&&canSpeak(),ownship:!L.audio});const A=AP[L.ap];A.closed=L.closed||null;let st=A.N[L.start],h0=0,v0=0,len=null;
+function startLevel(x){const i=typeof x==='number'?x:-1;let L=i>=0?LEVELS[i]:x;if(L.flight)return startFlight(i,L);if(L.gen)L=Object.assign(mkPractice(L.gen,L.ap,L.wind),{name:L.name,desc:L.desc,practice:false,traffic:false,night:false,lowvis:false,audio:!!L.audio&&canSpeak(),ownship:!L.audio});const A=AP[L.ap];A.closed=L.closed||null;let st=A.N[L.start],h0=0,v0=0,len=null;
   if(L.arr){len=endByNum(A,L.arr.land);const d=hv(len.hdg),rn=A.N[L.arr.exit[1]];st={x:rn.x-d.x*L.arr.dist,y:rn.y-d.y*L.arr.dist};h0=len.hdg;v0=13;}
   else{const e0=A.E.find(e=>!e.rwy&&(e.a===st||e.b===st));if(e0){const o=e0.a===st?e0.b:e0.a;h0=brg(o.x-st.x,o.y-st.y);}}
-  S={i,L,A,st:0,ctaf:!!A.ctaf,warp:1,phase:'intro',p:{x:st.x,y:st.y,h:h0,v:v0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},
+  S={i,L,A,st:0,thr:0,ctaf:!!A.ctaf,warp:1,phase:'intro',p:{x:st.x,y:st.y,h:h0,v:v0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},
      held:new Set(),prompts:null,amended:false,over:false,padHidden:false,autoBrake:false,fast:false,info:'ABCDE'[(i+5)%5],tfc:null,hint:'',warnSpd:false,wrongDir:false,ctoRead:false,lastGood:null,stats:{again:0,shown:0,tries:0,exec:0}};
   for(const R of A.R){let best=null,bv=-9;for(const e of R.ends){const v=Math.cos(L.wind[0]*Math.PI/180-e.hdg);if(v>bv){bv=v;best=e;}}S.rn[R.id]=best.num;}
   if(len){S.cleared[len.R.id]='land';S.inZ[len.R.id]=true;S.landR=len.R;}
@@ -576,7 +594,8 @@ function onPave(p){if(inApron(p,2))return true;for(const a of S.A.arcs)if(Math.h
 function nearestEdge(p,f){let best=null;for(const e of S.A.E){if(f&&!f(e))continue;const s=segDist(p,e.a,e.b);if(!best||s.d<best.d)best={e,d:s.d,x:s.x,y:s.y,t:s.t};}return best;}
 function distRoute(p){let m=1e9;for(const e of S.route.edges)m=Math.min(m,segDist(p,e.a,e.b).d);return m;}
 function step(dt){if(S.flight){stepF(dt);return;}const p=S.p;S.t+=dt;
-  let acc=-(0.25+0.012*p.v);if(inp.pwr&&!S.autoBrake)acc+=2.2;if(inp.brk||S.autoBrake)acc-=5;
+  if(inp.pwr)S.thr=Math.min(1,S.thr+dt*.7);if(inp.thd)S.thr=Math.max(0,S.thr-dt*.9);if(S.autoBrake)S.thr=0;
+  let acc=S.thr*3.2-0.2-0.16*p.v;if(inp.brk||S.autoBrake)acc-=5;
   p.v=Math.max(0,Math.min(15,p.v+acc*dt));if(S.autoBrake&&p.v===0)S.autoBrake=false;
   let tg=(inp.right?1:0)-(inp.left?1:0);if(!tg&&store.d.tilt)tg=tiltV;S.st+=(tg-S.st)*Math.min(1,dt*7);p.h+=S.st*Math.min(.9,p.v/8)*dt;
   const d=hv(p.h);p.x+=d.x*p.v*dt;p.y+=d.y*p.v*dt;traffic(dt);if(!S.over)monitors();}
@@ -722,13 +741,13 @@ function showMenu(){const d=store.d;
   <div class="rowb"><button data-a="drill">Readback drill (8 clearances, no taxiing)</button></div>
   <div class="rowb"><button data-a="quiz">Sign and marking quiz</button></div>
   <h3>Your progress</h3>${progHtml()}
-  <h3>How it works</h3><ul><li><b>Call</b> with the green radio button. It changes with where you are.</li><li><b>Copy</b> the clearance on the scratchpad in shorthand, then <b>read back</b>.</li><li><b>Taxi</b> the route. Steer with &#9664; &#9654;, POWER and BRAKE (or arrow keys and space).</li><li>Stop before every runway holding position line unless you have been cleared to cross or enter.</li><li>Tap the diagram to enlarge it.</li></ul>
+  <h3>How it works</h3><ul><li><b>Call</b> with the green radio button. It changes with where you are.</li><li><b>Copy</b> the clearance on the scratchpad in shorthand, then <b>read back</b>.</li><li><b>Taxi</b> the route. Press the bottom of a rudder pedal to steer and the top of either pedal for the toe brakes. Slide the throttle lever for power; it stays where you leave it, so bring it to idle before you brake. Keys: left and right arrows, up and down for throttle, space for brakes.</li><li>Stop before every runway holding position line unless you have been cleared to cross or enter.</li><li>Tap the diagram to enlarge it.</li></ul>
   <h3>Settings</h3><div class="rowb"><button data-a="snd">Sound and speech: ${d.sound?'on':'off'}</button><button data-a="reset">Reset progress</button></div>
   <div class="rowb"><button data-a="tilt">Tilt steering: ${d.tilt?'on':'off'}${d.tilt&&!tiltSeen?' (no sensor data yet)':''}</button></div>
   <p class="sub">Tilt the phone left or right to steer, leaving your thumbs for power and brake. It needs a normal browser tab, such as the GitHub Pages copy; the motion sensor is blocked inside the Claude preview.</p>
   <p class="sub">With sound off, radio text is always shown and there is no penalty for it.</p>
   <h3>What is modelled</h3><ul><li>Runway holding position markings and red runway signs, single-number signs at runway ends</li><li>Curved taxiway centerlines with pavement fillets, and lead-on lines onto runways</li><li>Enhanced taxiway centerlines before hold lines, taxiway location and direction signs</li><li>Runway centerline, threshold, designation and side stripe markings</li><li>Night: blue taxiway edge lights, white runway edge lights, runway guard lights</li><li>Taxi clearances, hold short and crossing clearances, line up and wait, takeoff clearance, IFR clearance copy, runway exit and taxi-in, give way to traffic, hold short of a taxiway, monitor or contact Tower</li></ul>
-  <h3>Build queue</h3><ul><li>Done: 3 fictional airports, 18 levels, departures and arrivals</li><li>Done: real layouts KMQJ (non-towered) and KIND (towered)</li><li>Done: hold short of a taxiway, monitor versus contact, wind-control check, runway heading check</li><li>Done: give-way traffic, exit readback, random practice</li><li>Done: closed taxiways, sign and marking quiz, progress log</li><li>Next: intersection departures, back-taxi, ILS critical area holds</li><li>Next: KORD and a large international airport, VFR departure instructions, saying unable</li><li>Done: flight mode, first slice (vectors and altitudes, profile view)</li><li>Done in flight: frequency changes, and an ILS approach clearance you intercept</li><li>Done: readback drill (radio reps without taxiing) and a weakest-link suggestion</li><li>Done: tilt steering option (untested on a device)</li><li>Next in flight: speed control, holds, descent on the glideslope, gate-to-departure</li><li>Next: light gun signals</li><li>Next: ILS critical area holds, real FAA diagrams</li><li>Later: flight mode (vectors, altitudes, approach clearances)</li></ul>
+  <h3>Build queue</h3><ul><li>Done: 3 fictional airports, 18 levels, departures and arrivals</li><li>Done: real layouts KMQJ (non-towered) and KIND (towered)</li><li>Done: hold short of a taxiway, monitor versus contact, wind-control check, runway heading check</li><li>Done: give-way traffic, exit readback, random practice</li><li>Done: closed taxiways, sign and marking quiz, progress log</li><li>Next: intersection departures, back-taxi, ILS critical area holds</li><li>Next: KORD and a large international airport, VFR departure instructions, saying unable</li><li>Done: flight mode, first slice (vectors and altitudes, profile view)</li><li>Done in flight: frequency changes, and an ILS approach clearance you intercept</li><li>Done: readback drill (radio reps without taxiing) and a weakest-link suggestion</li><li>Done: tilt steering option (untested on a device)</li><li>Done: rudder pedals with toe brakes, throttle lever, landscape layout</li><li>Next in flight: speed control, holds, descent on the glideslope, gate-to-departure</li><li>Next: light gun signals</li><li>Next: ILS critical area holds, real FAA diagrams</li><li>Later: flight mode (vectors, altitudes, approach clearances)</li></ul>
   <p class="sub">The KMQJ and KIND layouts are real, from OpenStreetMap contributors (ODbL), simplified. Their hold lines are generated at a fixed distance, taxi routes are the shortest path and not ATC's preferred routing, and KIND frequencies are left out. KMQJ has no taxiway names in the source data; its CTAF is from the FAA record effective 24 Dec 2026. The other three airports, their frequencies, fixes and phone numbers are fictional and not to scale. Training aid only, not for navigation. Readback items follow AIM 4-3-18; signs and markings follow AIM Chapter 2, Section 3. Check current FAA publications.</p>
   ${S&&!S.over&&S.phase!=='intro'?'<div class="rowb"><button data-a="resume">Back to the airplane</button></div>':''}</div>`);}
 function showDebrief(){const st=S.stats,copyOk=!st.again&&!st.shown,rbOk=!st.tries,exOk=!st.exec;
@@ -855,11 +874,39 @@ function drawMini(){const cv=$('mini'),A=S.A,st=$('stage');const size=bigMap?Mat
 /* ---------- input + loop ---------- */
 function hold(id,key){const b=$(id),on=e=>{e.preventDefault();inp[key]=true;},off=()=>{inp[key]=false;};
   b.addEventListener('pointerdown',on);for(const n of['pointerup','pointerleave','pointercancel'])b.addEventListener(n,off);b.addEventListener('contextmenu',e=>e.preventDefault());}
-hold('bL','left');hold('bR','right');hold('bP','pwr');hold('bB','brk');
-const KEY={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'pwr',w:'pwr',ArrowDown:'brk',s:'brk',' ':'brk'};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function fitCv(cv){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return{c,w,h};}
+const PT={};
+function pedalZones(){let l=false,r=false,b=false;const cv=$('pedals'),w=cv.clientWidth,h=cv.clientHeight,fl=S&&S.flight;for(const k in PT){const q=PT[k];if(!fl&&q.y<h*.55)b=true;else if(q.x<w/2)l=true;else r=true;}inp.left=l;inp.right=r;inp.brk=b;}
+(function(){const cv=$('pedals'),set=e=>{const b=cv.getBoundingClientRect();PT[e.pointerId]={x:e.clientX-b.left,y:e.clientY-b.top};pedalZones();};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}set(e);});cv.addEventListener('pointermove',e=>{if(PT[e.pointerId])set(e);});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{delete PT[e.pointerId];pedalZones();});cv.addEventListener('contextmenu',e=>e.preventDefault());
+  const tv=$('thr');let drag=false;const st=e=>{if(!S)return;const b=tv.getBoundingClientRect(),y0=18,y1=b.height-30;S.thr=Math.max(0,Math.min(1,(y1-(e.clientY-b.top))/(y1-y0)));if(S.flight&&Math.abs(700+2000*S.thr-2300)<45)S.thr=.8;};
+  tv.addEventListener('pointerdown',e=>{e.preventDefault();drag=true;try{tv.setPointerCapture(e.pointerId);}catch(x){}st(e);});tv.addEventListener('pointermove',e=>{if(drag)st(e);});for(const n of['pointerup','pointercancel'])tv.addEventListener(n,()=>{drag=false;});tv.addEventListener('contextmenu',e=>e.preventDefault());})();
+function drawPedals(){const q=fitCv($('pedals'));if(!q)return;const{c,w,h}=q,fl=S&&S.flight;c.textAlign='center';c.textBaseline='middle';
+  for(const sd of[0,1]){const x0=sd*w/2+7,pw=w/2-14,on=sd?inp.right:inp.left;
+    if(fl){rr(c,x0,7,pw,h-14,10);c.fillStyle=on?'#2f7a4a':'#222c39';c.fill();c.strokeStyle='#34435a';c.lineWidth=1;c.stroke();c.fillStyle='#dfe6ee';c.font='600 26px sans-serif';c.fillText(sd?'\u25B6':'\u25C0',x0+pw/2,h/2-6);c.font='600 10px system-ui,sans-serif';c.fillStyle='#9fb0c3';c.fillText(sd?'BANK RIGHT':'BANK LEFT',x0+pw/2,h/2+22);continue;}
+    const th=h*.55,py=th+h*.07,ph=h-py-8;
+    c.fillStyle='#555b63';c.fillRect(x0+pw*.24,th-4,5,py-th+8);c.fillRect(x0+pw*.76-5,th-4,5,py-th+8);
+    c.beginPath();c.moveTo(x0+pw*.2,14);c.quadraticCurveTo(x0+pw*.5,2,x0+pw*.8,14);c.lineTo(x0+pw-1,th-8);c.quadraticCurveTo(x0+pw-1,th,x0+pw-9,th);c.lineTo(x0+9,th);c.quadraticCurveTo(x0+1,th,x0+1,th-8);c.closePath();
+    c.fillStyle=inp.brk?'#f2c81e':'#9097a0';c.fill();c.strokeStyle='#3a4048';c.lineWidth=1.2;c.stroke();
+    c.save();c.clip();c.fillStyle=inp.brk?'rgba(120,90,0,.35)':'rgba(40,46,54,.32)';for(let gy=22;gy<th-8;gy+=9)for(let gx=x0+8;gx<x0+pw-8;gx+=9)c.fillRect(gx,gy,4.5,4.5);c.restore();
+    c.fillStyle='#10151b';c.beginPath();c.moveTo(x0+pw*.5,th*.3);c.lineTo(x0+pw*.62,th*.58);c.lineTo(x0+pw*.38,th*.58);c.closePath();c.fill();
+    c.fillStyle=inp.brk?'#3a2c00':'#1c2430';c.font='700 10px system-ui,sans-serif';c.fillText('BRAKE',x0+pw/2,th-13);
+    rr(c,x0+1,py,pw-2,ph,9);c.fillStyle=on?(sd?'#1fa98a':'#c23fb6'):'#2b3037';c.fill();c.strokeStyle='#4a525c';c.stroke();
+    c.save();c.clip();c.strokeStyle=on?'rgba(255,255,255,.25)':'rgba(255,255,255,.09)';c.lineWidth=1;for(let gx=x0+6;gx<x0+pw-4;gx+=5){c.beginPath();c.moveTo(gx,py+3);c.lineTo(gx,py+ph-3);c.stroke();}c.restore();
+    c.fillStyle='#e8eef5';c.font='700 10px system-ui,sans-serif';c.fillText(sd?'RIGHT RUDDER':'LEFT RUDDER',x0+pw/2,py+ph/2);}}
+function drawThr(){const q=fitCv($('thr'));if(!q||!S)return;const{c,w,h}=q,t=S.thr||0,y0=18,y1=h-30,Y=v=>y1-(y1-y0)*v,cx=w*.3,fl=S.flight;
+  rr(c,cx-5,y0-7,10,y1-y0+14,5);c.fillStyle='#05080b';c.fill();c.strokeStyle='#34435a';c.lineWidth=1;c.stroke();
+  c.font='600 9px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='middle';
+  for(const r of[700,1000,1500,2000,2300,2700]){const y=Y((r-700)/2000),lv=fl&&r===2300;c.strokeStyle=lv?'#ff40c8':'#6d7f92';c.beginPath();c.moveTo(cx+21,y);c.lineTo(cx+27,y);c.stroke();c.fillStyle=lv?'#ff7ad9':'#8a97a6';c.fillText(lv?'23 LVL':String(r/100),cx+30,y);}
+  const ky=Y(t);c.strokeStyle='#7b8794';c.lineWidth=4;c.beginPath();c.moveTo(cx,y1+6);c.lineTo(cx,ky);c.stroke();
+  rr(c,cx-20,ky-12,40,24,7);c.fillStyle='#14161a';c.fill();c.strokeStyle='#6a7684';c.lineWidth=1.5;c.stroke();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;for(const d of[-5,0,5]){c.beginPath();c.moveTo(cx-13,ky+d);c.lineTo(cx+13,ky+d);c.stroke();}
+  c.fillStyle='#e8eef5';c.font='600 11px ui-monospace,Menlo,Consolas,monospace';c.textAlign='center';c.fillText(alt2(Math.round((700+2000*t)/10)*10)+' RPM',w/2,h-12);}
+const KEY={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'pwr',w:'pwr',ArrowDown:'thd',s:'thd',' ':'brk'};
 addEventListener('keydown',e=>{if(KEY[e.key]){inp[KEY[e.key]]=true;e.preventDefault();}else if(e.key==='Enter'&&!ovOpen()){$('ptt').click();}});
 addEventListener('keyup',e=>{if(KEY[e.key])inp[KEY[e.key]]=false;});
-addEventListener('blur',()=>{inp.left=inp.right=inp.pwr=inp.brk=false;});
+addEventListener('blur',()=>{inp.left=inp.right=inp.pwr=inp.brk=inp.thd=false;for(const k in PT)delete PT[k];});
 let tiltV=0,tiltSeen=false;
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tiltSeen=true;const o=(screen.orientation&&screen.orientation.angle)||0;let g=o===90?e.beta:o===270?-e.beta:e.gamma;
   const d=Math.abs(g)<4?0:(g-Math.sign(g)*4)/22;tiltV=Math.max(-1,Math.min(1,d));});
@@ -870,7 +917,7 @@ $('bPad').addEventListener('click',()=>{if(S&&S.pending){S.padHidden=false;rende
 $('bFast').addEventListener('click',()=>{if(!S)return;S.warp=S.warp>=8?1:S.warp*2;$('bFast').textContent='Time '+S.warp+'×';});
 $('bZoom').addEventListener('click',()=>{zoomI=(zoomI+1)%3;});
 $('mini').addEventListener('click',()=>{bigMap=!bigMap;});
-function updUI(){const x=pttCtx(),b=$('ptt'),lab=x?x.label:'\u00A0';pttAct=x&&!x.dis?x.act:null;
+function updUI(){drawPedals();drawThr();const x=pttCtx(),b=$('ptt'),lab=x?x.label:'\u00A0';pttAct=x&&!x.dis?x.act:null;
   if(lab!==pttLabel||b.disabled!==!pttAct){pttLabel=lab;b.textContent=lab;b.disabled=!pttAct;}
   const t=String(store.d.total+(S&&!S.over?Math.max(0,S.pts):0));if($('pts').textContent!==t)$('pts').textContent=t;}
 let last=0;

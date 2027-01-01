@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TAXI — Surface Ops Trainer</title>
+<meta name="claude:search" content="TAXI is a top-down airport taxi practice game for pilots. You steer a light airplane around fictional airports, copy ATC taxi and IFR clearances on a scratchpad, read them back, and follow them past runway hold lines and signs. It looks like a heading-up scrolling map with a radio log and an airport diagram. Also called a surface operations or runway incursion trainer.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0d1116;color:#dfe6ee;font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:#222c39;border:1px solid #34435a;border-radius:8px;padding:8px 10px;touch-action:manipulation;cursor:pointer}
+button:active{background:#2d3b4f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:900px;margin:0 auto;position:relative;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#151b23;border-bottom:1px solid #263140}
+header b{letter-spacing:.18em;color:#f2c81e}
+#lvl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0c3;font-size:12px}
+#pts{font-variant-numeric:tabular-nums;color:#7ee0a1;font-weight:600}
+#bMenu{padding:4px 10px}
+#radio{height:88px;overflow-y:auto;padding:6px 10px;background:#0a0e12;border-bottom:1px solid #263140;font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+#radio p{margin:0 0 3px}
+.atc{color:#8fe3ff}.you{color:#ffd98a}.sys{color:#8a97a6}.mask{color:#6d7f92;font-style:italic}
+#stage{flex:1;min-height:120px;position:relative;overflow:hidden;background:#3f6b3a}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#mini{position:absolute;top:6px;right:6px;width:132px;height:132px;border:1px solid #3a4a60;border-radius:6px;background:#f3efe2}
+#toast{position:absolute;left:8px;bottom:8px;max-width:70%;padding:6px 9px;background:rgba(10,14,18,.86);border:1px solid #34435a;border-radius:6px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+#panel{background:#151b23;border-top:1px solid #263140;padding:8px 10px 10px}
+#ptt{width:100%;padding:11px;background:#1d4d2f;border-color:#2f7a4a;font-weight:600}
+#ptt:disabled{background:#1b222c;border-color:#2a3442;color:#7b8898;font-weight:400;cursor:default}
+.ctl{display:flex;gap:8px;margin-top:8px}
+.ctl button{flex:1;height:56px;font-size:17px;font-weight:600}
+.ctl .gap{flex:.3}
+#bB{background:#4a1f1f;border-color:#7a3232}
+#bP{background:#1f3350;border-color:#35609a}
+.small{display:flex;gap:8px;margin-top:8px}
+.small button{flex:1;padding:6px;font-size:12px;color:#aab8c8}
+.notes{min-height:38px;padding:6px 8px;background:#f4efd9;color:#1c2430;border-radius:6px;font:600 15px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notes em{color:#7b7663;font-weight:400;font-size:13px}
+.toks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.toks button{padding:9px 0;font-weight:600}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{flex:1;padding:9px 4px;font-size:12.5px}
+.pri{background:#1d4d2f;border-color:#2f7a4a;font-weight:700}
+.hint{color:#ffb38a;font-size:12px;margin-top:6px}
+.leg{color:#7b8898;font-size:11px;margin-top:6px}
+.flds{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.flds button{text-align:left;padding:6px 8px;font-size:12px;background:#f4efd9;color:#1c2430;border-color:#c9c2a3}
+.flds button b{display:block;font:600 14px ui-monospace,Menlo,Consolas,monospace;min-height:18px}
+.flds button.on{outline:2px solid #f2c81e}
+.flds .wide{grid-column:1/3}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.opts button{font-size:12px;padding:8px 6px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.keys button{padding:9px 0;font-weight:600}
+#ov{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(8,11,15,.95);overflow-y:auto;padding:16px;z-index:5}
+.card{max-width:560px;margin:0 auto}
+.card h1{margin:0;font-size:22px;letter-spacing:.2em;color:#f2c81e}
+.card h2{margin:0 0 6px;font-size:18px}
+.card h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#9fb0c3}
+.card p{margin:6px 0;color:#c3cedb}
+.card ul{margin:6px 0;padding-left:18px;color:#c3cedb}
+.card li{margin:3px 0}
+.sub{color:#8a97a6;font-size:12px}
+.tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#1f3350;border:1px solid #35609a;vertical-align:middle}
+.tag.i{background:#3a2a4d;border-color:#6b4a94}
+.lv{display:flex;width:100%;text-align:left;gap:10px;align-items:center;margin-top:6px;padding:9px 10px}
+.lv .n{width:22px;height:22px;border-radius:50%;background:#34435a;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.lv.done .n{background:#2f7a4a}
+#qzo .lv.done{border-color:#2f7a4a;background:#14291d}
+.lv .t{flex:1}
+.lv .t small{display:block;color:#8a97a6}
+.lv .b{color:#7ee0a1;font-variant-numeric:tabular-nums;font-size:12px}
+.atis{margin:10px 0;padding:8px 10px;background:#0a0e12;border:1px solid #263140;border-radius:6px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#8fe3ff}
+.evs{list-style:none;padding:0}
+.evs li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #1e2733}
+.evs .p{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.evs .good .p{color:#7ee0a1}.evs .bad .p{color:#ff9b8a}
+.chain{display:flex;gap:6px;margin:10px 0}
+.chain div{flex:1;padding:8px;border-radius:6px;border:1px solid #34435a;text-align:center;font-size:12px}
+.chain .ok{border-color:#2f7a4a;background:#14291d}.chain .no{border-color:#7a3232;background:#2a1616}
+.chain b{display:block;font-size:13px}
+.big{font-size:28px;font-weight:700;color:#7ee0a1;font-variant-numeric:tabular-nums}
+.rowb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rowb button{flex:1;padding:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><b>TAXI</b><span id="lvl"></span><span id="pts">0</span><button id="bMenu" aria-label="Menu">&#9776;</button></header>
+  <div id="radio" aria-live="polite"></div>
+  <div id="stage"><canvas id="cv"></canvas><canvas id="mini" title="Airport diagram — tap to enlarge"></canvas><div id="toast"></div></div>
+  <div id="panel">
+    <div id="drive">
+      <button id="ptt" disabled>&nbsp;</button>
+      <div class="ctl"><button id="bL" aria-label="Steer left">&#9664;</button><button id="bR" aria-label="Steer right">&#9654;</button><span class="gap"></span><button id="bB">BRAKE</button><button id="bP">POWER</button></div>
+      <div class="small"><button id="bPad">Scratchpad</button><button id="bFast">Time 1&times;</button><button id="bZoom">Zoom</button></div>
+    </div>
+    <div id="pad" hidden></div>
+  </div>
+  <div id="ov" hidden></div>
+</div>
+<script>
+'use strict';
+const BUILD_ID='TAXI-20270101-1610Z',BUILD_UTC='2027-01-01 16:10 UTC';
+const $=id=>document.getElementById(id);
+const HOLD=40,TW=8,RWH=15;
+const PH={A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
+const tw=n=>String(n||'').replace(/[A-Z]/g,c=>(PH[c]||c)+' ').trim();
+const tidy=t=>String(t).replace(/ +/g,' ').replace(/ ([,.])/g,'$1');
+const DIG=['zero','one','two','three','four','five','six','seven','eight','niner'];
+const CSF='Piper 81PA',CSS_='Piper 1PA';
+
+/* ---------- storage ---------- */
+const store=(()=>{let d={total:0,best:{},done:{},sound:true};
+  try{const s=localStorage.getItem('taxi.v1');if(s)d=Object.assign(d,JSON.parse(s));}catch(e){}
+  return{d,save(){try{localStorage.setItem('taxi.v1',JSON.stringify(d));}catch(e){}}};})();
+
+/* ---------- geometry ---------- */
+const hv=h=>({x:Math.sin(h),y:-Math.cos(h)});
+const brg=(dx,dy)=>Math.atan2(dx,-dy);
+function segDist(p,a,b){const vx=b.x-a.x,vy=b.y-a.y,l2=vx*vx+vy*vy;let t=l2?((p.x-a.x)*vx+(p.y-a.y)*vy)/l2:0;t=Math.max(0,Math.min(1,t));const x=a.x+t*vx,y=a.y+t*vy;return{d:Math.hypot(p.x-x,p.y-y),x,y,t};}
+function angDiff(a,b){let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d;}
+function inZ(R,p){const dx=p.x-R.a.x,dy=p.y-R.a.y,t=dx*R.ux+dy*R.uy;return t>=-30&&t<=R.L+30&&Math.abs(dx*R.uy-dy*R.ux)<=R.hold;}
+function setR(R,hw){R.L=Math.hypot(R.b.x-R.a.x,R.b.y-R.a.y);R.ux=(R.b.x-R.a.x)/R.L;R.uy=(R.b.y-R.a.y)/R.L;R.hw=hw;R.hold=Math.max(HOLD,hw+25);}
+function pip(pg,p){let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const a=pg[i],b=pg[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
+const deg=h=>{let d=Math.round(h*180/Math.PI)%360;if(d<=0)d+=360;return d;};
+
+/* ---------- airports (fictional; coordinates in metres, north-up in the definitions) ---------- */
+const DEFS={
+ LARK:{name:'Larkfield Municipal',short:'Larkfield',freq:{gnd:'121.9',twr:'118.3',cd:'121.6'},
+  nodes:{r9:[-360,0],rm:[0,0],r27:[360,0],aw:[-360,-90],ab:[-150,-90],ac:[0,-90],ad:[150,-90],ae:[360,-90],pb:[-150,-170],pd:[150,-170],sw:[-150,-205],se:[150,-205]},
+  runways:[{a:['9','r9'],b:['27','r27']}],
+  edges:[['r9','rm','RW9/27'],['rm','r27','RW9/27'],['aw','ab','A'],['ab','ac','A'],['ac','ad','A'],['ad','ae','A'],['aw','r9','A'],['ae','r27','A'],['ac','rm','C'],['pb','ab','B'],['pd','ad','D'],['sw','pb','RAMP'],['se','pd','RAMP'],['pb','pd','RAMP']],
+  apron:[-210,-240,210,-150],hot:[],spots:['sw','se']},
+ STON:{name:'Stonebridge Regional',short:'Stonebridge',freq:{gnd:'121.7',twr:'119.1',cd:'125.0'},
+  nodes:{r9:[-400,0],rb:[40,0],rx:[150,0],r27:[400,0],r18:[150,300],ra:[150,-90],r36:[150,-300],aw:[-400,-90],ea:[-230,-90],ab:[40,-90],ac:[260,-90],a27:[400,-90],bn:[40,300],ds:[40,-300],cs:[260,-300],pe:[-230,-170],sp:[-230,-212]},
+  runways:[{a:['9','r9'],b:['27','r27']},{a:['18','r18'],b:['36','r36']}],
+  edges:[['r9','rb','RW9/27'],['rb','rx','RW9/27'],['rx','r27','RW9/27'],['r18','rx','RW18/36'],['rx','ra','RW18/36'],['ra','r36','RW18/36'],
+   ['aw','ea','A'],['ea','ab','A'],['ab','ra','A'],['ra','ac','A'],['ac','a27','A'],['aw','r9','A'],['a27','r27','A'],
+   ['ab','rb','B'],['rb','bn','B'],['bn','r18','B'],['ac','cs','C'],['cs','r36','C'],['ab','ds','D'],['ds','r36','D'],['pe','ea','E'],['sp','pe','RAMP']],
+  apron:[-330,-250,-130,-150],hot:[{n:'ra',label:'HS1'}],spots:['sp']},
+ KEST:{name:'Kestrel International',short:'Kestrel',freq:{gnd:'121.8',twr:'120.5',cd:'126.2'},
+  nodes:{rs9:[-450,0],rsc:[-200,0],rsd:[150,0],rs27:[450,0],rn9:[-450,260],rnc:[-200,260],rnd:[150,260],rn27:[450,260],
+   aw:[-450,-90],ac:[-200,-90],ae:[-50,-90],ad:[150,-90],af:[250,-90],a27:[450,-90],bw:[-450,130],bc:[-200,130],bd:[150,130],be:[450,130],
+   pe:[-50,-170],pf:[250,-170],s1:[-50,-212],s2:[250,-212]},
+  runways:[{a:['9R','rs9'],b:['27L','rs27']},{a:['9L','rn9'],b:['27R','rn27']}],
+  edges:[['rs9','rsc','RW9R/27L'],['rsc','rsd','RW9R/27L'],['rsd','rs27','RW9R/27L'],['rn9','rnc','RW9L/27R'],['rnc','rnd','RW9L/27R'],['rnd','rn27','RW9L/27R'],
+   ['aw','ac','A'],['ac','ae','A'],['ae','ad','A'],['ad','af','A'],['af','a27','A'],['aw','rs9','A'],['a27','rs27','A'],
+   ['bw','bc','B'],['bc','bd','B'],['bd','be','B'],['bw','rn9','B'],['be','rn27','B'],
+   ['ac','rsc','C'],['rsc','bc','C'],['bc','rnc','C'],['ad','rsd','D'],['rsd','bd','D'],['bd','rnd','D'],
+   ['pe','ae','E'],['pf','af','F'],['s1','pe','RAMP'],['s2','pf','RAMP'],['pe','pf','RAMP']],
+  apron:[-150,-250,350,-150],hot:[{n:'rsd',label:'HS1'},{n:'bc',label:'HS2'}],spots:['s1','s2']}
+};
+function build(def){
+  const A={name:def.name,short:def.short,freq:def.freq,N:{},E:[],R:[],hold:[],signs:[],hot:[]};
+  for(const k in def.nodes)A.N[k]={id:k,x:def.nodes[k][0],y:-def.nodes[k][1]};
+  const ap=def.apron;A.aprons=[[{x:ap[0],y:-ap[1]},{x:ap[2],y:-ap[1]},{x:ap[2],y:-ap[3]},{x:ap[0],y:-ap[3]}]];
+  for(const r of def.runways){const a=A.N[r.a[1]],b=A.N[r.b[1]];
+    const R={id:r.a[0]+'/'+r.b[0],a,b,ends:[{num:r.a[0],n:a,o:b},{num:r.b[0],n:b,o:a}]};
+    R.zone={x0:Math.min(a.x,b.x),x1:Math.max(a.x,b.x),y0:Math.min(a.y,b.y),y1:Math.max(a.y,b.y)};
+    if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y)){R.zone.x0-=30;R.zone.x1+=30;R.zone.y0-=HOLD;R.zone.y1+=HOLD;}
+    else{R.zone.y0-=30;R.zone.y1+=30;R.zone.x0-=HOLD;R.zone.x1+=HOLD;}
+    for(const e of R.ends){e.hdg=brg(e.o.x-e.n.x,e.o.y-e.n.y);e.R=R;}
+    setR(R,15);A.R.push(R);}
+  A.endNodes=new Set();A.rwyNodes=new Set();
+  for(const R of A.R)for(const e of R.ends)A.endNodes.add(e.n.id);
+  for(const [a,b,name] of def.edges){const e={a:A.N[a],b:A.N[b],name,rwy:null};e.len=Math.hypot(e.b.x-e.a.x,e.b.y-e.a.y);
+    if(name.startsWith('RW')){e.rwy=A.R.find(r=>r.id===name.slice(2));A.rwyNodes.add(a);A.rwyNodes.add(b);}
+    A.E.push(e);}
+  return fin(A,def);}
+function buildReal(def){const A={name:def.name,short:def.short,icao:def.icao,ctaf:def.ctaf,freq:def.freq,N:{},E:[],R:[],hold:[],signs:[],hot:[],aprons:[]};
+  for(let i=0;i<def.N.length/2;i++)A.N['n'+i]={id:'n'+i,x:def.N[2*i],y:-def.N[2*i+1]};
+  for(const a of def.ap){const pg=[];for(let i=0;i<a.length;i+=2)pg.push({x:a[i],y:-a[i+1]});A.aprons.push(pg);}
+  A.endNodes=new Set();A.rwyNodes=new Set();const seen=new Set();
+  const addE=(a,b,name,rwy)=>{if(a===b)return;const k=a.id<b.id?a.id+'|'+b.id:b.id+'|'+a.id;if(seen.has(k))return;seen.add(k);const e={a,b,name,rwy};e.len=Math.hypot(b.x-a.x,b.y-a.y);if(e.len>=.5)A.E.push(e);};
+  for(const r of def.rw){const ns=r.n.map(i=>A.N['n'+i]),a=ns[0],b=ns[ns.length-1],nums=r.r.split('/').map(q=>q.replace(/^0/,''));
+    const na=Math.abs(angDiff(parseInt(nums[0])*Math.PI/18,brg(b.x-a.x,b.y-a.y)))<Math.PI/2?nums[0]:nums[1],nb=na===nums[0]?nums[1]:nums[0];
+    const R={id:na+'/'+nb,a,b,ends:[{num:na,n:a,o:b},{num:nb,n:b,o:a}]};for(const e of R.ends){e.hdg=brg(e.o.x-e.n.x,e.o.y-e.n.y);e.R=R;}
+    setR(R,(r.w||30)/2);A.R.push(R);A.endNodes.add(a.id);A.endNodes.add(b.id);
+    for(let i=0;i<ns.length-1;i++){A.rwyNodes.add(ns[i].id);A.rwyNodes.add(ns[i+1].id);addE(ns[i],ns[i+1],'RW'+R.id,R);}}
+  for(const t of def.tw)for(let i=0;i<t.n.length-1;i++)addE(A.N['n'+t.n[i]],A.N['n'+t.n[i+1]],t.l?'RAMP':(t.r||''),null);
+  const dg={};for(const e of A.E)if(!e.rwy){dg[e.a.id]=(dg[e.a.id]||0)+1;dg[e.b.id]=(dg[e.b.id]||0)+1;}
+  const ok=k=>!A.rwyNodes.has(k)&&!A.R.some(R=>inZ(R,A.N[k])),inAp=k=>A.aprons.some(pg=>pip(pg,A.N[k]));
+  let sp=Object.keys(dg).filter(k=>ok(k)&&dg[k]===1&&inAp(k));if(!sp.length)sp=Object.keys(dg).filter(k=>ok(k)&&inAp(k));if(!sp.length)sp=Object.keys(dg).filter(k=>ok(k)&&dg[k]===1);
+  A.spots=sp;return fin(A,def);}
+function fin(A,def){A.adj={};for(const k in A.N)A.adj[k]=[];for(const e of A.E){A.adj[e.a.id].push(e);A.adj[e.b.id].push(e);}
+  for(const R of A.R)for(const en of R.ends){let best=null,bd=1e9;const d=hv(en.hdg);for(const k of A.rwyNodes){const n=A.N[k];if(!A.adj[k].some(e=>!e.rwy)||!A.adj[k].some(e=>e.rwy===R))continue;const al=(n.x-en.n.x)*d.x+(n.y-en.n.y)*d.y;if(al>=-1&&al<bd){bd=al;best=n;}}en.dn=bd<450?best:null;}
+  // holding position lines: wherever a taxiway enters a runway's protected area
+  for(const e of A.E){if(e.rwy||e.name==='RAMP')continue;
+    for(const R of A.R){let prev=inZ(R,e.a);const n=Math.ceil(e.len*2);
+      for(let i=1;i<=n;i++){const t=i/n,p={x:e.a.x+(e.b.x-e.a.x)*t,y:e.a.y+(e.b.y-e.a.y)*t},cur=inZ(R,p);
+        if(cur!==prev){const s=cur?1:-1,dx=s*(e.b.x-e.a.x)/e.len,dy=s*(e.b.y-e.a.y)/e.len,inner=cur?e.b:e.a;
+          const tt=(p.x-R.a.x)*R.ux+(p.y-R.a.y)*R.uy;A.hold.push({x:p.x,y:p.y,dx,dy,R,e,end:tt<45?R.ends[0]:tt>R.L-45?R.ends[1]:null,hdg:brg(dx,dy)});}
+        prev=cur;}}}
+  // direction and location signs before taxiway intersections
+  for(const k in A.N){const n=A.N[k];if(A.rwyNodes.has(k))continue;
+    const inc=A.adj[k].filter(e=>!e.rwy);if(inc.length<2)continue;
+    for(const ein of inc){if(ein.name==='RAMP'||!ein.name||ein.len<45)continue;
+      const o=ein.a===n?ein.b:ein.a,dx=(n.x-o.x)/ein.len,dy=(n.y-o.y)/ein.len,h=brg(dx,dy),pan=[];
+      for(const eo of inc){if(eo===ein||eo.name==='RAMP'||!eo.name)continue;const q=eo.a===n?eo.b:eo.a;
+        const rel=angDiff(brg(q.x-n.x,q.y-n.y),h);if(eo.name===ein.name&&Math.abs(rel)<.3)continue;pan.push({txt:eo.name,ang:rel});}
+      if(!pan.length)continue;pan.sort((a,b)=>a.ang-b.ang);
+      A.signs.push({x:n.x-dx*26,y:n.y-dy*26,hdg:h,loc:ein.name,pan});}}
+  // fillets: curved centerlines wherever taxiways meet at an angle, and lead-on lines onto runways
+  A.arcs=[];const out=(e,n)=>{const o=e.a===n?e.b:e.a;return{x:(o.x-n.x)/e.len,y:(o.y-n.y)/e.len};};
+  for(const e of A.E){e.ta=0;e.tb=0;}
+  for(const k in A.N){const n=A.N[k],inc=A.adj[k],T=inc.filter(e=>!e.rwy);n.R=0;if(!T.length||inc.length<2)continue;
+    const R=Math.min(22,.45*Math.min(...T.map(e=>e.len)));n.R=R;
+    for(let i=0;i<T.length;i++){const e1=T[i],u1=out(e1,n);let coll=false,td=0;
+      for(const e2 of inc){if(e2===e1)continue;const u2=out(e2,n),dot=u1.x*u2.x+u1.y*u2.y;
+        if(dot<-.95){if(!e2.rwy)coll=true;continue;}if(dot>.95)continue;
+        const al=Math.acos(dot),t=R/Math.tan(al/2);td=Math.max(td,t);
+        if(e2.rwy||T.indexOf(e2)>i){const sm=Math.hypot(u1.x+u2.x,u1.y+u2.y),cd=R/Math.sin(al/2);
+          A.arcs.push({n,R,t,ax:n.x+u1.x*t,ay:n.y+u1.y*t,bx:n.x+u2.x*t,by:n.y+u2.y*t,cx:n.x+(u1.x+u2.x)/sm*cd,cy:n.y+(u1.y+u2.y)/sm*cd,rwy:!!e2.rwy});}}
+      if(!coll){if(e1.a===n)e1.ta=td;else e1.tb=td;}}}
+  for(const h of A.hold){const e=h.e,d=h.dx*(e.b.x-e.a.x)+h.dy*(e.b.y-e.a.y),outer=d>0?e.a:e.b;h.enh=Math.max(0,Math.min(46,Math.hypot(h.x-outer.x,h.y-outer.y)-(d>0?e.ta:e.tb)-2));}
+  for(const h of def.hot||[])A.hot.push({n:A.N[h.n],label:h.label});
+  A.taxi=[...new Set(A.E.filter(e=>!e.rwy&&e.name!=='RAMP'&&e.name).map(e=>e.name))].sort();
+  A.nums=A.R.flatMap(R=>R.ends.map(e=>e.num)).sort((a,b)=>parseInt(a)-parseInt(b)||(a<b?-1:1));A.spots=def.spots||A.spots;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const k in A.N){const n=A.N[k];x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);}
+  for(const pg of A.aprons)for(const n of pg){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y);}
+  A.bb={x0:x0-70,x1:x1+70,y0:y0-30,y1:y1+30};
+  return A;}
+const REAL={"KMQJ":{"icao":"KMQJ","name":"Indianapolis Regional (KMQJ)","short":"Indianapolis Regional","ctaf":true,"freq":{"ctaf":"122.975"},"rw":[{"r":"16/34","w":23,"n":[0,1,2]},{"r":"07/25","w":30,"n":[3,4,5,6]}],"tw":[{"r":"","n":[7,8,9,10,11,12,13,14,15,16,17,18,19,4]},{"r":"","n":[20,21]},{"r":"","n":[22,23,24,20,25,5]},{"r":"","n":[24,26]},{"r":"","n":[2,27]},{"r":"","n":[28,1]},{"r":"","n":[29,18]},{"r":"","n":[6,30]},{"r":"","n":[30,25,19,31,0]},{"r":"","n":[27,28,31,3]},{"r":"","n":[32,33,34]},{"r":"","n":[32,35,36]},{"r":"","n":[37,38]},{"r":"","n":[34,36,39]},{"r":"","n":[40,15]},{"r":"","n":[38,41,16]},{"r":"","n":[38,42,17]},{"r":"","n":[32,43]},{"r":"","n":[44,45,46,7]},{"r":"","n":[7,47,48,49]},{"r":"","n":[50,51,52,8]},{"r":"","n":[8,53,54,55]},{"r":"","n":[23,56,57]},{"r":"","n":[58,59,60,9]},{"r":"","n":[9,61,62,63]},{"r":"","n":[64,65,66,10]},{"r":"","n":[67,68,69,11]},{"r":"","n":[70,71,72,12]},{"r":"","n":[73,74,75,13]},{"r":"","n":[14,76,77]}],"ap":[[-253,-161,-296,-48,-307,-52,-316,-29,-352,-43,-344,-62,-359,-67,-367,-48,-402,-61,-394,-84,-452,-104,-409,-218],[-652,-177,-610,-290,-453,-234,-494,-120,-548,-140,-540,-161,-558,-167,-566,-146,-608,-161],[-492,-44,-476,-37,-465,-69,-481,-74],[-442,82,-438,71,-332,109,-336,121],[-452,109,-348,146,-345,138,-448,100],[-455,122,-453,114,-351,152,-354,158],[-465,147,-462,139,-359,176,-362,184],[-469,160,-467,152,-364,189,-367,197],[-478,185,-475,176,-373,212,-376,222],[-483,198,-480,189,-377,227,-380,235],[-493,222,-489,213,-386,250,-389,259],[-497,235,-494,227,-391,265,-394,272],[-400,288,-406,302,-507,265,-502,251],[-308,260,-302,240,-198,277,-206,296],[-230,365,-225,351,-327,314,-333,328],[-322,298,-314,277,-211,314,-219,335],[-774,-19,-731,-4,-724,-23,-767,-38],[-1136,-570,-1103,-558,-1074,-634,-1109,-646],[482,-25,513,-14,527,-52,496,-63],[-755,122,-802,102,-784,59,-739,76]],"N":[602,51,417,558,201,1149,517,-141,-118,-372,-576,-538,-1042,-707,-363,296,-349,260,-335,220,-321,183,-307,145,-293,106,-284,83,-279,68,-276,62,-246,-23,-237,-47,-210,-122,-170,-230,-668,-288,-617,-271,-758,-46,-745,-76,-699,-202,-628,-395,-650,-185,64,1100,280,508,-261,-141,-1094,-564,464,1,-478,-99,-479,-115,-492,-127,-466,-111,-452,-113,-293,-55,-253,-40,-449,-112,-312,49,-247,-33,-242,-42,-498,-44,-405,299,-378,306,-368,302,-364,305,-360,314,-332,325,-493,225,-372,268,-359,267,-349,270,-343,278,-318,288,-739,-64,-720,-57,-480,187,-356,232,-344,230,-335,232,-331,239,-305,250,-466,150,-343,194,-332,193,-453,112,-328,156,-317,154,-333,112,-307,118,-298,114,-326,86,-299,95,-291,93,-232,85,-239,104]},"KIND":{"icao":"KIND","name":"Indianapolis Intl (KIND)","short":"Indianapolis","freq":{"gnd":"","twr":"","cd":""},"rw":[{"r":"05R/23L","w":46,"n":[0,1,2,3,4,5,6,7,8,9,10,11,12,23]},{"r":"05L/23R","w":46,"n":[13,14,15,16,17,18,19,20,21,22]},{"r":"14/32","w":46,"n":[24,25,26,27,28,29,30,31]}],"tw":[{"r":"G","n":[32,33,34,35,36,37,38,39,40,26]},{"r":"","n":[41,42]},{"r":"H","n":[27,43,44,45,46,47,48,49,50,51,52]},{"r":"D1","n":[53,54]},{"r":"B","n":[55,56,57,58,59,60,61,62]},{"r":"C","n":[63,64,65,66,67,68,69,70,71,72]},{"r":"A7","n":[73,74,75,76,77,78]},{"r":"A5","n":[79,80,81]},{"r":"A4","n":[82,19]},{"r":"B11","n":[56,83,15]},{"r":"B7","n":[57,84,85,86,87,88,89,90,91,92]},{"r":"D4","n":[93,94,95,96,97,98,99]},{"r":"D2","n":[100,11]},{"r":"J","n":[101,102,28,103,104,105]},{"r":"B2","n":[106,107,20]},{"r":"H1","n":[108,33]},{"r":"N3","n":[109,110,111,30]},{"r":"M1","n":[112,40,113,114,115]},{"r":"","n":[114,116,117,118,119]},{"r":"B12","n":[55,120,14]},{"r":"","n":[121,110]},{"r":"N","n":[122,123]},{"r":"N3","n":[109,124,125,126]},{"r":"N","n":[127,128,129,130,131]},{"r":"N","n":[126,127]},{"r":"M3","n":[132,133,30]},{"r":"","n":[134,133]},{"r":"","n":[135,136,137,138,139]},{"r":"M3","n":[132,140,141,135]},{"r":"","n":[142,143,144,145,135]},{"r":"D","n":[146,147,29]},{"r":"","n":[148,149,150]},{"r":"N","n":[44,151]},{"r":"","n":[152,153,148]},{"r":"","n":[122,154]},{"r":"","n":[154,155,156,157,150]},{"r":"M","n":[135,158,159,160,146,161,42,101,162,39,119,163,115,164,165,166,167]},{"r":"D6","n":[5,168]},{"r":"A7","n":[77,169,170,171,172]},{"r":"B7","n":[173,174,175,176,177,178,87]},{"r":"D5","n":[179,9,98,180]},{"r":"","n":[1,181]},{"r":"B7","n":[86,58]},{"r":"B1","n":[182,183,21]},{"r":"A1","n":[21,184,185,186]},{"r":"A2","n":[20,187,188]},{"r":"D3","n":[189,10]},{"r":"","n":[12,190]},{"r":"P","n":[45,182]},{"r":"C2","n":[11,191]},{"r":"C10","n":[72,192,193,194]},{"r":"C9","n":[71,2]},{"r":"K","n":[195,196]},{"r":"","n":[197,198]},{"r":"R","n":[19,199,200,201]},{"r":"B","n":[199,106,182]},{"r":"","n":[202,203,204,205,206,207,208]},{"r":"A11","n":[15,209,210]},{"r":"A12","n":[14,211,212]},{"r":"A","n":[212,213,210,78]},{"r":"T","n":[214,215]},{"r":"U","n":[67,216,217,218,219]},{"r":"U","n":[66,220,221,222,223,224,219]},{"r":"C4","n":[7,8,225,226,227]},{"r":"C7","n":[6,228,229,230,231]},{"r":"C7","n":[231,232,233,68]},{"r":"D7","n":[234,235,236,237]},{"r":"D7","n":[238,239,240,241,237]},{"r":"D","n":[242,243,244,245,246,234,238,247,248,249,250,251,168,252,253,180,254,255,93,256,257,189,258,259,260,261,100,53,262,152,263,150,264,29]},{"r":"C7","n":[231,265,69]},{"r":"D7","n":[237,266,267,268,4]},{"r":"","n":[269,270]},{"r":"","n":[269,271,253]},{"r":"","n":[252,272,269]},{"r":"","n":[270,273,274]},{"r":"","n":[270,275,276]},{"r":"","n":[277,276,274,278,279,280,281,282,283,284,285,155]},{"r":"","n":[284,286,123]},{"r":"","n":[287,288,289,290]},{"r":"","n":[289,291,292]},{"r":"N","n":[293,294,151]},{"r":"N","n":[151,295,296]},{"r":"","n":[297,298]},{"r":"V","n":[299,300,301,302,303,304]},{"r":"","n":[305,306,304]},{"r":"","n":[304,307,308,309]},{"r":"","n":[310,311,302]},{"r":"","n":[303,312,310]},{"r":"X","n":[310,313]},{"r":"","n":[314,315,301]},{"r":"","n":[314,316,300]},{"r":"","n":[314,317,318]},{"r":"","n":[319,317]},{"r":"V","n":[320,321,299]},{"r":"V","n":[299,322,323]},{"r":"","n":[324,325,185]},{"r":"A1","n":[326,327,184]},{"r":"B1","n":[328,329,183]},{"r":"B5","n":[17,330,331,332,333,334,62]},{"r":"B5","n":[333,335,336,337,338,339,18]},{"r":"A5","n":[18,340,341,342,343,344,345]},{"r":"T","n":[215,346,347,60]},{"r":"T","n":[346,348,59]},{"r":"S","n":[349,350,351,352]},{"r":"B5","n":[353,354,355,334]},{"r":"S","n":[349,356,357,61]},{"r":"B","n":[62,352,353,199]},{"r":"S","n":[62,349]},{"r":"","n":[214,358,359,360,361,362,197]},{"r":"","n":[363,364,361]},{"r":"","n":[360,365,363]},{"r":"","n":[198,366,367]},{"r":"","n":[362,368,367]},{"r":"","n":[367,369,370,371,372,373,374,375,376,377]},{"r":"K","n":[196,378,379,380]},{"r":"K","n":[196,381,382]},{"r":"","n":[377,383,384]},{"r":"","n":[195,384,385,386,387,388]},{"r":"","n":[385,389,377]},{"r":"C4","n":[65,390,391,392,227]},{"r":"R","n":[63,393]},{"r":"R","n":[394,395,396]},{"r":"C4","n":[64,397]},{"r":"","n":[398,399,400,283]},{"r":"","n":[398,401,261]},{"r":"","n":[260,402,398]},{"r":"","n":[398,403,404,282]},{"r":"","n":[405,160]},{"r":"","n":[406,161]},{"r":"M2","n":[42,407]},{"r":"M2","n":[407,408,409,410]},{"r":"M2","n":[407,411,412,413]},{"r":"","n":[414,415,416,103]},{"r":"","n":[103,417,418,419]},{"r":"","n":[420,421,422,102]},{"r":"H1","n":[108,423,424]},{"r":"H1","n":[425,426,108]},{"r":"H2","n":[427,428,429]},{"r":"H2","n":[429,35]},{"r":"H2","n":[429,430,431]},{"r":"","n":[432,433]},{"r":"","n":[433,434,435]},{"r":"","n":[433,436,437]},{"r":"","n":[35,438]},{"r":"","n":[36,439]},{"r":"","n":[440,34]},{"r":"","n":[32,441,442,443,444]},{"r":"","n":[443,445]},{"r":"","n":[32,446,447,448,449]},{"r":"","n":[163,450,451,452,453,454,455,456,457]},{"r":"","n":[165,458,457]},{"r":"","n":[164,459,457]},{"r":"","n":[460,461]},{"r":"","n":[462,463]},{"r":"","n":[464,465]},{"r":"A5","n":[466,467,468,81]},{"r":"A5","n":[81,345,469,470,471,472,17]},{"r":"","n":[473,79]},{"r":"","n":[474,475]},{"r":"A","n":[78,476,202,474,79,466,464,462,460,82,477,478]},{"r":"","n":[476,479,204]},{"r":"GRE","n":[213,480]},{"r":"","n":[120,481]},{"r":"","n":[211,482]},{"r":"","n":[83,483,484,485]},{"r":"","n":[209,486,487,488,489]},{"r":"","n":[374,490,491,52]},{"r":"","n":[492,371,493,494,52]},{"r":"","n":[370,493]},{"r":"","n":[492,372]},{"r":"","n":[375,490]},{"r":"","n":[373,495]},{"r":"","n":[496,497,495]},{"r":"","n":[496,498,376]},{"r":"","n":[499,500,492]},{"r":"","n":[499,501,369]},{"r":"","n":[499,502,503,504,505,506,507,508,496]},{"r":"E","n":[198,200]},{"r":"U","n":[219,388]},{"r":"","n":[413,509,510,102]},{"r":"","n":[511,512,513,43]},{"r":"","n":[43,514,515,516]},{"r":"","n":[517,518,519,520]},{"r":"","n":[520,521,522,523]},{"r":"","n":[524,159]},{"r":"M3","n":[158,525,132]},{"r":"","n":[264,526,527,528]},{"r":"","n":[264,529,530,531]},{"r":"","n":[532,533,534,147]},{"r":"","n":[535,536,537,147]},{"r":"","n":[139,538,539,540]},{"r":"","n":[139,541]},{"r":"","n":[542,543,538]},{"r":"","n":[141,145]},{"r":"B2","n":[107,544,545,546,547]},{"r":"A2","n":[548,549,550,551,187]},{"r":"A2","n":[188,552,478]},{"r":"A","n":[478,553,324,186,323,320,292,287,293,296,297,25,554,167]},{"r":"","n":[478,555,556,557]},{"r":"A2","n":[188,553]},{"r":"","n":[51,558,559]},{"r":"","n":[51,560,561]},{"r":"","n":[561,562,49]},{"r":"","n":[49,563,559]},{"r":"R","n":[50,559,380,382,394]},{"r":"R","n":[393,564,394]},{"r":"R","n":[396,565]},{"r":"D1","n":[54,566]},{"r":"","n":[54,12]},{"r":"C1","n":[567,190]},{"r":"C1","n":[190,568]},{"r":"C3","n":[10,569]},{"r":"D9","n":[181,570]},{"r":"D10","n":[181,571,572,242]},{"r":"","n":[194,1]},{"r":"C9","n":[194,573]},{"r":"D9","n":[2,243]},{"r":"S","n":[349,363]},{"r":"","n":[574,575]},{"r":"","n":[575,576,279]},{"r":"","n":[278,577,575]},{"r":"","n":[280,578,579]},{"r":"","n":[579,580]},{"r":"","n":[580,581,256]},{"r":"","n":[257,582,580]},{"r":"","n":[281,583,579]},{"r":"","n":[574,584,255]},{"r":"","n":[254,585,574]},{"r":"","n":[131,586]},{"r":"","n":[587,588,507]},{"r":"","n":[503,589,590]},{"r":"","n":[591,592]},{"r":"","n":[592,593,38]},{"r":"","n":[592,594,37]},{"r":"","n":[277,595]},{"r":"","n":[249,596,597,598,599,600,595]},{"r":"","n":[248,601,597]},{"r":"","n":[600,602,603,604,605,606,607,608,609]},{"r":"","n":[598,603]},{"r":"C4","n":[397,227]},{"r":"C","n":[568,191,569,565,610]},{"r":"","n":[610,63]},{"r":"B7","n":[178,16]},{"r":"","n":[611,612,244]},{"r":"","n":[608,613,614]},{"r":"","n":[607,615,616,614,611,617,245]},{"r":"D8","n":[246,3]},{"r":"C8","n":[70,3]},{"r":"N","n":[263,156]},{"r":"","n":[262,618,156]},{"r":"N3","n":[109,124,619,127]},{"r":"N","n":[126,123]},{"r":"A7","n":[16,77]},{"r":"","n":[556,620,477]},{"r":"R","n":[201,561,50]},{"r":"P","n":[568,105,45]},{"r":"N","n":[148,104,44]},{"r":"H","n":[621,425,424,431,427,437,435,162,520,27]},{"r":"","n":[495,374]},{"r":"N","n":[148,263]}],"ap":[[-722,-130,-819,-52,-704,63,-669,53,-623,103,-600,105,-366,378,-136,185,-85,151,-49,159,-23,134,-31,99,125,-96,178,-140,199,-129,225,-159,-78,-422,-86,-476,-194,-568,-167,-640,-224,-687,-303,-605,-322,-402,-297,-398,-283,-332,-54,-140,-76,-115,-286,-290,-352,-217,-360,-180,-395,-174,-470,-109,-297,103,-324,124,-515,-110,-579,-123,-589,-140],[988,687,949,632,989,577,950,467,873,545,882,580],[446,893,437,1027,306,1109,181,1058],[-2614,-926,-2523,-830,-2571,-782,-2643,-842,-2689,-906,-2663,-932,-2614,-927],[1682,162,1784,73,1843,82,1867,58,1705,-111,1669,-96,1552,30],[1614,239,-5,-1420,7,-1432,-50,-1512,1,-1571,-333,-1905,-361,-1895,-493,-2024,-543,-1975,-575,-2006,-634,-1948,-602,-1916,-654,-1866,-89,-1302,-125,-1265,-87,-1204,818,-282,834,-298,946,-186,1049,-136,1515,337],[1247,1883,1189,1940,1151,1901,1081,1961,1049,1929,1173,1808,1183,1817],[559,2049,634,2125,674,2086,695,2107,801,2014,1081,1735,1029,1707,1010,1662,994,1671,969,1646],[1171,2141,1214,2098,1267,2153,1258,2185,1224,2195],[1304,2111,1329,2141,1397,2076,1366,2050],[1680,1806,1728,1759,1755,1786,1871,1671,1742,1541,1682,1702,1644,1688,1696,1551,1623,1478,1559,1477,1531,1530,1501,1530,1484,1505,1494,1475,1543,1432,1429,1325,1438,1297,1468,1286,1576,1403,1659,1267,1552,1157,1577,1132,1664,1203,1748,1121,1642,1009,1619,987,1282,1320,1317,1358,1276,1397],[2257,377,2258,318,2334,318,2334,378],[2179,732,2285,733,2285,701,2281,671,2180,670,2175,700,2139,685,2139,719,2179,727],[2140,613,2158,590,2202,583,2202,503,2165,516,2141,492],[1889,700,1896,739,2029,744,2024,772,2131,772,2130,659,2055,656,1997,594,1918,671],[1867,840,1774,833,1619,987,1677,1045,1758,964,1822,1029,1867,1030,1867,908],[1997,594,2105,498,2105,600,2059,612,2049,645,2039,636]],"N":[-998,-1879,-991,-1871,-924,-1803,-615,-1490,-334,-1205,-124,-992,87,-779,131,-734,139,-727,261,-603,795,-62,1061,207,1126,273,-2402,-1198,-2392,-1188,-2327,-1122,-1543,-328,-1085,136,-761,464,-501,726,-85,1148,-21,1213,-11,1224,1136,284,337,1877,348,1866,827,1397,1044,1184,1254,976,1673,566,1905,339,1915,328,1453,2030,1408,1985,1378,1955,1263,1839,1208,1783,1083,1657,1033,1605,958,1530,829,1399,1703,1143,1531,968,1012,1152,915,1054,627,762,513,647,425,602,390,577,56,240,25,209,-6,178,-45,138,1256,145,1167,233,-2261,-1315,-2197,-1250,-1504,-549,-1430,-474,-788,177,-734,231,-724,242,-698,268,390,-220,283,-328,176,-435,84,-523,-156,-766,-303,-914,-413,-1026,-744,-1361,-1054,-1675,-1090,-1713,-1660,-444,-1598,-380,-1578,-348,-1573,-317,-1588,-283,-1684,-189,-992,511,-958,477,-947,456,-642,865,-2289,-1161,-1476,-496,-1471,-464,-1473,-432,-1479,-403,-1484,-338,-1477,-302,-1463,-269,-1421,-208,-1334,-118,646,-387,600,-410,516,-415,444,-442,374,-497,262,-604,253,-614,1193,79,1388,1110,1287,1009,1224,945,1127,846,838,554,45,1021,-43,1107,1609,1789,1767,270,1866,315,1885,323,889,1338,805,1449,756,1625,716,1769,759,1647,778,1667,803,1672,825,1663,-2351,-1228,1878,330,1588,394,1616,366,1761,265,1741,256,1719,265,1757,228,1802,184,1810,163,1805,147,1760,102,2006,442,1933,368,1916,359,2063,447,2098,450,2111,460,2121,477,2124,670,2032,454,2057,450,2165,423,2153,431,2087,431,2067,444,1806,700,1705,599,1527,454,1544,448,1561,453,249,1707,1527,420,1533,438,1581,401,1573,408,1568,414,1557,433,2009,501,1969,540,1857,651,1758,747,1175,1317,755,1731,572,1911,550,1932,508,1971,475,1978,-39,-1081,-1551,-297,-1516,-289,-1486,-268,-1427,-208,-1658,-447,-1593,-382,-1565,-364,-1529,-359,-1508,-366,-1492,-379,242,-623,348,-688,-951,-1909,109,1086,24,1169,-66,1257,-131,1321,-162,1352,-130,1192,-194,1254,886,-151,1088,310,932,335,-1102,-1739,-1099,-1759,-1032,-1830,215,-148,271,-102,-355,369,-343,384,-371,599,-258,488,-120,352,-1622,-126,-1642,-134,-1662,-126,-1705,-83,-1712,-65,-1703,-44,-1657,-2,-2370,-1081,-2468,-984,-2432,-1148,-2532,-1049,-2500,-1017,-639,85,-727,170,-123,-720,-102,-666,-93,-609,-97,-549,43,-554,-36,-592,-59,-591,-76,-583,-89,-569,174,-677,198,-619,239,-468,13,-849,-54,-896,-127,-929,-264,-968,-285,-964,-304,-946,-416,-1548,-395,-1515,-384,-1483,-388,-1415,-314,-1445,-338,-1454,-354,-1453,-381,-1434,-824,-1962,-793,-1931,-562,-1695,-517,-1650,-486,-1619,-238,-1368,-209,-1329,-186,-1279,-174,-1244,-143,-1189,127,-912,180,-858,442,-593,500,-534,753,-278,794,-236,989,-108,1039,-74,1060,-53,1107,-6,1521,413,1544,437,1653,545,-369,-998,-396,-1360,-392,-1329,-378,-1284,182,-913,239,-968,173,-886,156,-903,270,-978,301,-965,250,-999,240,-1026,29,-1245,559,-703,618,-643,860,-399,916,-342,1130,-124,1171,-49,1576,362,1582,390,1597,372,165,1682,135,1673,106,1684,72,1718,118,1657,108,1624,191,1709,225,1718,238,1737,248,1767,316,1835,338,1844,-118,1435,-155,1472,-184,1500,-271,1586,-300,1614,-380,1693,-366,1743,-385,1719,-400,1706,-415,1703,-528,1589,-302,1584,-287,1591,-296,1597,-409,1476,-184,1470,-178,1483,-171,1476,-268,1385,-293,1359,-285,1402,-77,1438,-100,1429,-111,1417,-119,1396,-190,1323,-162,1332,-48,1219,-53,1238,-15,1187,4,1182,-996,223,-930,269,-864,288,-796,282,-758,277,-817,290,-837,308,-846,331,-846,353,-831,388,-831,397,-871,377,-895,377,-918,387,-935,405,-942,422,-733,176,-743,208,-761,186,-663,235,-673,248,-678,270,-667,299,-650,316,-696,287,-732,277,-675,245,-694,250,-623,78,-599,80,-575,99,-523,163,-396,319,-583,158,-550,149,-568,130,-351,350,-336,324,-364,333,-150,174,-102,135,-93,128,-83,120,-61,98,-54,90,-47,82,-6,32,147,-149,283,-85,287,-64,275,-36,302,-86,333,-93,177,-163,207,-154,141,-210,-96,-408,-108,-437,-103,-492,156,-181,196,-426,217,-429,234,-445,403,-183,390,-150,403,-158,425,-161,263,-368,1112,-56,1139,-63,1156,-60,1102,-30,1085,-47,1127,-71,1136,-92,1903,699,1757,863,1432,868,1419,841,1422,819,1475,762,1409,856,1380,858,1329,905,1327,903,1271,954,1249,956,1235,971,1230,996,1177,1051,1179,1053,1240,998,1266,997,1613,1775,1608,1761,1636,1789,1623,1785,1461,1606,1468,1623,1461,1645,1482,1638,1501,1647,1322,1297,1257,1360,1239,1368,1218,1361,1250,1379,1256,1398,1233,1868,1133,1857,1349,1983,1333,2149,1323,2164,1322,2180,1320,2218,1258,2179,1471,2049,1471,2213,1481,2220,1497,2221,848,1826,855,1844,848,1863,704,2005,682,2015,663,2015,648,2008,572,1932,562,1928,567,1922,-654,854,-708,907,-784,722,-832,769,-888,616,-936,664,-921,583,-948,528,-952,493,-936,379,-938,342,-962,276,-1007,217,-1041,559,-1229,271,-1290,330,-1662,-167,-294,1218,-253,1260,-1654,-146,-2604,-915,-2365,-1192,-2397,-1162,-2301,-1128,-2296,-1098,-2241,-1037,-2339,-1096,-2308,-1092,-2288,-1081,-2243,-1035,-55,100,-55,120,-105,129,-79,127,-64,128,-53,80,-67,37,-54,58,-35,46,-146,115,-126,128,-137,146,-230,11,-341,-100,-350,-128,-336,-154,-310,-170,-280,-161,-169,-48,1279,958,1275,980,1115,1111,1058,1163,1038,1164,1023,1179,1018,1205,965,1259,967,1261,1029,1206,1054,1205,1077,1218,1065,1195,1066,1165,1118,1113,2004,576,2018,470,1671,552,1688,547,1746,493,1659,560,1656,577,1595,641,1596,643,1656,590,1680,587,1748,495,1696,551,1693,575,2123,689,2123,700,2068,732,2048,669,2179,710,2136,708,-68,1120,-105,1118,-126,1105,-170,1061,-172,1063,-128,1107,-115,1129,-114,1166,-220,1267,-226,1287,447,1963,-277,1253,-295,1261,-521,1482,28,190,57,178,6,210,-5,239,24,228,44,210,402,-169,454,-148,1133,247,1101,279,996,400,665,66,-965,-1876,-882,-1971,-847,-1975,-997,-1845,494,-585,557,-647,586,-657,568,-677,870,-370,860,-345,799,-285,776,-275,789,-257,891,-353,491,-558,466,-582,1651,-13,-301,-207,-297,-181,-368,-125,-390,-125,1018,1670,1030,1658,1040,1633,1056,1648,-48,-1322,-182,-1300,-161,-1322,-134,-1349,-99,-1357,-77,-1347,-184,-1316,-84,-1375,-79,-1401,-69,-1432,-82,-1465,-354,-1737,-381,-1771,-445,-1825,-539,-1919,429,-176,-517,-1691,-537,-1685,-433,-1793,-444,-1763,-417,-1779,-434,-1773,-524,-1675,1542,422,1753,248,-286,1238,1667,1820]}};
+const AP={};for(const k in DEFS)AP[k]=build(DEFS[k]);for(const k in REAL)AP[k]=buildReal(REAL[k]);
+function holdSign(h){if(h.end)return h.end.num;const L={x:h.dy,y:-h.dx},e1=h.R.ends[0],e2=h.R.ends[1];
+  return((e1.n.x-e2.n.x)*L.x+(e1.n.y-e2.n.y)*L.y)>0?e1.num+'-'+e2.num:e2.num+'-'+e1.num;}
+function endByNum(A,num){for(const R of A.R)for(const e of R.ends)if(e.num===num)return e;return null;}
+function findPath(A,from,to,allow,ban){
+  const dist={},prev={},Q=new Set(Object.keys(A.N));for(const k of Q)dist[k]=Infinity;dist[from.id]=0;
+  while(Q.size){let u=null;for(const k of Q)if(u===null||dist[k]<dist[u])u=k;if(dist[u]===Infinity)break;Q.delete(u);if(u===to.id)break;
+    if(A.endNodes.has(u)&&u!==from.id)continue;
+    for(const e of A.adj[u]){if(e.rwy||e===ban||(A.closed&&e.name===A.closed))continue;if(allow&&e.name!=='RAMP'&&!allow.includes(e.name))continue;
+      const v=e.a.id===u?e.b.id:e.b.id===u?e.a.id:null;if(!v||!Q.has(v))continue;
+      const nd=dist[u]+e.len;if(nd<dist[v]){dist[v]=nd;prev[v]={u,e};}}}
+  if(dist[to.id]===Infinity)return null;const nodes=[to],edges=[];let c=to.id;
+  while(c!==from.id){const p=prev[c];edges.unshift(p.e);nodes.unshift(A.N[p.u]);c=p.u;}
+  return{nodes,edges};}
+function mkRoute(A,path,dest){const r={nodes:path.nodes,edges:path.edges,dest,names:[],cross:[]};
+  for(const e of path.edges){if(e.name==='RAMP'||!e.name)continue;if(r.names[r.names.length-1]!==e.name)r.names.push(e.name);}
+  const isD=h=>dest&&h.R===dest.R&&Math.hypot(h.x-dest.dn.x,h.y-dest.dn.y)<h.R.hold+45;
+  path.edges.forEach((e,i)=>{if(i===path.edges.length-1)return;for(const h of A.hold)if(h.e===e&&!isD(h)&&!r.cross.includes(h.R))r.cross.push(h.R);});
+  return r;}
+
+/* ---------- levels ---------- */
+const LEVELS=[
+ {ap:'LARK',name:'First taxi',desc:'Progressive taxi. Ground calls each turn and a guide line shows the way. The clearance is copied for you: read it, then read it back.',wind:[270,8],start:'sw',dest:'27',via:['B','A'],progressive:true,guide:true,ownship:true,auto:true,tower:'CTO'},
+ {ap:'LARK',name:'Copy and read back',desc:'A full taxi clearance. Copy it on the scratchpad yourself and read it back. The guide line appears once the readback is correct.',wind:[90,6],start:'se',dest:'9',via:['D','A'],guide:true,ownship:true,tower:'CTO'},
+ {ap:'LARK',name:'Diagram only',desc:'No guide line. Use the airport diagram, the signs and the markings. Tower will have you line up and wait.',wind:[250,10],start:'sw',dest:'27',via:['B','A'],ownship:true,tower:'LUAW'},
+ {ap:'STON',name:'Runway crossing',desc:'A bigger airport with crossing runways and a hot spot. Your route crosses a runway: hold short, call, and cross only when cleared.',wind:[280,9],start:'sp',dest:'27',via:['E','A'],cross:'hold',ownship:true,tower:'CTO'},
+ {ap:'STON',name:'Ears only',desc:'The radio text is hidden, so copy by ear. No own-ship marker on the diagram. The crossing clearance comes inside the taxi clearance.',wind:[10,7],start:'sp',dest:'36',via:['E','A','C'],cross:'cross',audio:true,tower:'LUAW'},
+ {ap:'STON',name:'Change of plans',desc:'Ground amends your clearance while you are rolling. Stop, copy, read back, then follow the new route.',wind:[310,9],start:'sp',dest:'27',via:['E','A'],cross:'hold',audio:true,amend:{node:'ea',after:60,dest:'36',via:['A','D']},tower:'CTO'},
+ {ap:'STON',name:'IFR departure at night',desc:'Copy a full IFR clearance (CRAFT) from Clearance Delivery, then taxi at night by ear with a runway crossing.',wind:[170,8],start:'sp',dest:'18',via:['E','A','B'],cross:'hold',audio:true,night:true,ifr:true,tower:'CTO'},
+ {ap:'STON',name:'Low visibility',desc:'Night and fog. IFR clearance, a runway crossing at the hot spot, then line up and wait. Signs and lights are all you have.',wind:[250,5],start:'sp',dest:'27',via:['E','A'],cross:'hold',audio:true,night:true,lowvis:true,ifr:true,tower:'LUAW'},
+ {ap:'LARK',name:'Clear the runway',desc:'An arrival. You have just landed. Exit where Tower says, taxi completely past the hold line, then stop and call Ground for the route to the ramp.',wind:[260,7],dest:'27',ownship:true,arr:{land:'27',exit:['ac','rm'],dist:230,park:'sw'}},
+ {ap:'STON',name:'Arrival with a crossing',desc:'Land, roll to the end and exit. The way to the ramp crosses the other runway at the hot spot. Copy by ear.',wind:[100,8],dest:'9',cross:'hold',audio:true,arr:{land:'9',exit:['a27','r27'],dist:180,park:'sp'}},
+ {ap:'LARK',name:'Give way',desc:'Ground adds a give-way instruction: another airplane is coming along Alpha. Read it back, stop short of the junction, let it pass, then continue.',wind:[270,8],start:'sw',dest:'27',via:['B','A'],ownship:true,traffic:true,tower:'CTO'},
+ {ap:'KEST',name:'Parallel runways',desc:'A larger airport with parallel runways, Left and Right. Learn the layout with a simple taxi to the near runway. Listen for the L and R.',wind:[270,9],start:'s1',dest:'27L',via:['E','A'],ownship:true,tower:'LUAW'},
+ {ap:'KEST',name:'Cross to the far runway',desc:'Departing the far parallel means crossing the near one. Copy by ear, hold short, call, cross.',wind:[280,10],start:'s2',dest:'27R',via:['F','A','D','B'],cross:'hold',audio:true,tower:'CTO'},
+ {ap:'KEST',name:'IFR, night, the long way',desc:'IFR clearance, night, traffic to give way to, a runway crossing and a long taxi to the far runway.',wind:[90,7],start:'s1',dest:'9L',via:['E','A','C','B'],cross:'hold',audio:true,night:true,ifr:true,traffic:true,tower:'CTO'},
+ {ap:'KEST',name:'Land the far side',desc:'Land on the far parallel, exit, and copy a taxi-in that holds you short of the near runway. A classic incursion trap.',wind:[260,8],dest:'27R',cross:'hold',audio:true,arr:{land:'27R',exit:['bd','rnd'],dist:200,park:'s2'}},
+ {gen:'dep',ap:'KMQJ',wind:[240,9],name:'KMQJ: non-towered departure',desc:'A real layout: Indianapolis Regional. There is no tower, so there are no clearances. Pick the runway from the wind, announce on CTAF, stop and look at every runway, and announce before you enter.'},
+ {gen:'dep',ap:'KMQJ',wind:[330,8],name:'KMQJ: the other runway',desc:'The wind favours the shorter runway today. Find your own way there with the diagram and announce as you go.'},
+ {gen:'arr',ap:'KMQJ',wind:[250,7],name:'KMQJ: non-towered arrival',desc:'You have landed. Exit when able, get completely past the hold line, announce clear of the runway, and taxi to the ramp.'},
+ {gen:'dep',ap:'KIND',wind:[230,9],name:'KIND: learn the field',desc:'A real layout: Indianapolis International, with two long parallels and a crosswind runway. A random ramp start each time. The scratchpad offers only nearby taxiways. Use Time 4× or 8× for the long legs.'},
+ {gen:'dep',ap:'KIND',wind:[140,12],name:'KIND: the crosswind runway',desc:'The wind favours Runway 14. Expect a longer route and runway crossings on the way.'},
+ {gen:'ifr',ap:'KIND',wind:[50,8],audio:true,name:'KIND: IFR by ear',desc:'Copy an IFR clearance, then a long taxi clearance by ear, at a real airport.'},
+ {gen:'arr',ap:'KIND',wind:[230,8],audio:true,name:'KIND: arrival',desc:'Land, exit where Tower says, and copy the taxi-in to a ramp by ear.'},
+ {ap:'LARK',name:'Hold short of a taxiway',desc:'Ground has you hold short of a taxiway, not a runway. There is only a dashed line to cue you. Stop before the intersection and wait for "continue". A wind-control check comes up at your first runway hold.',wind:[300,9],start:'sw',dest:'27',via:['B','A'],ownship:true,hst:true,tower:'CTO'},
+ {ap:'KEST',name:'Monitor, do not call',desc:'Near the runway, Ground says "monitor Tower". That means switch and listen: stop at the hold line and wait for Tower to call you. "Contact" would mean you call them.',wind:[240,8],start:'s2',dest:'27L',via:['F','A'],ownship:true,handoff:'monitor',tower:'LUAW'},
+ {ap:'STON',name:'Taxiway closed',desc:'The ATIS carries a closure. The route you would expect is not available, so the clearance is different and crosses a runway. Yellow X marks show the closed taxiway. Stay off it.',wind:[10,8],start:'sp',dest:'36',cross:'hold',closed:'D',ownship:true,tower:'CTO'},
+ {flight:true,name:'Flight: vectors',desc:'Airborne with Approach. Copy each heading or altitude, read it back, then fly it.',n:6},
+ {flight:true,name:'Flight: vectors by ear',desc:'The same, copied by ear, with combined heading-and-altitude instructions and a longer sequence.',n:8,combo:true,audio:true,freq:true},
+ {flight:true,name:'Flight: vectors to the ILS',desc:'A few vectors, then the full approach clearance: position, intercept heading, altitude to maintain, and the approach. Read it all back, intercept the green localizer line, turn inbound and hold it. Then switch to Tower.',n:3,combo:true,ils:true}
+];
+function bestEnd(R,w){let b=null,bv=-9;for(const e of R.ends){const v=Math.cos(w*Math.PI/180-e.hdg);if(v>bv){bv=v;b=e;}}return b;}
+function mkPractice(kind,fap,fw){const pick=a=>a[Math.floor(Math.random()*a.length)],rnd=Math.random;
+  for(let tries=0;tries<80;tries++){const ap=fap||pick(Object.keys(AP)),A=AP[ap],wind=fw||[10*(1+Math.floor(rnd()*36)),4+Math.floor(rnd()*9)];let R=pick(A.R);if(fw)R=A.R.reduce((a,b)=>Math.cos(fw[0]*Math.PI/180-bestEnd(a,fw[0]).hdg)>=Math.cos(fw[0]*Math.PI/180-bestEnd(b,fw[0]).hdg)?a:b);const en=bestEnd(R,wind[0]);
+    const night=rnd()<.3,audio=!!store.d.pAudio;
+    const L={ap,kind,practice:true,wind,dest:en.num,cross:rnd()<.3?'cross':'hold',audio,night,ownship:!audio,
+      name:kind==='arr'?'Practice arrival':kind==='ifr'?'Practice IFR departure':'Practice departure',desc:`A random ${kind==='arr'?'arrival':'departure'} at ${A.name}, Runway ${en.num}${night?', at night':''}. No guide line. A new one every time.`};
+    if(kind==='arr'){const park=pick(A.spots),d=hv(en.hdg),c=[];
+      for(const e of A.E){if(e.rwy)continue;const ra=A.rwyNodes.has(e.a.id),rb=A.rwyNodes.has(e.b.id);if(ra===rb)continue;const rn=ra?e.a:e.b,o=ra?e.b:e.a;
+        if(segDist(rn,R.a,R.b).d>3)continue;if((rn.x-en.n.x)*d.x+(rn.y-en.n.y)*d.y<190)continue;if(((o.x-rn.x)*d.x+(o.y-rn.y)*d.y)/e.len<-.2)continue;
+        const st={x:rn.x-d.x*170,y:rn.y-d.y*170};if(A.R.some(q=>q!==R&&inZ(q,st)))continue;
+        if(!findPath(A,o,A.N[park],null,e))continue;c.push([o.id,rn.id]);}
+      if(!c.length)continue;L.arr={land:en.num,exit:pick(c),dist:170,park};return L;}
+    L.start=pick(A.spots);L.tower=rnd()<.5?'CTO':'LUAW';L.traffic=rnd()<.5;L.hst=rnd()<.35;L.handoff=rnd()<.3?'monitor':rnd()<.4?'contact':undefined;if(kind==='ifr'){L.ifr=true;L.lowvis=night&&rnd()<.4;}
+    if(!A.ctaf&&A.taxi.length>3&&rnd()<.2)L.closed=pick(A.taxi);
+    A.closed=L.closed||null;const okp=en.dn&&findPath(A,A.N[L.start],en.dn,null);A.closed=null;if(!okp)continue;return L;}
+  return LEVELS[2];}
+
+/* ---------- speech ---------- */
+function toSpeech(t){return t.replace(/81PA/g,'8 1 papa alpha').replace(/1PA/g,'1 papa alpha')
+  .replace(/Runway (\d+)L\b/g,'Runway $1 left').replace(/Runway (\d+)R\b/g,'Runway $1 right').replace(/Runway (\d+)C\b/g,'Runway $1 center').replace(/(\d+),(\d)00/g,(m,a,b)=>a.split('').map(c=>DIG[+c]).join(' ')+' thousand'+(b==='0'?'':' '+DIG[+b]+' hundred')).replace(/(\d+),000/g,(m,a)=>a.split('').map(c=>DIG[+c]).join(' ')+' thousand')
+  .replace(/\d[\d.]*/g,m=>{const end=/\.$/.test(m);return m.replace(/\.$/,'').split('').map(c=>c==='.'?'point':DIG[+c]).join(' ')+(end?'.':'');})
+  .replace(/-/g,' ');}
+let ttsOK=null,actx=null;
+const canSpeak=()=>store.d.sound&&('speechSynthesis' in window)&&ttsOK!==false;
+function squelch(){if(!store.d.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.sampleRate*.09,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.25*(1-i/n);const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=.3;s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();}catch(e){}}
+function speak(t){if(!canSpeak())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(toSpeech(t));u.rate=1.02;u.pitch=.9;u.lang='en-US';
+    u.onstart=()=>{ttsOK=true;};u.onerror=()=>{if(ttsOK===null)ttsFail();};
+    if(ttsOK===null)setTimeout(()=>{if(ttsOK===null)ttsFail();},2500);
+    speechSynthesis.speak(u);squelch();}catch(e){ttsFail();}}
+function ttsFail(){ttsOK=false;if(S&&S.pending&&!S.pending.shown){S.pending.shown=true;S.pending.free=true;renderLog();renderPad();}
+  log('SYS','Speech is not available in this browser, so radio text is shown instead (no penalty).');}
+
+/* ---------- state ---------- */
+let S=null;const inp={left:false,right:false,pwr:false,brk:false};let zoomI=1,bigMap=false;
+const FFLD=[['T','Turn','c',['left','right','none']],['H','Heading','n'],['A','Altitude','n']];
+const alt2=n=>Number(n).toLocaleString('en-US'),h3=n=>String(n).padStart(3,'0');
+function startFlight(i,L){const h0=10*(1+Math.floor(Math.random()*36));
+  S={i,L,A:AP.LARK,flight:true,st:0,ctaf:false,warp:1,phase:'intro',p:{x:0,y:0,h:0,v:0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},held:new Set(),over:false,padHidden:false,autoBrake:false,info:'A',hint:'',fac:'Approach',stats:{again:0,shown:0,tries:0,exec:0},
+    f:{x:0,y:0,hdg:h0,alt:3000,vs:0,bank:0,tH:h0,tA:3000,estH:true,estA:true,rewH:true,rewA:true,hT:0,aT:0,wrong:0,dir:'',n:0,tEst:null,trail:[],hist:[],lt:0}};
+  $('lvl').textContent=`${i+1}. ${L.name}`;$('bFast').textContent='Time 1×';$('bB').textContent='DESCEND';$('bP').textContent='CLIMB';renderLog();renderPad();
+  ov(`<div class="card"><h2>${i+1}. ${esc(L.name)} <span class="tag i">IN FLIGHT</span></h2><p>${esc(L.desc)}</p>
+  <ul><li>Steer with &#9664; &#9654; (standard-rate turns). Hold CLIMB or DESCEND to change altitude; release to level off.</li><li>Each instruction opens the scratchpad: Turn, Heading, Altitude. Leave a box empty if ATC did not say it. The airplane keeps flying while you copy.</li><li>Fly to within 10 degrees and 100 feet, then hold it. The magenta bug and line show what you read back.</li><li>Radio text: <b>${L.audio?'hidden (copy by ear)':'shown'}</b></li></ul>
+  <p class="sub">First slice of flight mode: vectors and altitudes only. No terrain, traffic or speed control yet. Say each readback out loud.</p>
+  <div class="rowb"><button class="pri" data-a="go">Start</button><button data-a="menu">Levels</button></div></div>`);}
+function fInstr(){const f=S.f,L=S.L,r=Math.random,parts=[],exp={T:'',H:'',A:''};const kind=f.n===0?'H':f.n===1?'A':(L.combo&&r()<.5?'HA':r()<.5?'H':'A');let nh=null,na=null,dir='';
+  if(kind.includes('H')){const d=(30+10*Math.floor(r()*13))*(r()<.5?-1:1);nh=(((Math.round((f.tH+d)/10)*10)%360)+360)%360||360;dir=d<0?'left':'right';exp.T=dir;exp.H=h3(nh);parts.push(`turn ${dir} heading ${exp.H}`);}
+  if(kind.includes('A')){const o=[2000,2500,3000,3500,4000,4500,5000,5500,6000].filter(a=>a!==f.tA&&Math.abs(a-f.tA)<=2000);na=o[Math.floor(r()*o.length)];exp.A=String(na);parts.push(`${na>f.tA?'climb':'descend'} and maintain ${alt2(na)}`);}
+  const body=parts.join(', ')+'.';f.n++;
+  issue({kind:'craft',fields:FFLD,exp,body:body.charAt(0).toUpperCase()+body.slice(1),text:`${CSS_}, ${body}`,
+    say(v){const q=[];if(v.T||v.H)q.push(`${v.T||'turn'} heading ${v.H?h3(v.H):'…'}`);if(v.A)q.push(`maintain ${alt2(v.A)}`);const t=q.join(', ')||'(nothing copied)';return t.charAt(0).toUpperCase()+t.slice(1)+', '+CSS_+'.';},
+    onOk(){if(nh!==null){f.tH=nh;f.dir=dir;f.estH=false;f.rewH=false;f.hT=0;f.wrong=0;}if(na!==null){f.tA=na;f.estA=false;f.rewA=false;f.aT=0;}f.tEst=null;}});}
+function stepF(dt){const f=S.f;S.t+=dt;
+  let st=(inp.right?1:0)-(inp.left?1:0);if(!st&&store.d.tilt)st=tiltV;f.bank+=(st-f.bank)*Math.min(1,dt*3);f.hdg=(f.hdg+f.bank*3*dt+360)%360;
+  const cl=(inp.pwr?1:0)-(inp.brk?1:0);f.vs+=(cl*700-f.vs)*Math.min(1,dt*1.5);if(Math.abs(f.vs)<5&&!cl)f.vs=0;f.alt+=f.vs/60*dt;
+  const r=f.hdg*Math.PI/180;f.x+=Math.sin(r)*100/3600*dt;f.y-=Math.cos(r)*100/3600*dt;
+  if(S.t-f.lt>1){f.lt=S.t;f.trail.push(f.x,f.y);if(f.trail.length>600)f.trail.splice(0,2);f.hist.push(S.t,f.alt);if(f.hist.length>300)f.hist.splice(0,2);}
+  if(S.phase!=='fly')return;
+  const dH=((f.tH-f.hdg+540)%360)-180,dA=f.alt-f.tA;
+  if(!f.estH){if(Math.abs(dH)<8){f.hT+=dt;if(f.hT>2.5){f.estH=true;if(!f.rewH){f.rewH=true;ev('good',`On heading ${h3(f.tH)}`,f.wrong>5?25:50);if(f.wrong>5)ev('quiz','Turned the long way round',0);}}}
+    else{f.hT=0;if(f.dir&&Math.abs(f.bank)>.3&&(f.bank>0)!==(f.dir==='right')&&Math.abs(dH)>20)f.wrong+=dt;}}
+  else if(Math.abs(dH)>20&&!f.loc){f.estH=false;f.hT=0;ev('exec',`Drifted off heading ${h3(f.tH)}`,-25);}
+  if(!f.estA){if(Math.abs(dA)<100){f.aT+=dt;if(f.aT>2.5){f.estA=true;if(!f.rewA){f.rewA=true;ev('good',`Level at ${alt2(f.tA)}`,50);}}}else f.aT=0;}
+  else if(Math.abs(dA)>300){f.estA=false;f.aT=0;ev('exec',`Altitude deviation from ${alt2(f.tA)}`,-50);}
+  if(f.loc&&!S.pending){const Q=f.loc,b=Q.fc*Math.PI/180,ux=Math.sin(b),uy=-Math.cos(b),dx=f.x-Q.ix,dy=f.y-Q.iy,xt=dx*uy-dy*ux,al=dx*ux+dy*uy,dh=Math.abs(((Q.fc-f.hdg+540)%360)-180);
+    if(Q.s0==null)Q.s0=Math.sign(xt)||1;if(Math.abs(xt)<.8&&f.estH)f.tH=Q.fc;
+    if(Q.state==='arm'){
+      if(Math.abs(xt)<.25&&dh<15){Q.t+=dt;if(Q.t>6){Q.state='est';ev('good','Established on the localizer',100);fFreq('Tower','118.3',()=>{atc(`${CSF}, Tower, Runway ${Q.rw}, cleared to land.`);log('YOU',`Cleared to land Runway ${Q.rw}, ${CSS_}.`);finish(true);});}}
+      else{Q.t=0;if(!Q.thru&&Math.sign(xt)===-Q.s0&&Math.abs(xt)>.6){Q.thru=true;ev('exec','Flew through the localizer',-25);atc(`${CSS_}, you flew through the localizer. Turn back to intercept.`);}}
+      if(al>4.6&&Q.state==='arm'){Q.state='miss';ev('exec','Reached the runway without being established',-50);atc(`${CSS_}, approach clearance cancelled. Fly runway heading, expect vectors.`);finish(true);}}}
+  if(f.estH&&f.estA&&!S.pending&&!f.loc&&!f.chk){if(f.tEst==null)f.tEst=S.t+5+Math.random()*6;else if(S.t>f.tEst){f.tEst=null;const L=S.L;
+    if(L.freq&&!f.fq&&f.n>=Math.floor(L.n/2)){f.fq=1;fFreq('Approach','124.65',null);}
+    else if(f.n>=L.n){if(L.ils)fPtac();else{atc(`${CSS_}, radar service terminated, squawk VFR, frequency change approved.`);finish(true);}}
+    else fInstr();}}}
+function fFreq(name,fr,after){const f=S.f;issue({kind:'craft',fields:[['F','Frequency','n']],exp:{F:fr},body:`Contact ${name} ${fr}.`,text:`${CSS_}, contact ${name} ${fr}.`,say:v=>`${v.F||'…'}, ${CSS_}.`,onOk(){f.chk={name,after};}});}
+function fPtac(){const f=S.f,r=Math.random,d=(r()<.5?-1:1)*(20+10*Math.floor(r()*3)),nm=a=>(((Math.round(a/10)*10)%360)+360)%360||360,hi=nm(f.tH+d),dir=d<0?'left':'right',fc=nm(hi+(r()<.5?-30:30)),rw=String(fc/10);
+  const exp={T:dir,H:h3(hi),A:String(f.tA),C:'ILS '+rw},body=`5 miles from MOSBY, turn ${dir} heading ${h3(hi)}, maintain ${alt2(f.tA)} until established on the localizer, cleared ILS Runway ${rw} approach.`;f.n++;
+  issue({kind:'craft',fields:FFLD.concat([['C','Cleared for','c',['ILS '+rw,'visual '+rw,'none']]]),exp,body,text:`${CSS_}, ${body}`,
+    say:v=>`${(v.T||'Turn').replace(/^./,c=>c.toUpperCase())} heading ${v.H?h3(v.H):'…'}, maintain ${v.A?alt2(v.A):'…'} until established, cleared ${v.C||'…'} approach, ${CSS_}.`,
+    onOk(){f.tH=hi;f.dir=dir;f.estH=false;f.rewH=false;f.hT=0;f.wrong=0;f.tEst=null;const a=hi*Math.PI/180,b=fc*Math.PI/180,ix=f.x+Math.sin(a)*3.4,iy=f.y-Math.cos(a)*3.4;f.loc={ix,iy,fc,rw,tx:ix+Math.sin(b)*5,ty:iy-Math.cos(b)*5,t:0,state:'arm',s0:null,thru:false};}});}
+function drawF(c,W,H){const f=S.f,mh=Math.round(H*.66),k=Math.min(W,mh)/5,cx=W/2,cy=mh*.56;
+  c.fillStyle='#24382b';c.fillRect(0,0,W,mh);c.save();c.beginPath();c.rect(0,0,W,mh);c.clip();
+  const x0=Math.floor(f.x-cx/k)-1,x1=Math.ceil(f.x+cx/k)+1,y0=Math.floor(f.y-cy/k)-1,y1=Math.ceil(f.y+cy/k)+1;
+  for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const hsh=Math.abs((gx*73856093)^(gy*19349663))%11;if(hsh<4){c.fillStyle=hsh===0?'#1d4a63':hsh===1?'#2c4a2f':hsh===2?'#3a4a2c':'#2a4230';const sx=cx+(gx-f.x)*k,sy=cy+(gy-f.y)*k;c.fillRect(sx+k*.12,sy+k*.15,k*(.45+hsh*.1),k*(.35+hsh*.12));}}
+  c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();for(let gx=x0;gx<=x1;gx++){const sx=cx+(gx-f.x)*k;c.moveTo(sx,0);c.lineTo(sx,mh);}for(let gy=y0;gy<=y1;gy++){const sy=cy+(gy-f.y)*k;c.moveTo(0,sy);c.lineTo(W,sy);}c.stroke();
+  if(f.loc){const Q=f.loc,b=Q.fc*Math.PI/180,ux=Math.sin(b),uy=-Math.cos(b),X=x=>cx+(x-f.x)*k,Y=y=>cy+(y-f.y)*k;
+    c.strokeStyle='#7ee0a1';c.lineWidth=1.5;c.setLineDash([8,5]);c.beginPath();c.moveTo(X(Q.ix-ux*9),Y(Q.iy-uy*9));c.lineTo(X(Q.tx),Y(Q.ty));c.stroke();c.setLineDash([]);
+    c.save();c.translate(X(Q.tx),Y(Q.ty));c.rotate(b);c.fillStyle='#d8dde3';c.fillRect(-k*.04,-k*.8,k*.08,k*.8);c.fillStyle='#7ee0a1';c.font='600 11px ui-monospace,Menlo,Consolas,monospace';c.textAlign='center';c.fillText('RWY '+Q.rw,0,14);c.restore();
+    c.fillStyle='#7ee0a1';c.font='600 11px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='bottom';c.fillText('LOC '+Q.rw+'  inbound '+h3(Q.fc)+'\u00B0',X(Q.ix)+8,Y(Q.iy)-6);}
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;c.setLineDash([3,4]);c.beginPath();for(let i=0;i<f.trail.length;i+=2){const sx=cx+(f.trail[i]-f.x)*k,sy=cy+(f.trail[i+1]-f.y)*k;i?c.lineTo(sx,sy):c.moveTo(sx,sy);}c.lineTo(cx,cy);c.stroke();c.setLineDash([]);
+  const R=Math.min(W,mh)*.32;c.strokeStyle='rgba(255,255,255,.35)';c.fillStyle='#dfe6ee';c.font='600 11px ui-monospace,Menlo,Consolas,monospace';c.textAlign='center';c.textBaseline='middle';
+  for(let d=0;d<360;d+=10){const a=d*Math.PI/180,l=d%30?4:9;c.beginPath();c.moveTo(cx+Math.sin(a)*R,cy-Math.cos(a)*R);c.lineTo(cx+Math.sin(a)*(R+l),cy-Math.cos(a)*(R+l));c.stroke();if(d%30===0)c.fillText(d===0?'N':d===90?'E':d===180?'S':d===270?'W':String(d/10),cx+Math.sin(a)*(R+19),cy-Math.cos(a)*(R+19));}
+  const ba=f.tH*Math.PI/180;c.save();c.translate(cx+Math.sin(ba)*R,cy-Math.cos(ba)*R);c.rotate(ba);c.fillStyle='#ff40c8';c.beginPath();c.moveTo(0,2);c.lineTo(-7,-10);c.lineTo(7,-10);c.closePath();c.fill();c.restore();
+  const ha=f.hdg*Math.PI/180;c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(ha)*R,cy-Math.cos(ha)*R);c.stroke();
+  c.save();c.translate(cx,cy);c.rotate(ha+f.bank*.0);c.scale(3.4,3.4);drawPlane(c,false);c.restore();c.restore();
+  const hud=`HDG ${h3(Math.round(f.hdg)%360||360)}°  ALT ${alt2(Math.round(f.alt/10)*10)}  VS ${f.vs>0?'+':''}${Math.round(f.vs/50)*50}`;c.font='600 12px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='top';
+  c.fillStyle='rgba(10,14,18,.75)';c.fillRect(6,6,c.measureText(hud).width+12,38);c.fillStyle='#e8eef5';c.fillText(hud,12,10);c.fillStyle='#ff7ad9';c.fillText(`ASSIGNED ${h3(f.tH)}°  ${alt2(f.tA)}`,12,27);
+  // profile strip
+  const py=mh,ph=H-mh;c.fillStyle='#0d1116';c.fillRect(0,py,W,ph);c.strokeStyle='#263140';c.beginPath();c.moveTo(0,py+.5);c.lineTo(W,py+.5);c.stroke();
+  const mid=Math.round(f.alt/500)*500,span=1500,Y=a=>py+ph/2-(a-f.alt)/span*(ph/2-6);c.font='10px ui-monospace,Menlo,Consolas,monospace';c.textBaseline='middle';
+  for(let a=mid-1500;a<=mid+1500;a+=500){const y=Y(a);if(y<py+6||y>H-4)continue;c.strokeStyle='rgba(255,255,255,.08)';c.beginPath();c.moveTo(44,y);c.lineTo(W,y);c.stroke();c.fillStyle='#8a97a6';c.textAlign='right';c.fillText(alt2(a),40,y);}
+  const ty=Y(f.tA);if(ty>py+2&&ty<H-2){c.strokeStyle='#ff40c8';c.lineWidth=1.5;c.setLineDash([6,4]);c.beginPath();c.moveTo(44,ty);c.lineTo(W,ty);c.stroke();c.setLineDash([]);}
+  const px0=W-46,T=t=>px0-(S.t-t)*((px0-48)/120);c.save();c.beginPath();c.rect(44,py+1,W-44,ph-1);c.clip();c.strokeStyle='#8fe3ff';c.lineWidth=1.5;c.beginPath();let first=true;for(let i=0;i<f.hist.length;i+=2){const x=T(f.hist[i]);if(x<44)continue;const y=Y(f.hist[i+1]);first?c.moveTo(x,y):c.lineTo(x,y);first=false;}c.lineTo(px0,Y(f.alt));c.stroke();
+  c.translate(px0,Y(f.alt));c.rotate(-Math.atan2(f.vs,2500));c.fillStyle='#f5f6f8';c.beginPath();c.moveTo(16,0);c.lineTo(-10,-4);c.lineTo(-14,-10);c.lineTo(-16,-10);c.lineTo(-13,0);c.lineTo(-10,4);c.closePath();c.fill();c.restore();
+  c.fillStyle='#8a97a6';c.textAlign='left';c.fillText('PROFILE · last 2 min',50,H-9);}
+function startLevel(x){const i=typeof x==='number'?x:-1;let L=i>=0?LEVELS[i]:x;if(L.flight)return startFlight(i,L);$('bB').textContent='BRAKE';$('bP').textContent='POWER';if(L.gen)L=Object.assign(mkPractice(L.gen,L.ap,L.wind),{name:L.name,desc:L.desc,practice:false,traffic:false,night:false,lowvis:false,audio:!!L.audio&&canSpeak(),ownship:!L.audio});const A=AP[L.ap];A.closed=L.closed||null;let st=A.N[L.start],h0=0,v0=0,len=null;
+  if(L.arr){len=endByNum(A,L.arr.land);const d=hv(len.hdg),rn=A.N[L.arr.exit[1]];st={x:rn.x-d.x*L.arr.dist,y:rn.y-d.y*L.arr.dist};h0=len.hdg;v0=13;}
+  else{const e0=A.E.find(e=>!e.rwy&&(e.a===st||e.b===st));if(e0){const o=e0.a===st?e0.b:e0.a;h0=brg(o.x-st.x,o.y-st.y);}}
+  S={i,L,A,st:0,ctaf:!!A.ctaf,warp:1,phase:'intro',p:{x:st.x,y:st.y,h:h0,v:v0},t:0,log:[],events:[],pts:0,cleared:{},inZ:{},pending:null,route:null,rn:{},
+     held:new Set(),prompts:null,amended:false,over:false,padHidden:false,autoBrake:false,fast:false,info:'ABCDE'[(i+5)%5],tfc:null,hint:'',warnSpd:false,wrongDir:false,ctoRead:false,lastGood:null,stats:{again:0,shown:0,tries:0,exec:0}};
+  for(const R of A.R){let best=null,bv=-9;for(const e of R.ends){const v=Math.cos(L.wind[0]*Math.PI/180-e.hdg);if(v>bv){bv=v;best=e;}}S.rn[R.id]=best.num;}
+  if(len){S.cleared[len.R.id]='land';S.inZ[len.R.id]=true;S.landR=len.R;}
+  $('lvl').textContent=`${i>=0?i+1+'. ':''}${L.name} · ${A.short}`;$('bFast').textContent='Time 1×';
+  renderLog();renderPad();showIntro();}
+function log(who,txt,P){if(!S)return;S.log.push({who,txt:tidy(txt),P});renderLog();}
+function renderLog(){const el=$('radio');if(!S){el.innerHTML='';return;}
+  el.innerHTML=S.log.slice(-30).map(m=>{const cls=m.who==='ATC'?'atc':m.who==='YOU'?'you':'sys';
+    const masked=m.P&&!m.P.shown;const lab=m.who==='ATC'?(m.from||'ATC'):m.who==='YOU'?'You':'·';
+    return `<p class="${cls}"><b>${lab}:</b> ${masked?'<span class="mask">(audio only: Say again, or Show text)</span>':esc(m.txt)}</p>`;}).join('');
+  el.scrollTop=el.scrollHeight;}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function atc(txt,P){if(!S)return;txt=tidy(txt);S.log.push({who:'ATC',txt,P,from:S.fac});renderLog();speak(txt);}
+function ev(kind,txt,pts){S.events.push({kind,txt,pts});S.pts+=pts;if(kind==='exec')S.stats.exec++;toast(txt+(pts?` (${pts>0?'+':''}${pts})`:''));}
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3200);}
+
+/* ---------- clearances ---------- */
+function taxiClr(route,mode,plan,hst){const d=route.dest?route.dest.num:null,hs=[],x=[];for(const R of route.cross)(mode==='cross'?x:hs).push(S.rn[R.id]);
+  let t=(d?`Runway ${d}, taxi via `:'Taxi to the ramp via ')+route.names.map(n=>tw(n)).join(', ');
+  for(const n of hs)t+=`, hold short Runway ${n}`;for(const n of x)t+=`, cross Runway ${n}`;
+  if(plan)t+=`, give way to the Cessna from your ${plan.side} on ${tw(plan.name)}`;
+  if(hst)t+=`, hold short of ${tw(hst.name)}`;
+  return{text:t+'.',exp:{rwy:d,route:route.names.slice(),hs,x,hst:hst?[hst.name]:[],flags:plan?['GW']:[]}};}
+function expTokens(e){const t=[];if(e.flags.includes('RH'))t.push('RH');if(e.rwy)t.push(e.rwy);t.push(...e.route);for(const n of e.hs)t.push('HS',n);for(const n of e.hst||[])t.push('HS',n);for(const n of e.x)t.push('X',n);for(const f of e.flags)if(f!=='RH')t.push(f);return t;}
+function parseNotes(t){const A=S.A,r={rwy:[],route:[],hs:[],x:[],hst:[],flags:[]},isR=n=>A.nums.includes(n);
+  for(let i=0;i<t.length;i++){const k=t[i];
+    if(k==='HS'||k==='X'){if(isR(t[i+1])){(k==='HS'?r.hs:r.x).push(t[i+1]);i++;}else if(k==='HS'&&A.taxi.includes(t[i+1])){r.hst.push(t[i+1]);i++;}else r.flags.push(k+'?');}
+    else if(isR(k))r.rwy.push(k);else if(k==='LUAW'||k==='CTO'||k==='RH'||k==='GW')r.flags.push(k);else r.route.push(k);}
+  return r;}
+const sameSet=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
+function cmpNotes(r,e){const errs=[];
+  if(e.rwy?!(r.rwy.length===1&&r.rwy[0]===e.rwy):r.rwy.length>0)errs.push('runway assignment');
+  if(r.route.join()!==e.route.join())errs.push('taxi route');
+  if(!sameSet(r.hs,e.hs))errs.push('hold short instruction');
+  if(!sameSet(r.x,e.x))errs.push('runway crossing');
+  if(!sameSet(r.hst,e.hst||[]))errs.push('hold short of a taxiway');
+  if(!sameSet(r.flags,e.flags))errs.push('other instruction (give way, line up, takeoff)');
+  return errs;}
+function rbText(r){const parts=[];if(r.flags.includes('RH'))parts.push('fly runway heading');
+  if(r.rwy.length)parts.push('Runway '+r.rwy.join(' / '));
+  if(r.route.length)parts.push('taxi via '+r.route.map(n=>tw(n)||n).join(', '));
+  for(const n of r.hs)parts.push('hold short Runway '+n);for(const n of r.hst)parts.push('hold short of '+tw(n));for(const n of r.x)parts.push('cross Runway '+n);
+  if(r.flags.includes('GW'))parts.push('give way to the Cessna');
+  if(r.flags.includes('LUAW'))parts.push('line up and wait');if(r.flags.includes('CTO'))parts.push('cleared for takeoff');
+  let s=parts.join(', ');if(!s)s='(nothing copied)';return s.charAt(0).toUpperCase()+s.slice(1)+', '+CSS_+'.';}
+const alt=s=>s?s.replace(/000$/,',000'):'';
+function genCraft(){const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const C=['Ashby','Corwin','Dunmore','Haleford'],R=['as filed','radar vectors MOSBY, then as filed','radar vectors TULLO, then as filed',S.A.icao?'runway heading, radar vectors, then as filed':`the ${S.A.short} 2 departure, then as filed`];
+  let T;do{T=''+(1+Math.floor(Math.random()*7))+Math.floor(Math.random()*8)+Math.floor(Math.random()*8)+Math.floor(Math.random()*8);}while(['7500','7600','7700','1200'].includes(T));
+  return{C:pick(C),R:pick(R),A:pick(['2000','3000','4000']),E:pick(['5000','6000','7000','8000']),F:pick(['124.65','119.35','127.9','125.4','120.05']),T,Copts:C,Ropts:R};}
+const FLD=[['C','Clearance limit','c'],['R','Route','c'],['A','Altitude','n'],['E','Expect','n'],['F','Departure freq','n'],['T','Squawk','n']];
+function craftText(c){return `cleared to ${c.C} Airport ${c.R==='as filed'?'as filed':'via '+c.R}. Climb and maintain ${alt(c.A)}, expect ${alt(c.E)} 10 minutes after departure. Departure frequency ${c.F}, squawk ${c.T}.`;}
+function cmpCraft(P){const e=P.exp,v=P.vals,errs=[];for(const [k] of FLD){const ok=k==='F'?parseFloat(v[k])===parseFloat(e[k]):v[k]===e[k];if(!ok)errs.push(k);}return errs;}
+function craftCorr(e,errs){const m={C:`cleared to ${e.C} Airport`,R:e.R==='as filed'?'route as filed':`route is ${e.R}`,A:`climb and maintain ${alt(e.A)}`,E:`expect ${alt(e.E)} 10 minutes after departure`,F:`departure frequency ${e.F}`,T:`squawk ${e.T}`};
+  const s=errs.map(k=>m[k]).join(', ');return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
+function craftRb(v){return `Cleared to ${v.C||'…'} ${v.R?(v.R==='as filed'?'as filed':'via '+v.R):'via …'}, climb and maintain ${alt(v.A)||'…'}, expect ${alt(v.E)||'…'} in 10, departure ${v.F||'…'}, squawk ${v.T||'…'}, ${CSF}.`;}
+
+function padToks(P){const A=S.A,e=P.exp,sh=a=>a.sort(()=>Math.random()-.5);let nums=A.nums.slice(),tx=A.taxi.slice();
+  if(nums.length>6){const need=[...new Set([e.rwy,...e.hs,...e.x].filter(Boolean))];nums=need.concat(sh(nums.filter(n=>!need.includes(n)))).slice(0,6).sort((a,b)=>parseInt(a)-parseInt(b)||(a<b?-1:1));}
+  if(tx.length>11){const need=[...new Set([...e.route,...(e.hst||[])])],near=sh([...new Set(A.E.filter(q=>!q.rwy&&q.name&&q.name!=='RAMP'&&Math.hypot((q.a.x+q.b.x)/2-S.p.x,(q.a.y+q.b.y)/2-S.p.y)<700).map(q=>q.name))].filter(n=>!need.includes(n)));
+    tx=need.concat(near,sh(tx.filter(n=>!need.includes(n)&&!near.includes(n)))).slice(0,Math.max(11,need.length)).sort();}
+  return[...nums,...tx];}
+function issue(P){P.text=tidy(P.text);if(P.body)P.body=tidy(P.body);P.tries=0;P.again=0;P.shown=!(S.L.audio&&canSpeak());P.revealed=false;
+  if(P.kind==='taxi'){P.notes=P.auto?expTokens(P.exp):[];P.toks=padToks(P);}else{P.vals={};P.af=0;}
+  S.pending=P;S.hint='';S.padHidden=false;if(S.p.v>0.3&&!P.pause)S.autoBrake=true;
+  S.log.push({who:'ATC',txt:P.text,P,from:S.fac});renderLog();speak(P.text);renderPad();}
+function sayAgain(){const P=S.pending;if(!P)return;P.again++;S.stats.again++;log('YOU','Say again, '+CSS_+'.');S.log.push({who:'ATC',txt:P.text,P,from:S.fac});renderLog();speak(P.text);}
+function showText(){const P=S.pending;if(!P||P.shown)return;P.shown=true;P.revealed=true;S.stats.shown++;renderLog();renderPad();}
+function readBack(){const P=S.pending;if(!P)return;let errs,txt,names;
+  if(P.kind==='taxi'){const r=parseNotes(P.notes);errs=cmpNotes(r,P.exp);txt=P.say?P.say(r):rbText(r);names=errs;}
+  else if(P.fields){errs=P.fields.filter(f=>f[2]==='n'?(parseFloat(P.vals[f[0]])||0)!==(parseFloat(P.exp[f[0]])||0):(P.vals[f[0]]||'')!==(P.exp[f[0]]||'')).map(f=>f[0]);txt=P.say(P.vals);names=errs.map(k=>P.fields.find(f=>f[0]===k)[1].toLowerCase());}
+  else{errs=cmpCraft(P);txt=craftRb(P.vals);names=errs.map(k=>FLD.find(f=>f[0]===k)[1].toLowerCase());}
+  log('YOU',txt);
+  if(!errs.length){const award=P.free&&!P.tries&&!P.again?100:Math.max(20,100-10*P.again-(P.revealed?30:0)-40*P.tries);
+    S.pending=null;S.hint='';S.autoBrake=false;ev('good','Readback correct',award);P.shown=true;
+    atc(`${P.first?CSF:CSS_}, readback correct.${P.okTail||''}`);if(P.onOk)P.onOk();renderPad();if(DR)drillAdvance();}
+  else{P.tries++;S.stats.tries++;ev('rb','Readback missed: '+names.join(', '),0);S.hint='Check: '+names.join(', ');
+    const corr=P.kind==='craft'&&!P.fields?craftCorr(P.exp,errs):P.body;
+    S.log.push({who:'ATC',txt:`${CSS_}, negative. ${corr}`,P,from:S.fac});renderLog();speak(`${CSS_}, negative. ${corr}`);renderPad();}}
+
+/* ---------- radio calls ---------- */
+const ctafSay=t=>{log('YOU',`${S.A.short} traffic, ${CSF}, ${t}, ${S.A.short}.`);squelch();};
+function ctafCtx(){const A=S.A,L=S.L,p=S.p;
+  if(S.phase==='ready')return{label:`\u{1F4FB} Announce · taxiing to Runway ${L.dest}`,act(){const dest=endByNum(A,L.dest),path=findPath(A,A.N[L.start],dest.dn,null);S.route=mkRoute(A,path,dest);S.phase='taxi';ctafSay(`taxiing from the ramp to Runway ${L.dest}`);ev('good','Announced taxi',25);}};
+  if(S.phase==='taxi'){const nh=nearHold();if(nh&&!S.cleared[nh.h.R.id]){if(p.v>1)return{label:'Stop short of the hold line, look, then announce',dis:true};const R=nh.h.R,dest=S.route.dest;
+      return R===dest.R?{label:`\u{1F4FB} Announce · departing Runway ${dest.num}`,act(){S.cleared[R.id]='dep';S.phase='lineup';S.ctoRead=true;ctafSay(`departing Runway ${dest.num}`);ev('good','Announced the departure',50);}}
+        :{label:`\u{1F4FB} Announce · crossing Runway ${S.rn[R.id]}`,act(){S.cleared[R.id]='cross';ctafSay(`crossing Runway ${S.rn[R.id]}`);ev('good','Announced the crossing',50);}};}
+    return{label:'Monitoring CTAF '+A.freq.ctaf,dis:true};}
+  if(S.phase==='lineup')return{label:'Line up on Runway '+S.route.dest.num,dis:true};
+  if(S.phase==='rollout')return{label:'Exit the runway and cross the hold line completely',dis:true};
+  if(S.phase==='clear')return p.v>1?{label:'Stop, then announce',dis:true}:{label:`\u{1F4FB} Announce · clear of Runway ${L.arr.land}`,act(){S.phase='taxiin';ctafSay(`clear of Runway ${L.arr.land}`);ev('good','Announced clear of the runway',50);}};
+  if(S.phase==='taxiin')return{label:'Taxi to the ramp and stop',dis:true};
+  return null;}
+function begin(){const L=S.L,A=S.A;closeOv();if(S.flight){S.phase='fready';log('SYS','You are level at 3,000 on heading '+h3(S.f.hdg)+'. Check in with Approach.');return;}
+  if(S.ctaf){const w=`wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}`;if(L.arr){S.phase='rollout';log('SYS',`You have landed on Runway ${L.arr.land} and are rolling out. Exit when able. CTAF ${A.freq.ctaf}.`);}else{S.phase='ready';log('SYS',`Automated weather: ${w}. No tower: announce on CTAF ${A.freq.ctaf}.`);}return;}
+  if(!L.arr){S.phase=L.ifr?'cd':'ready';log('SYS',`${A.short} information ${tw(S.info)}. Departing Runway ${L.dest}.`);return;}
+  S.phase='rollout';S.fac='Tower';const en=endByNum(A,L.arr.land),d=hv(en.hdg),o=A.N[L.arr.exit[0]],rn=A.N[L.arr.exit[1]],e=A.E.find(x=>(x.a===o&&x.b===rn)||(x.a===rn&&x.b===o));
+  const side=d.x*(o.y-rn.y)-d.y*(o.x-rn.x)>0?'right':'left';S.exitWant=e;
+  log('SYS',`You have landed on Runway ${L.arr.land} and are rolling out. Brake to taxi speed.`);
+  const Side=side.charAt(0).toUpperCase()+side.slice(1),tail=`${A.endNodes.has(rn.id)?' at the end':''}, contact Ground ${A.freq.gnd} when clear of the runway.`;
+  issue({kind:'taxi',first:true,pause:true,exp:{rwy:null,route:[e.name],hs:[],x:[],flags:[]},body:`Turn ${side} on ${tw(e.name)}${tail}`,text:`${CSF}, turn ${side} on ${tw(e.name)}${tail}`,
+    say:r=>`${Side} on ${r.route.map(n=>tw(n)||n).join(', ')||'…'}, Ground when clear, ${CSS_}.`,onOk(){}});}
+function clearOfRunway(R){if(S.ctaf){S.phase='clear';ev('good','Clear of the runway, past the hold line',50);return;}const ne=nearestEdge(S.p,e=>!e.rwy);S.exitEdge=ne.e;S.phase='clear';
+  if(ne.e===S.exitWant||(ne.e.name&&ne.e.name===S.exitWant.name))ev('good',`Clear of the runway on ${tw(ne.e.name)}, past the hold line`,50);
+  else ev('exec',`Exited on ${tw(ne.e.name)||ne.e.name}, not ${tw(S.exitWant.name)} as instructed`,-25);}
+function callGroundArr(){const A=S.A,L=S.L,e=S.exitEdge;S.fac='Ground';
+  const dh=hv(S.p.h),outer=((e.b.x-e.a.x)*dh.x+(e.b.y-e.a.y)*dh.y)>0?e.b:e.a,behind=outer===e.a?e.b:e.a,park=A.N[L.arr.park];
+  const path=findPath(A,outer,park,null,e)||findPath(A,outer,park,null,null);if(!path)return;
+  const route=prefixRoute(e,behind,path,null);route.park=park;const clr=taxiClr(route,L.cross||'hold');
+  log('YOU',`${A.short} Ground, ${CSF}, clear of Runway ${L.arr.land} on ${tw(e.name)||e.name}, taxi to the ramp.`);
+  issue({kind:'taxi',first:true,exp:clr.exp,body:clr.text,text:`${CSF}, ${A.short} Ground, ${clr.text.charAt(0).toLowerCase()+clr.text.slice(1)}`,onOk(){setRoute(route,false);S.phase='taxi';}});}
+function callCD(){S.fac='Clearance';const c=genCraft();
+  log('YOU',`${S.A.short} Clearance, ${CSF}, IFR to ${c.C}, ready to copy.`);
+  issue({kind:'craft',first:true,exp:c,text:`${CSF}, ${craftText(c)}`,okTail:` Contact Ground ${S.A.freq.gnd} when ready to taxi.`,onOk(){S.phase='ready';}});}
+function callGround(){const L=S.L,A=S.A;S.fac='Ground';
+  const dest=endByNum(A,L.dest),path=findPath(A,A.N[L.start],dest.dn,L.via),route=mkRoute(A,path,dest),plan=L.traffic?planTraffic(route):null,hst=L.hst?planHst(route,plan):null,clr=taxiClr(route,L.cross||'hold',plan,hst);
+  log('YOU',`${A.short} Ground, ${CSF}, at the ramp with information ${tw(S.info)||S.info}, ${L.ifr?'IFR, ':''}ready to taxi${L.progressive?', request progressive taxi':''}.`);
+  issue({kind:'taxi',first:true,auto:L.auto,exp:clr.exp,body:clr.text,text:`${CSF}, ${A.short} Ground, ${clr.text}${L.progressive?' Progressive taxi, I will call your turns.':''}`,
+    onOk(){setRoute(route,L.cross==='cross');S.tfc=plan;S.hst=hst;S.phase='taxi';}});}
+function setRoute(route,crossCleared){S.route=route;if(crossCleared)for(const R of route.cross)S.cleared[R.id]='cross';
+  if(S.L.progressive){S.prompts=[];for(let i=1;i<route.edges.length;i++){const e1=route.edges[i-1],e2=route.edges[i],n=route.nodes[i],a=route.nodes[i-1],b=route.nodes[i+1];
+      const cr=(n.x-a.x)*(b.y-n.y)-(n.y-a.y)*(b.x-n.x),dot=(n.x-a.x)*(b.x-n.x)+(n.y-a.y)*(b.y-n.y);if(e2.name==='RAMP'||Math.abs(Math.atan2(cr,dot))<.5)continue;
+      S.prompts.push({x:n.x,y:n.y,r:55,txt:`${CSS_}, turn ${cr>0?'right':'left'} ${e2.name===e1.name?'to stay on':'on'} ${tw(e2.name)}.`});}
+    const h=destHold();if(h)S.prompts.push({x:h.x,y:h.y,r:42,txt:`${CSS_}, hold short of Runway ${route.dest.num} ahead. Contact Tower ${S.A.freq.twr} when ready.`});}}
+function destHold(){const r=S.route;if(!r||!r.dest)return null;return S.A.hold.find(h=>r.edges.includes(h.e)&&h.R===r.dest.R&&Math.hypot(h.x-r.dest.dn.x,h.y-r.dest.dn.y)<h.R.hold+45)||null;}
+function reqCross(h){S.fac='Ground';const n=S.rn[h.R.id];log('YOU',`Ground, ${CSS_}, holding short Runway ${n} at ${tw(h.e.name)}.`);
+  issue({kind:'taxi',exp:{rwy:null,route:[],hs:[],x:[n],flags:[]},body:`Cross Runway ${n}.`,text:`${CSS_}, cross Runway ${n}.`,onOk(){S.cleared[h.R.id]='cross';}});}
+function callTower(auto){const L=S.L,A=S.A,d=S.route.dest;S.fac='Tower';
+  if(auto!==true)log('YOU',`${A.short} Tower, ${CSF}, holding short Runway ${d.num}, ready for departure${L.ifr?', IFR':''}.`);
+  const w=`wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}, `;
+  if(L.tower==='LUAW')issue({kind:'taxi',first:true,exp:{rwy:d.num,route:[],hs:[],x:[],flags:['LUAW']},body:`Runway ${d.num}, line up and wait.`,text:`${CSF}, ${A.short} Tower, Runway ${d.num}, line up and wait.`,
+    onOk(){S.cleared[d.R.id]='dep';S.phase='lineup';S.ctoRead=false;}});
+  else{const fl=L.ifr?['RH','CTO']:['CTO'],b=`${L.ifr?'fly runway heading, ':''}Runway ${d.num}, cleared for takeoff.`;
+    issue({kind:'taxi',first:true,exp:{rwy:d.num,route:[],hs:[],x:[],flags:fl},body:b.charAt(0).toUpperCase()+b.slice(1),text:`${CSF}, ${A.short} Tower, ${w}${b}`,
+      onOk(){S.cleared[d.R.id]='dep';S.phase='lineup';S.ctoRead=true;}});}}
+function issueCTO(){const L=S.L,d=S.route.dest,fl=L.ifr?['RH','CTO']:['CTO'],b=`${L.ifr?'fly runway heading, ':''}Runway ${d.num}, cleared for takeoff.`;S.ctoIssued=true;
+  issue({kind:'taxi',exp:{rwy:d.num,route:[],hs:[],x:[],flags:fl},body:b.charAt(0).toUpperCase()+b.slice(1),text:`${CSS_}, wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}, ${b}`,onOk(){S.ctoRead=true;}});}
+function planHst(route,plan){const A=S.A,N=route.nodes,E=route.edges;let dist=0;
+  for(let i=1;i<N.length-1;i++){const n=N[i],e1=E[i-1];dist+=e1.len;if(dist<90||e1.name==='RAMP'||!e1.name||e1.len<40||A.rwyNodes.has(n.id)||A.R.some(R=>inZ(R,n))||(plan&&plan.X===n))continue;
+    const o=A.adj[n.id].find(e=>!e.rwy&&!E.includes(e)&&e.name&&e.name!=='RAMP'&&e.name!==e1.name&&!route.names.includes(e.name));if(!o)continue;
+    const a=N[i-1],ux=(n.x-a.x)/e1.len,uy=(n.y-a.y)/e1.len;return{X:n,name:o.name,e:e1,x:n.x-ux*16,y:n.y-uy*16,hdg:brg(ux,uy),state:'wait',t:0};}
+  return null;}
+function maybeQuiz(){if(S.quizDone||S.pending)return;const L=S.L,rel=angDiff(L.wind[0]*Math.PI/180,S.p.h),a=Math.abs(rel)*180/Math.PI;
+  if(!((a>20&&a<70)||(a>110&&a<160)))return;S.quizDone=true;const head=a<90,left=rel<0,side=left?'left':'right';
+  S.quiz={q:`Wind check. You are stopped, heading ${String(deg(S.p.h)).padStart(3,'0')}. Wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}. Where do the controls go?`,
+    opts:['Yoke left, elevator neutral','Yoke right, elevator neutral','Yoke left, elevator down','Yoke right, elevator down'],ans:head?(left?0:1):(left?3:2),
+    why:head?`Quartering headwind from the ${side}: turn the yoke into the wind (${side}), elevator neutral.`:`Quartering tailwind from the ${side}: turn the yoke away from the wind (${left?'right':'left'}) and hold the elevator down.`};renderPad();}
+function planTraffic(route){const A=S.A,N=route.nodes,E=route.edges;
+  for(let i=1;i<N.length-1;i++){const n=N[i],e1=E[i-1],e2=E[i];if(e2.name==='RAMP'||A.rwyNodes.has(n.id))continue;
+    const a=N[i-1],b=N[i+1],d1={x:(n.x-a.x)/e1.len,y:(n.y-a.y)/e1.len},u={x:(b.x-n.x)/e2.len,y:(b.y-n.y)/e2.len},cr=d1.x*u.y-d1.y*u.x;if(Math.abs(cr)<.5)continue;
+    let on=0;for(let j=i;j<E.length;j++){const q=N[j+1],p=N[j];if(((q.x-p.x)*u.x+(q.y-p.y)*u.y)/E[j].len<.95)break;on+=E[j].len;}
+    if(on<140)continue;
+    const th=A.E.find(e=>{if(e.rwy||e.name==='RAMP'||e===e2||(e.a!==n&&e.b!==n))return false;const o=e.a===n?e.b:e.a;return((o.x-n.x)*u.x+(o.y-n.y)*u.y)/e.len<-.95;});
+    if(!th)continue;const zin=s=>A.R.some(R=>inZ(R,{x:n.x+u.x*s,y:n.y+u.y*s}));
+    let bad=false;for(let q=0;q<=130;q+=10)if(zin(q))bad=true;if(bad)continue;
+    let far=Math.min(120,th.len-15);for(let q=0;q<=far;q+=5)if(zin(-q)){far=q-12;break;}
+    if(far<40)continue;
+    return{X:n,u,name:e2.name,side:cr>0?'right':'left',s:130,far,state:'wait',al:1};}
+  return null;}
+function traffic(dt){const T=S.tfc;if(!T)return;const p=S.p,dx=Math.hypot(p.x-T.X.x,p.y-T.X.y);
+  if(T.state==='wait'){if(S.phase==='taxi'&&dx<100)T.state='go';return;}
+  if(T.state==='go'||T.state==='pass'){T.s-=7*dt;const tx=T.X.x+T.u.x*T.s,ty=T.X.y+T.u.y*T.s;
+    if(T.state==='go'){if((dx<20&&T.s>-20)||Math.hypot(p.x-tx,p.y-ty)<13){T.state='fade';S.fac='Ground';ev('exec','Did not give way to the Cessna',-50);atc(`${CSS_}, you were to give way to the Cessna. Continue.`);}
+      else if(T.s<-20){T.state='pass';ev('good','Gave way to the Cessna',50);}}
+    if(T.state!=='fade'&&T.s<-T.far)T.state='fade';}
+  if(T.state==='fade'){T.al-=dt*1.5;if(T.al<=0)S.tfc=null;}}
+function nearHold(){const p=S.p,d=hv(p.h);let best=null;
+  for(const h of S.A.hold){const vx=h.x-p.x,vy=h.y-p.y,dist=Math.hypot(vx,vy);if(dist>34)continue;if(vx*h.dx+vy*h.dy<0)continue;if(d.x*h.dx+d.y*h.dy<.5)continue;if(!best||dist<best.dist)best={h,dist};}
+  return best;}
+function pttCtx(){if(!S||S.over||S.phase==='intro')return null;
+  if(S.pending)return{label:'Open scratchpad',act(){S.padHidden=false;renderPad();}};
+  if(S.flight){const f=S.f;if(S.phase==='fready')return{label:'\u{1F4FB} Check in with Approach',act(){log('YOU',`Approach, ${CSF}, level ${alt2(f.alt)}.`);S.phase='fly';atc(`${CSF}, Approach, radar contact. Altimeter 30.02.`);}};
+    if(f.chk)return{label:`\u{1F4FB} Check in with ${f.chk.name}`,act(){const q=f.chk;f.chk=null;f.tEst=null;S.fac=q.name;log('YOU',`${q.name}, ${CSF}, ${f.loc?'ILS Runway '+f.loc.rw:'level '+alt2(Math.round(f.alt/100)*100)}.`);ev('good','Checked in on the new frequency',25);if(q.after)q.after();else atc(`${CSF}, ${q.name}, roger.`);}};
+    return{label:'Monitoring '+S.fac,dis:true};}
+  if(S.ctaf)return ctafCtx();
+  if(S.phase==='cd')return{label:'\u{1F4FB} Call Clearance Delivery · ready to copy',act:callCD};
+  if(S.phase==='rollout')return{label:'Exit the runway and cross the hold line completely',dis:true};
+  if(S.phase==='clear')return S.p.v>1?{label:'Stop, then call Ground',dis:true}:{label:`\u{1F4FB} Call Ground · clear of Runway ${S.L.arr.land}`,act:callGroundArr};
+  if(S.phase==='ready')return{label:S.L.progressive?'\u{1F4FB} Call Ground · request progressive taxi':'\u{1F4FB} Call Ground · ready to taxi',act:callGround};
+  if(S.phase==='taxi'){const nh=nearHold();
+    if(nh&&S.route&&!S.cleared[nh.h.R.id]){const R=nh.h.R,dd=S.route.dest,isDest=dd&&R===dd.R&&Math.hypot(nh.h.x-dd.dn.x,nh.h.y-dd.dn.y)<R.hold+45;
+      if(S.p.v>1)return{label:'Stop short of the hold line, then call',dis:true};
+      return isDest?{label:`\u{1F4FB} Call Tower · ready at Runway ${S.route.dest.num}`,act(){if(S.L.handoff==='monitor'&&S.handed)ev('exec','You were told to monitor Tower: wait for them to call you',-25);callTower();}}:{label:`\u{1F4FB} Call Ground · holding short Runway ${S.rn[R.id]}`,act(){reqCross(nh.h);}};}
+    return{label:'Monitoring Ground '+S.A.freq.gnd,dis:true};}
+  if(S.phase==='lineup')return{label:'Monitoring Tower '+S.A.freq.twr,dis:true};
+  return null;}
+
+/* ---------- simulation ---------- */
+function inApron(p,m){return S.A.aprons.some(pg=>pip(pg,p));}
+function onPave(p){if(inApron(p,2))return true;for(const a of S.A.arcs)if(Math.hypot(p.x-a.n.x,p.y-a.n.y)<a.t+6&&Math.abs(Math.hypot(p.x-a.cx,p.y-a.cy)-a.R)<TW+2.5)return true;for(const e of S.A.E)if(segDist(p,e.a,e.b).d<(e.rwy?e.rwy.hw:TW)+2.5)return true;return false;}
+function nearestEdge(p,f){let best=null;for(const e of S.A.E){if(f&&!f(e))continue;const s=segDist(p,e.a,e.b);if(!best||s.d<best.d)best={e,d:s.d,x:s.x,y:s.y,t:s.t};}return best;}
+function distRoute(p){let m=1e9;for(const e of S.route.edges)m=Math.min(m,segDist(p,e.a,e.b).d);return m;}
+function step(dt){if(S.flight){stepF(dt);return;}const p=S.p;S.t+=dt;
+  let acc=-(0.25+0.012*p.v);if(inp.pwr&&!S.autoBrake)acc+=2.2;if(inp.brk||S.autoBrake)acc-=5;
+  p.v=Math.max(0,Math.min(15,p.v+acc*dt));if(S.autoBrake&&p.v===0)S.autoBrake=false;
+  let tg=(inp.right?1:0)-(inp.left?1:0);if(!tg&&store.d.tilt)tg=tiltV;S.st+=(tg-S.st)*Math.min(1,dt*7);p.h+=S.st*Math.min(.9,p.v/8)*dt;
+  const d=hv(p.h);p.x+=d.x*p.v*dt;p.y+=d.y*p.v*dt;traffic(dt);if(!S.over)monitors();}
+function monitors(){const p=S.p,A=S.A,d=hv(p.h),nose={x:p.x+d.x*3.7,y:p.y+d.y*3.7},tail={x:p.x-d.x*3.7,y:p.y-d.y*3.7};
+  if(!onPave(p)){const ne=nearestEdge(p);p.x=ne.x;p.y=ne.y;p.v=0;const eh=brg(ne.e.b.x-ne.e.a.x,ne.e.b.y-ne.e.a.y);p.h=Math.abs(angDiff(p.h,eh))<Math.PI/2?eh:eh+Math.PI;
+    ev('exec','Left the pavement: repositioned on the centerline',-25);return;}
+  for(const R of A.R){const inside=inZ(R,nose)||inZ(R,p)||inZ(R,tail),was=S.inZ[R.id];
+    if(inside&&!S.cleared[R.id]){if(S.phase==='rollout'&&S.landR&&segDist(p,S.landR.a,S.landR.b).d<S.landR.hw){S.inZ[R.id]=inside;continue;}incursion(R);return;}
+    if(was&&!inside&&S.cleared[R.id]==='cross'){delete S.cleared[R.id];ev('good',`Crossed Runway ${S.rn[R.id]} with a clearance`,25);}
+    if(was&&!inside&&S.cleared[R.id]==='land'){delete S.cleared[R.id];clearOfRunway(R);}
+    S.inZ[R.id]=inside;}
+  if(p.v>12.9&&!S.warnSpd&&S.phase==='taxi'){S.warnSpd=true;ev('exec','Taxi speed above 25 kt: slow down for turns and hold lines',0);}
+  if(p.v<1){const nh=nearHold();if(nh&&nh.dist<30&&!S.cleared[nh.h.R.id]){const k=nh.h.x+','+nh.h.y;if(!S.held.has(k)){S.held.add(k);ev('good',`Held short of Runway ${holdSign(nh.h)}`,50);maybeQuiz();}}}
+  const H=S.hst;if(H&&H.state!=='done'&&S.phase==='taxi'){const dH=Math.hypot(p.x-H.X.x,p.y-H.X.y);
+    if(dH<11){H.state='done';S.fac='Ground';ev('exec',`Did not hold short of ${tw(H.name)}`,-50);atc(`${CSS_}, you were to hold short of ${tw(H.name)}. Continue.`);}
+    else if(H.state==='wait'){if(p.v<.5&&dH<75&&segDist(p,H.e.a,H.e.b).d<7){H.state='held';H.t=S.t;ev('good',`Held short of ${tw(H.name)}`,50);}}
+    else if(S.t-H.t>3&&!S.pending){H.state='done';S.fac='Ground';atc(`${CSS_}, continue via ${tw(H.e.name)}.`);}}
+  if(S.L.handoff&&!S.ctaf&&S.phase==='taxi'&&S.route&&S.route.dest&&!S.pending){const hd=destHold(),dd=S.route.dest;
+    if(!S.handed&&hd&&Math.hypot(p.x-hd.x,p.y-hd.y)<110){S.handed=true;S.fac='Ground';atc(`${CSS_}, ${S.L.handoff} Tower ${A.freq.twr}.`);log('YOU',`${S.L.handoff==='monitor'?'Monitor':'Contact'} Tower, ${CSS_}.`);}
+    if(S.handed&&S.L.handoff==='monitor'&&p.v<.5&&!S.cleared[dd.R.id]&&!S.quiz){const nh=nearHold();if(nh&&nh.h.R===dd.R&&Math.hypot(nh.h.x-dd.dn.x,nh.h.y-dd.dn.y)<dd.R.hold+45){if(!S.monT)S.monT=S.t;else if(S.t-S.monT>3){callTower(true);return;}}}}
+  if(S.phase==='taxi'&&S.route){
+    if(!S.pending){
+      if(S.prompts){const q=S.prompts.find(q=>!q.done);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<q.r){q.done=true;atc(q.txt);}}
+      const am=S.L.amend;if(am&&!S.amended){const n=A.N[am.node],e=S.route.edges[S.route.nodes.indexOf(n)];
+        if(e){const s=segDist(p,e.a,e.b),far=Math.hypot(p.x-n.x,p.y-n.y);if(s.d<6&&far>am.after&&far<e.len-90){amend(e,n);return;}}}
+      if(!S.ctaf&&!inApron(p,0)){const ne=nearestEdge(p);if(!ne.e.rwy&&ne.e.name!=='RAMP'&&ne.d<9&&distRoute(p)>13){wrongTurn(ne.e);return;}}
+    }
+    if(distRoute(p)<4)S.lastGood={x:p.x,y:p.y,h:p.h};
+    const pk=S.route.park;if(pk&&p.v<.5&&Math.hypot(p.x-pk.x,p.y-pk.y)<12){ev('good','Parked on the ramp',0);finish(true);return;}
+  }
+  if(S.phase==='taxiin'&&p.v<.5&&inApron(p,0)){ev('good','Parked on the ramp',0);finish(true);return;}
+  if(S.phase==='lineup'){const en=S.route.dest,R=en.R,s=segDist(p,R.a,R.b);
+    if(s.d<8){const df=Math.abs(angDiff(p.h,en.hdg));
+      if(df<.17){if(S.ctoRead){ev('good',`Heading ${String(deg(p.h)).padStart(3,'0')} checks with Runway ${en.num}`,0);finish(true);return;}if(!S.ctoIssued&&!S.pending&&p.v<.4)issueCTO();}
+      else if(df>2.8&&!S.wrongDir&&p.v<2){S.wrongDir=true;S.fac='Tower';if(!S.ctaf)atc(`${CSS_}, verify heading. You are cleared onto Runway ${en.num}, not Runway ${R.ends.find(q=>q!==en).num}.`);ev('exec','Lined up facing the wrong way',-50);}}}
+}
+function prefixRoute(e,behind,path,dest){const r=mkRoute(S.A,path,dest);r.nodes=[behind,...path.nodes];r.edges=[e,...path.edges];if(e.name!=='RAMP'&&e.name&&r.names[0]!==e.name)r.names.unshift(e.name);return r;}
+function amend(e,n){S.amended=true;S.fac='Ground';const A=S.A,am=S.L.amend,dest=endByNum(A,am.dest),ahead=e.a===n?e.b:e.a;
+  const path=findPath(A,ahead,dest.dn,am.via);if(!path)return;const route=prefixRoute(e,n,path,dest),clr=taxiClr(route,'hold');
+  issue({kind:'taxi',exp:clr.exp,body:clr.text,text:`${CSS_}, change of plans. ${clr.text}`,onOk(){S.prompts=null;setRoute(route,false);}});}
+function wrongTurn(e){const p=S.p,d=hv(p.h),A=S.A,dest=S.route.dest,park=S.route.park,tn=dest?dest.dn:park;S.fac='Ground';
+  const fa=(e.a.x-p.x)*d.x+(e.a.y-p.y)*d.y,fb=(e.b.x-p.x)*d.x+(e.b.y-p.y)*d.y;let ahead=fb>fa?e.b:e.a,behind=ahead===e.a?e.b:e.a,pre='';
+  let path=A.endNodes.has(ahead.id)||A.rwyNodes.has(ahead.id)?null:findPath(A,ahead,tn,null,e);
+  if(!path){path=findPath(A,behind,tn,null,null);pre='When able, make a 180. ';const t=ahead;ahead=behind;behind=t;}
+  ev('exec',A.closed&&e.name===A.closed?`Entered closed Taxiway ${tw(e.name)}`:`Off the cleared route (now on ${tw(e.name)||e.name})`,-50);
+  if(!path){if(S.lastGood){p.x=S.lastGood.x;p.y=S.lastGood.y;p.h=S.lastGood.h;p.v=0;}return;}
+  const route=prefixRoute(e,behind,path,dest);route.park=park;const clr=taxiClr(route,'hold');S.route=route;S.prompts=null;
+  issue({kind:'taxi',exp:clr.exp,body:pre+clr.text,text:`${CSS_}, hold position. ${A.closed&&e.name===A.closed?`Taxiway ${tw(e.name)} is closed.`:`You are on ${tw(e.name)||e.name}, off your cleared route.`} ${pre}${clr.text}`,onOk(){}});}
+function incursion(R){if(S.ctaf){S.cleared[R.id]='cross';ev('exec',`Entered Runway ${S.rn[R.id]} without stopping to look and announce`,-50);return;}S.p.v=0;S.fac='Tower';S.incur=R;ev('exec',`Entered the Runway ${R.id} safety area without a clearance`,0);
+  atc(`${CSS_}, possible pilot deviation, advise when ready to copy a phone number.`);finish(false);}
+function finish(ok){S.over=true;S.ok=ok;S.pending=null;renderPad();if(ok){S.pts+=200;S.events.push({kind:'good',txt:'Level complete',pts:200});}
+  S.pts=Math.max(0,S.pts);store.d.total+=S.pts;store.d.log=(store.d.log||[]).concat([{t:Date.now(),n:S.L.name,ok:ok?1:0,p:S.pts,c:(!S.stats.again&&!S.stats.shown)?1:0,r:S.stats.tries?0:1,x:S.stats.exec?0:1}]).slice(-200);if(ok&&S.i>=0){store.d.done[S.i]=true;store.d.best[S.i]=Math.max(store.d.best[S.i]||0,S.pts);}store.save();
+  const me=S;setTimeout(()=>{if(S===me)showDebrief();},ok?700:1600);}
+
+/* ---------- pad UI ---------- */
+function renderPad(){const pad=$('pad'),drv=$('drive'),P=S&&S.pending;
+  if(S&&S.quiz&&!S.over&&!P){pad.hidden=false;drv.hidden=true;pad.innerHTML=`<div class="notes" style="font:600 13.5px system-ui,sans-serif">${esc(S.quiz.q)}</div><div class="opts">${S.quiz.opts.map((o,i)=>`<button data-q="${i}">${o}</button>`).join('')}</div><div class="leg">Tricycle-gear rule of thumb. No penalty for a miss.</div>`;return;}
+  if(!P||S.padHidden||S.over){pad.hidden=true;drv.hidden=false;return;}
+  pad.hidden=false;drv.hidden=true;let h='';
+  if(P.kind==='taxi'){
+    h+=`<div class="notes">${P.notes.length?P.notes.map(t=>`<span>${t}</span>`).join(''):'<em>Copy the clearance here, then read it back.</em>'}</div>`;
+    const toks=[...P.toks,'HS','X','GW','LUAW','CTO','RH','\u232B'];
+    h+='<div class="toks">'+toks.map(t=>`<button data-t="${t}">${t}</button>`).join('')+'</div>';
+    if(P.pause)h+='<div class="leg">Paused while you copy. On a real rollout you read this back from memory.</div>';
+    h+='<div class="leg">HS hold short · X cross · GW give way · LUAW line up and wait · CTO cleared for takeoff · RH runway heading</div>';
+  }else{
+    const FF_=P.fields||FLD;h+='<div class="flds">'+FF_.map(([k,l],i)=>`<button data-f="${i}" class="${i===P.af?'on':''}${k==='R'?' wide':''}">${k==='E'?'':k+' · '}${l}<b>${esc(k==='A'||k==='E'?alt(P.vals[k]):P.vals[k]||'')}</b></button>`).join('')+'</div>';
+    const f=FF_[P.af];
+    if(f[2]==='c')h+='<div class="opts">'+(f[3]||P.exp[f[0]+'opts']).map((o,i)=>`<button data-o="${i}">${esc(o)}</button>`).join('')+'</div>';
+    else h+='<div class="keys">'+['1','2','3','4','5','6','7','8','9','0','.','\u232B'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'</div>';
+  }
+  if(S.hint)h+=`<div class="hint">${esc(S.hint)}</div>`;
+  h+=`<div class="acts"><button data-a="drive">\u25C2 Controls</button><button data-a="again">Say again</button>${P.shown?'':'<button data-a="show">Show text</button>'}<button data-a="rb" class="pri">READ BACK</button></div>`;
+  pad.innerHTML=h;}
+$('pad').addEventListener('click',ev_=>{const b=ev_.target.closest('button');if(!b||!S)return;
+  if(b.dataset.q!==undefined&&S.quiz){const Q=S.quiz;S.quiz=null;if(+b.dataset.q===Q.ans)ev('good','Wind check correct',25);else ev('quiz','Wind check missed',0);log('SYS',Q.why);renderPad();return;}
+  if(!S.pending)return;const P=S.pending,d=b.dataset;
+  if(d.t){if(d.t==='\u232B')P.notes.pop();else if(P.notes.length<26)P.notes.push(d.t);}
+  else if(d.f){P.af=+d.f;}
+  else if(d.o){const F_=P.fields||FLD,f=F_[P.af],k=f[0],v=(f[3]||P.exp[k+'opts'])[+d.o];P.vals[k]=v==='none'?'':v;if(P.af<F_.length-1)P.af++;}
+  else if(d.k){const k=(P.fields||FLD)[P.af][0];let v=P.vals[k]||'';if(d.k==='\u232B')v=v.slice(0,-1);else if(v.length<7)v+=d.k;P.vals[k]=v;}
+  else if(d.a==='drive'){S.padHidden=true;}
+  else if(d.a==='again'){sayAgain();}
+  else if(d.a==='show'){showText();return;}
+  else if(d.a==='rb'){readBack();return;}
+  renderPad();});
+
+/* ---------- overlays ---------- */
+const ovOpen=()=>!$('ov').hidden;
+function ov(html){const o=$('ov');o.innerHTML=html;o.hidden=false;o.scrollTop=0;}
+function closeOv(){$('ov').hidden=true;}
+function atisText(){const L=S.L,A=S.A;if(S.ctaf)return `Automated weather. Wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}. Visibility 10. Sky clear. Altimeter 30.02. No tower. CTAF ${A.freq.ctaf}. The wind favours Runway ${L.dest}.`;return `${A.name} information ${tw(S.info)||S.info}. Wind ${String(L.wind[0]).padStart(3,'0')} at ${L.wind[1]}. Visibility ${L.lowvis?'one half mile, fog':'10'}. ${L.lowvis?'Ceiling 300 overcast':L.night?'Sky clear, night':'Sky clear'}. Altimeter 30.02. Landing and departing Runway ${L.dest}.${L.closed?' Taxiway '+tw(L.closed)+' closed.':''} Advise on initial contact you have ${tw(S.info)||S.info}.`;}
+function showIntro(){const L=S.L;
+  ov(`<div class="card"><h2>${S.i>=0?S.i+1+'. ':''}${esc(L.name)} <span class="tag${L.ifr?' i':''}">${L.ifr?'IFR':'VFR'}</span></h2><p>${esc(L.desc)}</p>
+  <div class="atis"><b>${S.ctaf?'AWOS':'ATIS'}</b> · ${esc(atisText())}</div>
+  ${S.ctaf?`<ul><li>No tower and no clearances: every call is yours to make.</li><li>Stop at each runway hold line, look both ways, then announce before you enter or cross.</li><li>Taxiway names are not in the source data, so navigate by the diagram.</li></ul>`:''}<ul${S.ctaf?' hidden':''}><li>Guide line: <b>${L.guide?'on':'off'}</b></li><li>Own-ship on the diagram: <b>${L.ownship?'on':'off'}</b></li><li>Radio text: <b>${L.audio?'hidden (copy by ear)':'shown'}</b></li><li>Scratchpad: <b>${L.auto?'copied for you':'you copy'}</b></li></ul>
+  <p class="sub">Say your calls and readbacks out loud as you make them. No timer. Take as long as you like.</p>
+  <div class="rowb"><button class="pri" data-a="go">Start</button><button data-a="menu">Levels</button></div></div>`);}
+function progHtml(){const lg=store.d.log||[];if(!lg.length)return '<p class="sub">No runs logged yet. Each finished run records whether the copy, the readback and the execution were clean.</p>';
+  const pc=(a,k)=>a.length?Math.round(100*a.filter(r=>r[k]).length/a.length)+'%':'–',row=(lab,a)=>`<div class="chain"><div><b>${lab}</b>${a.length} run${a.length===1?'':'s'}</div><div><b>Copy</b>${pc(a,'c')} clean</div><div><b>Readback</b>${pc(a,'r')} clean</div><div><b>Execution</b>${pc(a,'x')} clean</div></div>`;
+  const l10=lg.slice(-10),rt=k=>l10.filter(r=>r[k]).length/l10.length,wk=[['c','copying (needing say again or the text)','the readback drill with practice radio text hidden'],['r','the readback itself','the readback drill'],['x','execution on the airport or in the air','random practice at Time 1×']].sort((a,b)=>rt(a[0])-rt(b[0]))[0];
+  const tip=l10.length<3?'':rt(wk[0])===1?'<p class="sub">All three links were clean over your last runs. Try hiding the radio text or a larger airport.</p>':`<p class="sub">Over your last ${l10.length} runs the link that slips most is ${wk[1]}. Suggested next: ${wk[2]}.</p>`;
+  return row('Last 10',lg.slice(-10))+row('All',lg)+tip+'<ul class="evs">'+lg.slice(-6).reverse().map(r=>`<li class="${r.ok?'good':'bad'}"><span>${new Date(r.t).toLocaleDateString()} · ${esc(r.n)}${r.ok?'':' · deviation'}</span><span class="p">${r.p}</span></li>`).join('')+'</ul>';}
+const sgn=(c,bg,fg,txt,bd)=>{c.fillStyle=bg;c.fillRect(50,20,120,70);if(bd){c.strokeStyle=fg;c.lineWidth=3;c.strokeRect(55,25,110,60);}c.fillStyle=fg;c.font='bold 38px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,110,57);};
+const pvm=c=>{c.fillStyle='#6f7479';c.fillRect(0,0,220,110);c.strokeStyle='#f2c81e';c.lineWidth=4;c.setLineDash([]);};
+const hl=(c,y)=>{c.beginPath();c.moveTo(20,y);c.lineTo(200,y);c.stroke();};
+const CARDS=[
+ {n:'Runway holding position sign',w:'Red with white characters. Hold here unless cleared onto or across Runway 9/27. The Runway 9 threshold is to your left.',d(c){sgn(c,'#c1121f','#fff','9-27');}},
+ {n:'Taxiway location sign',w:'Black with a yellow letter and border. It tells you which taxiway you are on: Alpha.',d(c){sgn(c,'#0c0c0c','#f2c81e','A',1);}},
+ {n:'Taxiway direction sign',w:'Yellow with a black letter and arrow. Taxiway Bravo is in the direction of the arrow.',d(c){sgn(c,'#f2c81e','#0c0c0c','B \u2192');}},
+ {n:'Runway location sign',w:'Black with yellow numbers and border. You are on Runway 27.',d(c){sgn(c,'#0c0c0c','#f2c81e','27',1);}},
+ {n:'Runway distance remaining sign',w:'Black with a white number: thousands of feet of runway remaining, here 3,000.',d(c){sgn(c,'#0c0c0c','#fff','3');}},
+ {n:'ILS critical area holding position sign',w:'Red with white ILS. Hold here when told to hold short of the ILS critical area.',d(c){sgn(c,'#c1121f','#fff','ILS');}},
+ {n:'No entry sign',w:'Red with a white circle and bar. Aircraft may not enter.',d(c){sgn(c,'#c1121f','#fff','');c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(110,55,26,0,7);c.stroke();c.fillStyle='#fff';c.fillRect(92,50,36,10);}},
+ {n:'Runway boundary sign',w:'Yellow with a black picture of the hold marking. It faces the runway: once you are past it when exiting, you are clear of the runway.',d(c){sgn(c,'#f2c81e','#0c0c0c','');c.strokeStyle='#0c0c0c';c.lineWidth=4;c.setLineDash([]);for(const y of[38,48]){c.beginPath();c.moveTo(70,y);c.lineTo(150,y);c.stroke();}c.setLineDash([12,8]);for(const y of[62,72]){c.beginPath();c.moveTo(70,y);c.lineTo(150,y);c.stroke();}c.setLineDash([]);}},
+ {n:'Runway holding position marking',w:'Four yellow lines, two solid and two dashed. Stop on the solid side; the dashed side is the runway side.',d(c){pvm(c);hl(c,36);hl(c,48);c.setLineDash([12,10]);hl(c,62);hl(c,74);c.setLineDash([]);}},
+ {n:'ILS critical area holding position marking',w:'A yellow ladder across the taxiway. Hold here when told to hold short of the ILS critical area.',d(c){pvm(c);hl(c,40);hl(c,70);for(let x=30;x<=190;x+=20){c.beginPath();c.moveTo(x,40);c.lineTo(x,70);c.stroke();}}},
+ {n:'Taxiway holding position marking',w:'A single dashed yellow line across the taxiway. Hold here when told to hold short of an intersecting taxiway.',d(c){pvm(c);c.setLineDash([12,10]);hl(c,55);c.setLineDash([]);}},
+ {n:'Closed runway or taxiway marking',w:'A yellow X on the pavement. The surface is closed.',d(c){pvm(c);c.lineWidth=9;c.beginPath();c.moveTo(75,20);c.lineTo(145,90);c.moveTo(145,20);c.lineTo(75,90);c.stroke();}}
+];
+let QZ=null,DR=null;
+function startDrill(){DR={i:0,total:8,pts:0,clean:0,again:0,tries:0};drillNext();}
+function drillNext(){const D=DR;if(!D)return;
+  if(D.i>=D.total){DR=null;if(S)S.over=true;renderPad();store.d.total+=D.pts;store.d.log=(store.d.log||[]).concat([{t:Date.now(),n:'Readback drill',ok:1,p:D.pts,c:D.again?0:1,r:D.tries?0:1,x:1}]).slice(-200);store.save();
+    ov(`<div class="card"><h2>Readback drill</h2><p>${D.total} clearances: <b>${D.clean}</b> copied and read back first time, <b>${D.tries}</b> correction${D.tries===1?'':'s'}, <b>${D.again}</b> say-again or text shown.</p><p>Points: <span class="big">${D.pts}</span></p><p class="sub">Say each readback out loud as you tap it. The goal is a first-time readback at normal speed, by ear.</p><div class="rowb"><button class="pri" data-a="drill">Another drill</button><button data-a="menu">Menu</button></div></div>`);return;}
+  D.i++;const r=Math.random(),kind=r<.45?'dep':r<.6?'arr':r<.75?'ifr':'vec';
+  if(kind==='vec'){startFlight(-1,{flight:true,name:'Readback drill',desc:'',n:99,combo:true,audio:!!store.d.pAudio&&canSpeak()});closeOv();S.phase='fly';S.f.n=2;(Math.random()<.3?fPtac:fInstr)();}
+  else{let L;do{L=mkPractice(kind);}while(AP[L.ap].ctaf||L.flight);startLevel(L);begin();if(kind==='ifr')callCD();else if(kind==='dep')callGround();}
+  $('lvl').textContent=`Readback drill · ${D.i} of ${D.total}`;}
+function drillAdvance(){const D=DR,me=S;D.pts+=Math.max(0,S.pts);D.again+=S.stats.again+S.stats.shown;D.tries+=S.stats.tries;if(!S.stats.tries&&!S.stats.again&&!S.stats.shown)D.clean++;setTimeout(()=>{if(DR===D&&S===me)drillNext();},1400);}
+function startQuiz(){const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);QZ={order:sh(CARDS.map((_,i)=>i)).slice(0,8),i:0,score:0,sh};nextCard();}
+function nextCard(){const Q=QZ;if(Q.i>=Q.order.length){store.d.total+=Q.score*10;store.save();ov(`<div class="card"><h2>Sign and marking quiz</h2><p>You got <span class="big">${Q.score}</span> of ${Q.order.length}. ${Q.score*10} points added.</p><p class="sub">Signs and markings follow AIM Chapter 2, Section 3. Check the current edition.</p><div class="rowb"><button class="pri" data-a="quiz">Another round</button><button data-a="menu">Menu</button></div></div>`);return;}
+  const card=CARDS[Q.order[Q.i]];Q.card=card;Q.opts=Q.sh([card.n].concat(Q.sh(CARDS.filter(k=>k!==card).map(k=>k.n)).slice(0,3)));Q.done=false;
+  ov(`<div class="card"><h2>What is this? <span class="sub">${Q.i+1} of ${Q.order.length}</span></h2><canvas id="qzc" width="440" height="220" style="width:220px;height:110px;display:block;margin:12px auto;border-radius:6px;background:#3f6b3a"></canvas><div id="qzo">${Q.opts.map((o,i)=>`<button class="lv" data-qz="${i}">${o}</button>`).join('')}</div><div id="qzr"></div></div>`);
+  const c=$('qzc').getContext('2d');c.setTransform(2,0,0,2,0,0);card.d(c);}
+function showMenu(){const d=store.d;
+  ov(`<div class="card"><h1>TAXI</h1><p class="sub">Surface operations trainer · build ${BUILD_ID} · ${BUILD_UTC}</p>
+  <p>Total points: <span class="big">${d.total}</span></p>
+  <h3>Levels</h3>${LEVELS.map((L,i)=>`<button class="lv${d.done[i]?' done':''}" data-l="${i}"><span class="n">${d.done[i]?'\u2713':i+1}</span><span class="t">${esc(L.name)} <span class="tag${L.ifr||L.gen==='ifr'?' i':''}">${L.ifr||L.gen==='ifr'?'IFR':'VFR'}</span><small>${L.flight?'In flight · Approach control':AP[L.ap].name}${L.arr||L.gen==='arr'?' · arrival':''}${L.gen?' · real layout'+(AP[L.ap].ctaf?', non-towered':''):''}${L.audio&&L.flight?' · by ear':''}${L.night?' · night':''}${L.lowvis?' · fog':''}</small></span><span class="b">${d.best[i]?'best '+d.best[i]:''}</span></button>`).join('')}
+  <h3>Practice (random)</h3><div class="rowb"><button data-p="dep">Departure</button><button data-p="arr">Arrival</button><button data-p="ifr">IFR departure</button></div>
+  <div class="rowb"><button data-a="paud">Practice radio text: ${d.pAudio?'hidden (by ear)':'shown'}</button></div>
+  <p class="sub">A random airport, runway, start, route and wind each time, often with traffic to give way to. Points count toward your total.</p>
+  <div class="rowb"><button data-a="drill">Readback drill (8 clearances, no taxiing)</button></div>
+  <div class="rowb"><button data-a="quiz">Sign and marking quiz</button></div>
+  <h3>Your progress</h3>${progHtml()}
+  <h3>How it works</h3><ul><li><b>Call</b> with the green radio button. It changes with where you are.</li><li><b>Copy</b> the clearance on the scratchpad in shorthand, then <b>read back</b>.</li><li><b>Taxi</b> the route. Steer with &#9664; &#9654;, POWER and BRAKE (or arrow keys and space).</li><li>Stop before every runway holding position line unless you have been cleared to cross or enter.</li><li>Tap the diagram to enlarge it.</li></ul>
+  <h3>Settings</h3><div class="rowb"><button data-a="snd">Sound and speech: ${d.sound?'on':'off'}</button><button data-a="reset">Reset progress</button></div>
+  <div class="rowb"><button data-a="tilt">Tilt steering: ${d.tilt?'on':'off'}${d.tilt&&!tiltSeen?' (no sensor data yet)':''}</button></div>
+  <p class="sub">Tilt the phone left or right to steer, leaving your thumbs for power and brake. It needs a normal browser tab, such as the GitHub Pages copy; the motion sensor is blocked inside the Claude preview.</p>
+  <p class="sub">With sound off, radio text is always shown and there is no penalty for it.</p>
+  <h3>What is modelled</h3><ul><li>Runway holding position markings and red runway signs, single-number signs at runway ends</li><li>Curved taxiway centerlines with pavement fillets, and lead-on lines onto runways</li><li>Enhanced taxiway centerlines before hold lines, taxiway location and direction signs</li><li>Runway centerline, threshold, designation and side stripe markings</li><li>Night: blue taxiway edge lights, white runway edge lights, runway guard lights</li><li>Taxi clearances, hold short and crossing clearances, line up and wait, takeoff clearance, IFR clearance copy, runway exit and taxi-in, give way to traffic, hold short of a taxiway, monitor or contact Tower</li></ul>
+  <h3>Build queue</h3><ul><li>Done: 3 fictional airports, 18 levels, departures and arrivals</li><li>Done: real layouts KMQJ (non-towered) and KIND (towered)</li><li>Done: hold short of a taxiway, monitor versus contact, wind-control check, runway heading check</li><li>Done: give-way traffic, exit readback, random practice</li><li>Done: closed taxiways, sign and marking quiz, progress log</li><li>Next: intersection departures, back-taxi, ILS critical area holds</li><li>Next: KORD and a large international airport, VFR departure instructions, saying unable</li><li>Done: flight mode, first slice (vectors and altitudes, profile view)</li><li>Done in flight: frequency changes, and an ILS approach clearance you intercept</li><li>Done: readback drill (radio reps without taxiing) and a weakest-link suggestion</li><li>Done: tilt steering option (untested on a device)</li><li>Next in flight: speed control, holds, descent on the glideslope, gate-to-departure</li><li>Next: light gun signals</li><li>Next: ILS critical area holds, real FAA diagrams</li><li>Later: flight mode (vectors, altitudes, approach clearances)</li></ul>
+  <p class="sub">The KMQJ and KIND layouts are real, from OpenStreetMap contributors (ODbL), simplified. Their hold lines are generated at a fixed distance, taxi routes are the shortest path and not ATC's preferred routing, and KIND frequencies are left out. KMQJ has no taxiway names in the source data; its CTAF is from the FAA record effective 24 Dec 2026. The other three airports, their frequencies, fixes and phone numbers are fictional and not to scale. Training aid only, not for navigation. Readback items follow AIM 4-3-18; signs and markings follow AIM Chapter 2, Section 3. Check current FAA publications.</p>
+  ${S&&!S.over&&S.phase!=='intro'?'<div class="rowb"><button data-a="resume">Back to the airplane</button></div>':''}</div>`);}
+function showDebrief(){const st=S.stats,copyOk=!st.again&&!st.shown,rbOk=!st.tries,exOk=!st.exec;
+  ov(`<div class="card"><h2>${S.ok?'Level complete':'Pilot deviation'}</h2>
+  ${S.ok?'':`<p>Tower gave you a number to call: <b>555-0142</b> (fictional). You entered the Runway ${S.incur.id} safety area without a clearance. A taxi clearance to a runway never includes permission to cross or enter one. Each runway needs its own clearance.</p>`}
+  <p>This run: <span class="big">${S.pts}</span> &nbsp;<span class="sub">total ${store.d.total}</span></p>
+  <div class="chain"><div class="${copyOk?'ok':'no'}"><b>Copy</b>${copyOk?'First time':`${st.again} say again, ${st.shown} text shown`}</div><div class="${rbOk?'ok':'no'}"><b>Readback</b>${rbOk?'All correct':`${st.tries} corrected`}</div><div class="${exOk?'ok':'no'}"><b>Execution</b>${exOk?'Clean':`${st.exec} event${st.exec>1?'s':''}`}</div></div>
+  <ul class="evs">${S.events.map(e=>`<li class="${e.kind==='good'?'good':'bad'}"><span>${esc(e.txt)}</span><span class="p">${e.pts?(e.pts>0?'+':'')+e.pts:''}</span></li>`).join('')}</ul>
+  <div class="rowb"><button data-a="retry">${S.i>=0?'Fly it again':'Another one'}</button>${S.ok&&S.i>=0&&S.i<LEVELS.length-1?'<button class="pri" data-a="next">Next level</button>':''}<button data-a="menu">Levels</button></div></div>`);}
+$('ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.l!==undefined||d.p||d.a==='retry'||d.a==='next'||d.a==='quiz')DR=null;
+  if(d.l!==undefined){startLevel(+d.l);}
+  else if(d.a==='go'){begin();try{if('speechSynthesis' in window)speechSynthesis.getVoices();}catch(x){}}
+  else if(d.a==='menu'){showMenu();}
+  else if(d.a==='quiz'){startQuiz();}
+  else if(d.a==='drill'){startDrill();}
+  else if(d.a==='tilt'){store.d.tilt=!store.d.tilt;store.save();try{if(store.d.tilt&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(x){}showMenu();}
+  else if(d.a==='qznext'){QZ.i++;nextCard();}
+  else if(d.qz!==undefined&&QZ&&!QZ.done){QZ.done=true;const ok=QZ.opts[+d.qz]===QZ.card.n;if(ok)QZ.score++;$('qzo').querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(QZ.opts[i]===QZ.card.n)x.classList.add('done');});$('qzr').innerHTML=`<p><b>${ok?'Correct.':'Not quite: '+esc(QZ.card.n)+'.'}</b> ${esc(QZ.card.w)}</p><div class="rowb"><button class="pri" data-a="qznext">Next</button></div>`;}
+  else if(d.a==='resume'){closeOv();}
+  else if(d.a==='retry'){startLevel(S.i>=0?S.i:mkPractice(S.L.kind));}
+  else if(d.p){startLevel(mkPractice(d.p));}
+  else if(d.a==='paud'){store.d.pAudio=!store.d.pAudio;store.save();showMenu();}
+  else if(d.a==='next'){startLevel(S.i+1);}
+  else if(d.a==='snd'){store.d.sound=!store.d.sound;store.save();try{if(!store.d.sound&&'speechSynthesis' in window)speechSynthesis.cancel();}catch(x){}showMenu();}
+  else if(d.a==='reset'){if(b.dataset.sure){store.d.total=0;store.d.best={};store.d.done={};store.d.log=[];store.save();showMenu();}else{b.dataset.sure='1';b.textContent='Tap again to reset';}}});
+
+/* ---------- rendering ---------- */
+const dpr=Math.min(2,window.devicePixelRatio||1);
+function line(c,x1,y1,x2,y2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+function panel(c,x,y,w,h,bg,fg,txt,border){c.fillStyle=bg;c.fillRect(x,y,w,h);if(border){c.strokeStyle=border;c.lineWidth=.35;c.setLineDash([]);c.strokeRect(x+.3,y+.3,w-.6,h-.6);}
+  c.fillStyle=fg;c.font='bold 3.6px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x+w/2,y+h/2+.2);}
+function arrow(c,x,y,ang,col){c.save();c.translate(x,y);c.rotate(ang);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=.5;c.setLineDash([]);line(c,0,1.5,0,-1);c.beginPath();c.moveTo(0,-1.9);c.lineTo(-1,-.5);c.lineTo(1,-.5);c.closePath();c.fill();c.restore();}
+function drawWorld(c,A,night,p){
+  const col=night?{ap:'#1a1e23',tx:'#1a1e23',rw:'#111316',yl:'#a8901c',wh:'#8d9399'}:{ap:'#7d8287',tx:'#73787d',rw:'#4b4f54',yl:'#f2c81e',wh:'#f1f1f1'};
+  const near=(x,y,r)=>Math.abs(x-p.x)<r&&Math.abs(y-p.y)<r;
+  c.fillStyle=col.ap;for(const pg of A.aprons){c.beginPath();pg.forEach((n,i)=>i?c.lineTo(n.x,n.y):c.moveTo(n.x,n.y));c.closePath();c.fill();}
+  c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
+  const arcP=a=>{c.moveTo(a.ax,a.ay);c.arcTo(a.n.x,a.n.y,a.bx,a.by,a.R);};
+  c.strokeStyle=col.tx;c.lineWidth=TW*2;c.beginPath();for(const e of A.E){if(e.rwy)continue;c.moveTo(e.a.x,e.a.y);c.lineTo(e.b.x,e.b.y);}c.stroke();
+  c.lineCap='butt';c.beginPath();for(const a of A.arcs)arcP(a);c.stroke();
+  c.strokeStyle=col.yl;c.lineWidth=.5;c.beginPath();for(const e of A.E){if(e.rwy)continue;const ux=(e.b.x-e.a.x)/e.len,uy=(e.b.y-e.a.y)/e.len;c.moveTo(e.a.x+ux*e.ta,e.a.y+uy*e.ta);c.lineTo(e.b.x-ux*e.tb,e.b.y-uy*e.tb);}
+  for(const a of A.arcs)if(!a.rwy)arcP(a);c.stroke();
+  c.lineCap='butt';
+  for(const R of A.R){c.strokeStyle=col.rw;c.lineWidth=R.hw*2;c.setLineDash([]);line(c,R.a.x,R.a.y,R.b.x,R.b.y);}
+  for(const R of A.R){const L=Math.hypot(R.b.x-R.a.x,R.b.y-R.a.y),ux=(R.b.x-R.a.x)/L,uy=(R.b.y-R.a.y)/L,nx=-uy,ny=ux;
+    c.strokeStyle=col.wh;c.lineWidth=.9;c.setLineDash([30,20]);line(c,R.a.x+ux*55,R.a.y+uy*55,R.b.x-ux*55,R.b.y-uy*55);
+    c.setLineDash([]);c.lineWidth=.6;for(const s of[-(R.hw-1.2),R.hw-1.2])line(c,R.a.x+nx*s,R.a.y+ny*s,R.b.x+nx*s,R.b.y+ny*s);
+    for(const en of R.ends){c.save();c.translate(en.n.x,en.n.y);c.rotate(en.hdg);c.fillStyle=col.wh;c.save();c.scale(R.hw/15,1);
+      for(let i=0;i<8;i++)c.fillRect(i<4?-13.2+i*3:2.1+(i-4)*3,-26,2.1,20);c.restore();
+      c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(en.num,0,-39);c.restore();}}
+  c.strokeStyle=col.yl;c.lineWidth=.5;c.setLineDash([]);c.beginPath();for(const a of A.arcs)if(a.rwy)arcP(a);c.stroke();
+  if(A.closed){c.strokeStyle=col.yl;c.lineWidth=1.1;c.setLineDash([]);for(const e of A.E){if(e.name!==A.closed)continue;const k=Math.max(1,Math.round(e.len/70));for(let i=0;i<k;i++){const t=(i+.5)/k,x=e.a.x+(e.b.x-e.a.x)*t,y=e.a.y+(e.b.y-e.a.y)*t;if(!near(x,y,260))continue;line(c,x-4,y-4,x+4,y+4);line(c,x-4,y+4,x+4,y-4);}}}
+  for(const h of A.hold){if(!near(h.x,h.y,260))continue;c.save();c.translate(h.x,h.y);c.rotate(h.hdg);
+    c.fillStyle='#0c0c0c';c.fillRect(-TW,-1.5,TW*2,4.3);c.strokeStyle=col.yl;c.lineWidth=.45;
+    c.setLineDash([]);line(c,-TW,2.2,TW,2.2);line(c,-TW,1.3,TW,1.3);c.setLineDash([.9,.9]);line(c,-TW,.3,TW,.3);line(c,-TW,-.7,TW,-.7);
+    if(h.enh>6){c.setLineDash([2.7,.9]);line(c,-.9,3.2,-.9,h.enh);line(c,.9,3.2,.9,h.enh);}
+    const txt=holdSign(h),w=txt.length*2.3+3;if(Math.abs(angDiff(h.hdg,p.h))<1.3){panel(c,-TW-2-w,2,w,5,'#c1121f','#fff',txt);if(h.e.name)panel(c,-TW-2-w-5.2,2,5,5,'#0c0c0c','#f2c81e',h.e.name,'#f2c81e');}
+    if(night){const on=Math.floor(S.t*2)%2;c.fillStyle=on?'#ffd21a':'#5a4a08';c.beginPath();c.arc(-TW-1,2,.8,0,7);c.fill();c.fillStyle=on?'#5a4a08':'#ffd21a';c.beginPath();c.arc(TW+1,2,.8,0,7);c.fill();}
+    c.restore();}
+  for(const s of A.signs){if(!near(s.x,s.y,260)||Math.abs(angDiff(s.hdg,p.h))>1.3)continue;c.save();c.translate(s.x,s.y);c.rotate(s.hdg);let x=-TW-2;
+    const all=[...s.pan.filter(q=>q.ang<-.3).map(q=>({d:q})),{loc:s.loc},...s.pan.filter(q=>q.ang>=-.3).map(q=>({d:q}))].reverse();
+    for(const it of all){if(it.loc){x-=5;panel(c,x,0,5,5,'#0c0c0c','#f2c81e',it.loc,'#f2c81e');}
+      else{x-=8;c.fillStyle='#f2c81e';c.fillRect(x,0,8,5);c.fillStyle='#0c0c0c';c.font='bold 3.6px sans-serif';c.textAlign='center';c.textBaseline='middle';
+        const left=it.d.ang<-.3;c.fillText(it.d.txt,x+(left?5.6:2.4),2.7);arrow(c,x+(left?2.2:5.8),2.6,it.d.ang,'#0c0c0c');}
+      x-=.4;}
+    c.restore();}
+  if(night){c.setLineDash([]);
+    for(const e of A.E){const n=Math.floor(e.len/(e.rwy?25:20)),ux=(e.b.x-e.a.x)/e.len,uy=(e.b.y-e.a.y)/e.len,off=e.rwy?e.rwy.hw+.8:TW+.8;
+      for(let i=0;i<=n;i++){const x=e.a.x+ux*i*(e.len/Math.max(1,n)),y=e.a.y+uy*i*(e.len/Math.max(1,n));if(!near(x,y,230))continue;
+        for(const s of[-off,off]){const lx=x-uy*s,ly=y+ux*s;if(!e.rwy){let skip=false;for(const R of A.R)if(inZ(R,{x:lx,y:ly})&&segDist({x:lx,y:ly},R.a,R.b).d<R.hw+2)skip=true;if(skip)continue;if(inApron({x:lx,y:ly},-2))continue;}
+          c.fillStyle=e.rwy?'rgba(255,255,255,.25)':'rgba(60,120,255,.28)';c.beginPath();c.arc(lx,ly,1.8,0,7);c.fill();
+          c.fillStyle=e.rwy?'#fff':'#5b9bff';c.beginPath();c.arc(lx,ly,.6,0,7);c.fill();}}}
+    for(const R of A.R)for(const en of R.ends){c.save();c.translate(en.n.x,en.n.y);c.rotate(en.hdg);c.fillStyle='#35e06a';for(let i=-4;i<=4;i++){if(i===0)continue;c.beginPath();c.arc(i*3.2,1.5,.6,0,7);c.fill();}c.restore();}}
+  if(S.hst){const H=S.hst;c.save();c.translate(H.x,H.y);c.rotate(H.hdg);c.strokeStyle=col.yl;c.lineWidth=.5;c.setLineDash([1.3,1.3]);line(c,-TW,0,TW,0);c.setLineDash([]);c.restore();}
+  if(S.tfc){const T=S.tfc;c.save();c.globalAlpha=Math.max(0,T.al);c.translate(T.X.x+T.u.x*T.s,T.X.y+T.u.y*T.s);c.rotate(brg(-T.u.x,-T.u.y));drawPlane(c,night,true);c.restore();}
+  if(S.L.guide&&S.route){c.strokeStyle='rgba(255,64,200,.75)';c.lineWidth=1.3;c.setLineDash([4,3]);c.lineCap='round';c.beginPath();const rn=S.route.nodes;rn.forEach((n,i)=>{if(!i)c.moveTo(n.x,n.y);else if(i<rn.length-1&&n.R)c.arcTo(n.x,n.y,rn[i+1].x,rn[i+1].y,n.R);else c.lineTo(n.x,n.y);});c.stroke();c.setLineDash([]);}
+}
+function drawPlane(c,night,other){
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(.8,.9,.85,3.7,0,0,7);c.fill();c.fillRect(-4.6,-.4,10.8,1.9);
+  c.fillStyle=other?(night?'#b9ad88':'#efe2b4'):night?'#c9ced6':'#f5f6f8';c.strokeStyle='#27364d';c.lineWidth=.18;
+  c.beginPath();c.moveTo(-5.35,-.9);c.lineTo(-1,-1.3);c.lineTo(1,-1.3);c.lineTo(5.35,-.9);c.lineTo(5.35,.55);c.lineTo(-5.35,.55);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(-1.75,2.85);c.lineTo(1.75,2.85);c.lineTo(1.75,3.65);c.lineTo(-1.75,3.65);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.ellipse(0,0,.78,3.65,0,0,7);c.fill();c.stroke();
+  c.fillStyle=other?'#a12b2b':'#1f4d8f';c.fillRect(-.78,.9,1.56,.5);c.fillStyle='#2b3f57';c.beginPath();c.ellipse(0,-.95,.55,1,0,0,7);c.fill();
+  c.strokeStyle='rgba(40,40,40,.55)';c.lineWidth=.25;line(c,-1.1,-3.7,1.1,-3.7);
+  if(night){c.fillStyle='#ff3b30';c.beginPath();c.arc(-5.3,-.2,.45,0,7);c.fill();c.fillStyle='#34e36b';c.beginPath();c.arc(5.3,-.2,.45,0,7);c.fill();}
+}
+function draw(){const cv=$('cv'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  if(!S){c.fillStyle='#3f6b3a';c.fillRect(0,0,W,H);return;}
+  if(S.flight){$('mini').style.display='none';drawF(c,W,H);return;}$('mini').style.display='';
+  const night=!!S.L.night,p=S.p,k=[2.1,3.1,4.6][zoomI]*Math.min(W,H)/360,cx=W/2,cy=H*.64;
+  c.fillStyle=night?'#0a120c':'#3f6b3a';c.fillRect(0,0,W,H);
+  c.save();c.translate(cx,cy);c.rotate(-p.h);c.scale(k,k);c.translate(-p.x,-p.y);drawWorld(c,S.A,night,p);c.restore();
+  if(night){const g=c.createRadialGradient(cx,cy-40*k,10,cx,cy-30*k,95*k);g.addColorStop(0,'rgba(255,244,214,.13)');g.addColorStop(1,'rgba(255,244,214,0)');c.fillStyle=g;c.fillRect(0,0,W,H);}
+  c.save();c.translate(cx,cy);c.scale(k,k);drawPlane(c,night);c.restore();
+  if(S.L.lowvis){const g=c.createRadialGradient(cx,cy,38*k,cx,cy,82*k);g.addColorStop(0,'rgba(58,64,70,0)');g.addColorStop(1,'rgba(58,64,70,.97)');c.fillStyle=g;c.fillRect(0,0,W,H);}
+  c.font='600 12px ui-monospace,Menlo,Consolas,monospace';c.textAlign='left';c.textBaseline='top';const hud=`HDG ${String(deg(p.h)).padStart(3,'0')}°  GS ${Math.round(p.v*1.944)} kt`;
+  c.fillStyle='rgba(10,14,18,.7)';c.fillRect(6,6,c.measureText(hud).width+12,20);c.fillStyle='#e8eef5';c.fillText(hud,12,10);
+  drawMini();}
+function drawMini(){const cv=$('mini'),A=S.A,st=$('stage');const size=bigMap?Math.max(120,Math.min(st.clientWidth,st.clientHeight)-12):132;
+  if(cv.style.width!==size+'px'){cv.style.width=size+'px';cv.style.height=size+'px';}
+  if(cv.width!==Math.round(size*dpr)){cv.width=Math.round(size*dpr);cv.height=Math.round(size*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const w=size,h=size;c.fillStyle='#f3efe2';c.fillRect(0,0,w,h);
+  const b=A.bb,sc=Math.min((w-14)/(b.x1-b.x0),(h-30)/(b.y1-b.y0)),px=v=>v/sc;
+  c.save();c.translate(w/2,h/2+7);c.scale(sc,sc);c.translate(-(b.x0+b.x1)/2,-(b.y0+b.y1)/2);
+  c.fillStyle='#d9d3bf';for(const pg of A.aprons){c.beginPath();pg.forEach((n,i)=>i?c.lineTo(n.x,n.y):c.moveTo(n.x,n.y));c.closePath();c.fill();}
+  c.lineCap='round';c.strokeStyle='#a9a492';c.lineWidth=Math.max(TW*1.6,px(3));c.beginPath();for(const e of A.E){if(e.rwy)continue;c.moveTo(e.a.x,e.a.y);c.lineTo(e.b.x,e.b.y);}c.stroke();
+  c.lineCap='butt';c.strokeStyle='#23272c';for(const R of A.R){c.lineWidth=Math.max(R.hw*2,px(5));line(c,R.a.x,R.a.y,R.b.x,R.b.y);}
+  if(A.closed){c.strokeStyle='#c1121f';c.lineWidth=px(2.2);c.setLineDash([px(4),px(3)]);c.beginPath();for(const e of A.E){if(e.name!==A.closed)continue;c.moveTo(e.a.x,e.a.y);c.lineTo(e.b.x,e.b.y);}c.stroke();c.setLineDash([]);}
+  if(S.L.guide&&S.route){c.strokeStyle='#e0209f';c.lineWidth=px(1.6);c.beginPath();S.route.nodes.forEach((n,i)=>i?c.lineTo(n.x,n.y):c.moveTo(n.x,n.y));c.stroke();}
+  const many=A.taxi.length>12,fs=px(bigMap?(many?9:13):9);c.font=`bold ${fs}px sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  const seen={};for(const e of A.E){if(e.rwy||e.name==='RAMP'||!e.name)continue;if(!seen[e.name]||e.len>seen[e.name].len)seen[e.name]=e;}
+  if(!many||bigMap)for(const n in seen){const e=seen[n],mx=(e.a.x+e.b.x)/2,my=(e.a.y+e.b.y)/2,ux=(e.b.x-e.a.x)/e.len,uy=(e.b.y-e.a.y)/e.len;let ox=-uy*fs*.95,oy=ux*fs*.95;if(oy<0||(oy===0&&ox>0)){ox=-ox;oy=-oy;}c.fillStyle='#1d4f91';c.fillText(n,mx+ox,my+oy);}
+  c.fillStyle='#111';for(const R of A.R)for(const en of R.ends){const d=hv(en.hdg);c.fillText(en.num,en.n.x-d.x*fs*1.05,en.n.y-d.y*fs*1.05);}
+  for(const hs of A.hot){c.strokeStyle='#b3541e';c.lineWidth=px(1.2);c.beginPath();c.arc(hs.n.x,hs.n.y,px(bigMap?13:8),0,7);c.stroke();if(bigMap){c.fillStyle='#b3541e';c.fillText(hs.label,hs.n.x+px(26),hs.n.y+px(16));}}
+  if(S.L.ownship&&S.tfc){c.fillStyle='#b8860b';c.beginPath();c.arc(S.tfc.X.x+S.tfc.u.x*S.tfc.s,S.tfc.X.y+S.tfc.u.y*S.tfc.s,px(bigMap?5:3.5),0,7);c.fill();}
+  if(S.L.ownship){c.save();c.translate(S.p.x,S.p.y);c.rotate(S.p.h);const s=px(bigMap?7:5);c.fillStyle='#d11a1a';c.beginPath();c.moveTo(0,-s*1.3);c.lineTo(s*.8,s);c.lineTo(0,s*.5);c.lineTo(-s*.8,s);c.closePath();c.fill();c.restore();}
+  c.restore();c.fillStyle='#333';c.font=`600 ${bigMap?13:9}px sans-serif`;c.textAlign='left';c.textBaseline='top';c.fillText(A.name.toUpperCase(),5,4);
+  c.fillStyle='#8a836c';c.font=`${bigMap?10:7}px sans-serif`;c.fillText((A.icao?'OSM LAYOUT':'FICTIONAL')+' · NOT FOR NAVIGATION'+(bigMap?' · tap to shrink':''),5,bigMap?20:14);
+  c.textAlign='right';c.fillStyle='#333';c.font=`600 ${bigMap?12:8}px sans-serif`;c.fillText('N\u2191',w-5,4);}
+
+/* ---------- input + loop ---------- */
+function hold(id,key){const b=$(id),on=e=>{e.preventDefault();inp[key]=true;},off=()=>{inp[key]=false;};
+  b.addEventListener('pointerdown',on);for(const n of['pointerup','pointerleave','pointercancel'])b.addEventListener(n,off);b.addEventListener('contextmenu',e=>e.preventDefault());}
+hold('bL','left');hold('bR','right');hold('bP','pwr');hold('bB','brk');
+const KEY={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'pwr',w:'pwr',ArrowDown:'brk',s:'brk',' ':'brk'};
+addEventListener('keydown',e=>{if(KEY[e.key]){inp[KEY[e.key]]=true;e.preventDefault();}else if(e.key==='Enter'&&!ovOpen()){$('ptt').click();}});
+addEventListener('keyup',e=>{if(KEY[e.key])inp[KEY[e.key]]=false;});
+addEventListener('blur',()=>{inp.left=inp.right=inp.pwr=inp.brk=false;});
+let tiltV=0,tiltSeen=false;
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tiltSeen=true;const o=(screen.orientation&&screen.orientation.angle)||0;let g=o===90?e.beta:o===270?-e.beta:e.gamma;
+  const d=Math.abs(g)<4?0:(g-Math.sign(g)*4)/22;tiltV=Math.max(-1,Math.min(1,d));});
+let pttAct=null,pttLabel='';
+$('ptt').addEventListener('click',()=>{if(pttAct&&!ovOpen())pttAct();});
+$('bMenu').addEventListener('click',()=>{if(ovOpen()&&S&&!S.over&&S.phase!=='intro')closeOv();else showMenu();});
+$('bPad').addEventListener('click',()=>{if(S&&S.pending){S.padHidden=false;renderPad();}else toast('Nothing to copy yet. Call ATC first.');});
+$('bFast').addEventListener('click',()=>{if(!S)return;S.warp=S.warp>=8?1:S.warp*2;$('bFast').textContent='Time '+S.warp+'×';});
+$('bZoom').addEventListener('click',()=>{zoomI=(zoomI+1)%3;});
+$('mini').addEventListener('click',()=>{bigMap=!bigMap;});
+function updUI(){const x=pttCtx(),b=$('ptt'),lab=x?x.label:'\u00A0';pttAct=x&&!x.dis?x.act:null;
+  if(lab!==pttLabel||b.disabled!==!pttAct){pttLabel=lab;b.textContent=lab;b.disabled=!pttAct;}
+  const t=String(store.d.total+(S&&!S.over?Math.max(0,S.pts):0));if($('pts').textContent!==t)$('pts').textContent=t;}
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S&&!S.over&&!ovOpen()){for(let k=0;k<(S.warp||1)&&!S.over&&!(S.pending&&S.pending.pause);k++)step(dt);}draw();updUI();requestAnimationFrame(frame);}
+showMenu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      P/C POCKET TRAINER
-     BUILD: 2026-12-30T03:29:41Z   (UTC, stamped at ship time)
+     BUILD: 2026-12-31T01:27:30Z   (UTC, stamped at ship time)
      Grep "BUILD:" to identify this version. ISO-8601 UTC sorts
      lexicographically = chronologically, so newest = highest.
      ============================================================ -->
@@ -125,7 +125,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;backg
 <div class="joy-knob" id="joyKnob"></div>
 </div>
 <script>
-const BUILD='2026-12-30T03:29:41Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
+const BUILD='2026-12-31T01:27:30Z'; // UTC ship-time stamp — mirrored in top HTML comment + title screen
 const cv=document.getElementById('scr'),cx=cv.getContext('2d');cx.scale(3,3);
 const P={bg:'#080c12',pn:'#0e1620',bar:'#121c28',bd:'#2a4458',bd2:'#1a2c3a',tx:'#d8ecd8',t2:'#7a9c8a',t3:'#3a5848',cy:'#00d4ff',am:'#ffb830',gn:'#40e840',rd:'#ff5050',ins:'#60c870',id:'#2a6838',sky:'#2858a8',gnd:'#4a3018',wh:'#e8f4e8'};
 const PALETTES=[
@@ -1442,11 +1442,12 @@ const S={TI:0,DI:1,ME:2,
   PLS:517,PLF:518,HDS:519,HDF:520,// PYLON LAB, HORN DRILL (Turn 22)
   NVS:521,NVQ:522,// DIVERT + LOST (Turn 26)
   SLS:523,SLF:524,// SPIRAL LAB (Turn 27)
+  GOQ:525,GOQR:526,// GROUND OPS (Turn 37)
   CMCR:248,  // Chandelle result / debrief (rubric + CFI notes)
   SE:240,ST:241,
   SBD:250};
 let st=S.TI,mi=0,si=0,ft=0,streak=0,best=0;
-let sc={wk:{c:0,t:0},pl:{c:0,t:0},hd:{c:0,t:0},nv:{c:0,t:0},sl:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
+let sc={go:{c:0,t:0},wk:{c:0,t:0},pl:{c:0,t:0},hd:{c:0,t:0},nv:{c:0,t:0},sl:{c:0,t:0},pt:{c:0,t:0},p8:{c:0,t:0},pod:{c:0,t:0},poc:{c:0,t:0},box:{c:0,t:0},cp:{c:0,t:0},dk:{c:0,t:0},dkq:{c:0,t:0},acn:{c:0,t:0},tm:{c:0,t:0},as:{c:0,t:0},ua:{c:0,t:0},co:{c:0,t:0},pi:{c:0,t:0},ps:{c:0,t:0},at:{c:0,t:0},wx:{c:0,t:0},vs:{c:0,t:0},wm:{c:0,t:0},am:{c:0,t:0},lg:{c:0,t:0},mc:{c:0,t:0},rs:{c:0,t:0},ss:{c:0,t:0},em:{c:0,t:0},wb:{c:0,t:0},cu:{c:0,t:0},nv:{c:0,t:0},cm:{c:0,t:0},xc:{c:0,t:0},ed:{c:0,t:0},eo:{c:0,t:0},slp:{c:0,t:0},cg:{c:0,t:0},cfe:{c:0,t:0},cfp:{c:0,t:0},ae:{c:0,t:0},ei:{c:0,t:0},sa:{c:0,t:0},cr:{c:0,t:0},sf:{c:0,t:0},wt:{c:0,t:0},atc:{c:0,t:0},cpa:{c:0,t:0}};
 function tC(){let s=0;for(const k in sc)s+=sc[k].c;return s}function tT(){let s=0;for(const k in sc)s+=sc[k].t;return s}function hs(m,ok){m.t++;if(ok){m.c++;streak++;if(streak>best)best=streak;sO()}else{streak=0;sX()}}
 let asd={},ud={},cd={},pd={},psd={},atd={},wxd={},vsd={},wmd={},amd={},lgd={},rsd={},ssd={},emd={},wbd={},cmd={},xcd={},edd={},eod={},scd={},cgd={},cfd={},aed={},eid={},sad={},crd={},sfd={},wtd={},atcd={},cpad={};
 let fldt=0,fllt=0;
@@ -19019,6 +19020,7 @@ const menuItems=[
   {l:'DUCK ON A POND',d:'\u2708 Spot landing: eyes, energy, float',s:'dk'},
   {l:'STAY IN THE BOX',d:'\u2708 Hand-fly inside ACS tolerances',s:'box'},
   {l:'COMM. PRIVILEGES',d:'\u2605 61.133, carriage, 100-hr, ELT',s:'cp'},
+  {l:'GROUND OPS',d:'\u2605 Start, run-up, shutdown, securing',s:'go'},
   {l:'SOURCES & LIMITS',d:'What this is built on, and is not',s:null},
   {l:'POH CHARTS',d:'Chart-completion drills',s:null},
   {l:'AIRSPACE CLASSES',d:'A/B/C/D/E/G + SUA',s:'as'},
@@ -19114,6 +19116,17 @@ function runSelfTest(srcText){const R=[];const ok=(c,n)=>R.push({ok:!!c,n});
    const f60=p8Flare(60,'late',0).fl,f66=p8Flare(66,'late',0).fl,f72=p8Flare(72,'late',0).fl;ok(f60<f66&&f66<f72&&Math.abs(f66-p8Float(66,0))<60,'FLY180: faster arrival floats further ('+Math.round(f60)+' / '+Math.round(f66)+' / '+Math.round(f72)+' ft at 60/66/72)');
    ok(p8Flare(63,'late',0).fl>p8Flare(63,'none',0).fl,'FLY180: flaps fed in late carry it further than no flaps');
    ok(PT_Q.every(e=>e.d.length===3&&new Set([e.a].concat(e.d)).size===4&&e.e),'TOOLBOX: 4 unique options + explanation');}
+  // ── Turn 37: GROUND OPS ──
+  {const ac0=SET.aircraft,r0=goqRecent.slice(),d0=goqd,si0=si;
+   try{
+    ok(GO_Q.length===23&&GO_Q.every(x=>x.d.length===3&&!x.d.includes(x.a)&&new Set(x.d).size===3&&/^(POH 4\.5|POH section 4|ACS (II|XI)\.)/.test(x.e)),'ground ops: 23 questions, each with three distinct wrong answers and an explanation that opens with its POH or ACS reference');
+    const A=q=>GO_Q.find(x=>x.q.indexOf(q)===0).a;
+    ok(/2000 RPM; 175 RPM maximum drop, 50 RPM maximum difference/.test(A('Ground check. RPM'))&&/10 seconds cranking, 2 minutes rest, 5 attempts; then 30 minutes/.test(A('The engine does not start'))&&/28 volts/.test(A('Ground check. What should the VOLTS'))&&/^30 seconds/.test(A('After start there is no oil'))&&/800 to 1200/.test(A('Warm-up')),'ground ops: POH 4.5 figures (2000 RPM, 175/50, 28 V, starter 10 s / 2 min / 5 / 30 min, oil pressure 30 s, warm-up 800 to 1200)');
+    SET.aircraft='p100i';const n1=goPool().length;SET.aircraft=Object.keys(AIRCRAFT_PRESETS).find(k=>k!=='p100i');const n2=goPool().length,allAcs=goPool().every(i=>!GO_Q[i].p100&&/^ACS/.test(GO_Q[i].e));
+    ok(n1===23&&n2===7&&allAcs,'ground ops: the Pilot 100i gets all 23; another airplane gets only the 7 ACS questions, none of the Pilot 100i checklist items');
+    SET.aircraft='p100i';goqRecent=[];let pos=[0,0,0,0];for(let i=0;i<200;i++){nwGOQ();pos[goqd.c]++;}
+    ok(pos.every(n=>n>20)&&menuItems.some(m=>m.l==='GROUND OPS'&&m.s==='go')&&sc.go,'ground ops: in the main menu with its own score, right answer shuffled across all four rows');
+   }finally{SET.aircraft=ac0;goqRecent=r0;goqd=d0;si=si0;}}
   // ── Turn 36: DECONSTRUCT routing and result-screen descriptions ──
   {const s0=st,i0=cmd.idx,c0=cmsIdx,w0={mi:wkSel.mi,si:wkSel.si},g0=grrSelIdx,x0=jp['x'],f0=fldt;const sp0=SET.soundPal;SOUND_PALETTES.__q={N(){},S(){},O(){},X(){}};SET.soundPal='__q';// silent while the menu is driven
    const go=n=>{cmd.idx=cmData.findIndex(c=>c.n===n);cmsIdx=1;st=S.CMS;fldt=0;jp['x']=true;try{update();}catch(e){return 'ERR '+e.message;}finally{jp['x']=false;}return st===S.WKM?'WK:'+WKM[wkSel.mi].k+':'+WK.STG[wkSel.si]:st===S.GRR_SEL?'GRR':'other';};
@@ -21930,6 +21943,7 @@ const SRC_PG=[['AUTHORITY',['STANDARDS: FAA-S-ACS-7B, Commercial Pilot Airplane.
  ['PYLONS + HORN',['PYLON LAB flies the geometry: turn rate from bank and airspeed, track over the ground with wind. Pivotal altitude in the lab is TAS x groundspeed / g; the FAA estimate is groundspeed squared / 11.3 (AFH 7-15). In wind the two differ: fly the pylon, not the number.','The 6-degree line target, the 2-8 s straight window and the ride numbers (G change, climb/descent swaps) are training targets. The ACS gives a 40-degree bank limit and no altitude tolerance.','HORN DRILL is exposure practice. In the airplane you acknowledge the first cue and recover as the evaluator specifies. ACS slow flight is flown without the warning.']],
  ['NAV DRILLS',['DIVERT + LOST follows ACS VI.C and VI.D. The ACS asks for a reasonable estimate of heading, groundspeed, time and fuel and sets no tolerance for it.','The 60 / TAS crosswind rule, the 5 Cs and the order of work are technique (TECH). TAS 110 kt and 10 gph are round drill figures, not POH numbers.','Divert fields are invented names. Directions are treated as magnetic throughout.']],
  ['SPIRAL LAB',['SPIRAL LAB flies the steep spiral over the ground with wind from 270. ACS V.B: at least three turns, bank not over 60, specified airspeed within 10 kt, rollout within 10 degrees, done by 1,500 AGL.','The ACS asks for a constant radius and gives no number. The 200 ft spread is a training target. The 515 ft radius is a MODEL choice: 45 of bank at 76 kt in calm air.','Entering abeam the point on the downwind heading is technique (TECH). Clearing the engine is from the handbook (AFH 10-4); once a turn is a school habit, not an FAA interval.']],
+ ['GROUND OPS',['GROUND OPS (Turn 37) is a question bank on engine start, the ground check, the before takeoff check, shutdown and securing. Sixteen questions quote the Pilot 100i checklists, POH VB-2960 section 4.5c to 4.5q, and are asked only when that airplane is selected.','Seven questions come from ACS II.B, II.C, II.F and XI.A and are asked for every airplane.','Not covered: the preflight inspection walk-around (POH 4.5a) and taxiing (ACS II.D). The checklist in the airplane is the procedure; these questions cover selected items from it.']],
  ['DECONSTRUCT',['DECONSTRUCT drills were measured in Turn 35. Glide drills now sink at the POH glide ratio (Fig 5-39, about 11.3:1, 680 fpm at 76 KIAS); steep-turn, pylon, power-off 180 and spiral drills turn at the coordinated rate, 1091 x tan(bank) / knots.','ACS V.B in the spiral capstone: airspeed within 10 kt, rollout within 10 degrees, 1,500 AGL floor. The radius figures (80 and 110 ft average) are training targets; the ACS gives no number.','MODEL figures: 600 fpm for the slip, a 3 degree balloon at flaps 25, gusts of 5 to 8 kt, start offsets. DECONSTRUCT on the chandelle and lazy eight opens the walk-through STEPS stage (Turn 36): their old drills flew a symmetric 15 up, 15 down pitch curve that the measured lazy eight in this trainer does not fly.']],
  ['LANDING SPOT',['CFI WALK-THROUGH landings now measure the touchdown from a specified point. ACS IV.B: on the point or within 200 ft beyond it. IV.F: within 100 ft, minimum float. IV.D sets no distance, so the soft-field distance is shown and not graded.','The 4.5 degree approach path and where the point sits are MODEL choices: a fully held-off, on-speed landing touches 150 ft (normal) or 75 ft (short) beyond it. Power for the path and pitch for 66 is technique (TECH).','The runway is not drawn. The PATH bar and the distance to the point stand in for what you would see.']],
  ['PYLON ERRORS',['ERRORS and SPOT IT: the list of errors is from the handbook (AFH 7-18). How each one looks, its tell and its fix are the rendering of this model (TECH).','Entry errors are shown in calm air so only one thing is wrong. Fast and slow entries arrive stabilized at the wrong speed with power going to the 100 kt setting at the roll-in.','FIND IT follows the handbook descent demonstration (AFH 7-16): reduce power, descend at maneuvering speed in a medium bank until the line stops; add power to regain it if you go below.']],
@@ -23288,6 +23302,43 @@ function drawSLR(){const p=sl,r=p.res;cls();const rad=r.flown?Math.round(r.dmin/
   const tip=r.why?'':!r.okB?'Over 60 of bank. Start a little farther from the point and the downwind bank comes down.':!r.okK?'Airspeed got away. Bank changes move the nose: as the bank goes on, hold the pitch for 76.':!r.okT?'Fewer than three turns. Count them at the entry heading.':!r.okH?'Rollout missed 090. Start rolling out about half your bank angle early.':!r.okA?'Ended below 1,500 AGL. Start higher, or stop the spiral sooner.':!r.okR?'Radius ran '+Math.round(r.spread/10)*10+' ft. Steepen as you turn downwind and shallow as you turn upwind, before the drift shows.':p.auto?'Bank ran '+Math.round(r.blo)+' to '+Math.round(r.bhi)+'. Now TRAIN: your bank, the CFI\u2019s speed.':p.mode===1?'Held. Now CHECK: you hold 76 as well, with no circle drawn.':'Held and on speed. Try more wind, or the other direction.';
   wrap(tip,150,5).slice(0,3).forEach((l,i)=>tx(l,5,y+1+i*6,P.cy,5));
   tx('Radius target ('+SL.SPREAD+' ft spread) is a training target, not ACS.',5,126,P.t3,4);ftr('SEL:BACK','A:AGAIN');}
+// \u2500\u2500 GROUND OPS (Turn 37): engine start, ground check, before takeoff, shutdown and securing \u2500\u2500
+// ACS II.B, II.C, II.F and XI.A; POH VB-2960 section 4.5 (Pilot 100i). Questions tagged p100 quote the Pilot 100i
+// checklists and are only asked when that airplane is selected.
+const GO_Q=[
+ {p100:1,q:'Cold start (oil below 140\u00B0F). What do you do with the mixture?',a:'Prime 3 to 5 seconds, then idle cut-off; advance when it fires',d:['Full rich throughout','Idle cut-off, no prime','Prime 10 seconds, then leave it rich'],e:'POH 4.5d Normal Start, Cold Engine: throttle 1/2 inch open, battery master, ALTR and both mags ON, fuel pump ON, strobes ON, mixture PRIME 3-5 seconds then IDLE CUT-OFF, propeller clear, start. Mixture ADVANCE when it starts, adjust the throttle, check oil pressure.'},
+ {p100:1,q:'Hot start (oil 140\u00B0F or above). What changes from the cold start?',a:'No prime: mixture stays at idle cut-off until it fires',d:['Throttle goes full open','Fuel pump stays off','Prime twice as long'],e:'POH 4.5d Normal Start, Hot Engine: the same switches and 1/2 inch of throttle, but MIXTURE IDLE CUT-OFF with no prime. Advance it when the engine starts. Full throttle with the pump off is the flooded start.'},
+ {p100:1,q:'Flooded engine. How is the start different?',a:'Throttle full open, fuel pump OFF, mixture idle cut-off; when it fires, mixture forward and throttle back',d:['Throttle 1/2 inch, pump ON, prime 3 to 5 seconds','Throttle closed, mixture rich, pump ON','Wait 30 minutes; there is no flooded procedure'],e:'POH 4.5d Engine Start, Flooded: THROTTLE OPEN FULL, FUEL PUMP OFF, MIXTURE IDLE CUT-OFF, start. When the engine starts: MIXTURE ADVANCE, THROTTLE RETARD, check oil pressure.'},
+ {p100:1,q:'The engine does not start. What are the starter limits?',a:'10 seconds cranking, 2 minutes rest, 5 attempts; then 30 minutes to cool',d:['30 seconds cranking, 1 minute rest, no limit','10 seconds cranking, 20 seconds rest, 3 attempts','Crank until it starts'],e:'POH 4.5d note: if the engine does not start within 10 seconds, prime and repeat. Cranking periods are limited to 10 seconds with a 2 minute rest between them, maximum 5. After a fifth failed attempt let the starter cool 30 minutes.'},
+ {p100:1,q:'After start there is no oil pressure indication. How long do you give it?',a:'30 seconds, then stop the engine',d:['Run it up to 2000 RPM to build pressure','2 minutes at idle','Taxi and keep an eye on it'],e:'POH 4.5d caution: if a positive oil pressure is not indicated within 30 seconds of the start, stop the engine and find the trouble. In cold weather it takes a few seconds longer.'},
+ {p100:1,q:'Starting on external power. Where are the battery master and ALTR switches for the start?',a:'Both OFF; battery master ON once it runs, disconnect, then ALTR ON and check the ammeter',d:['Both ON, as for a normal start','Battery master ON, ALTR OFF throughout','Both OFF until after takeoff'],e:'POH 4.5d External Power: battery master OFF, ALTR OFF, mags ON, all electrical equipment OFF, apply external power and start. Then battery master ON, lowest possible RPM, disconnect external power, ALTR ON and check the ammeter. Do not attempt flight with no indication of alternator output.'},
+ {p100:1,q:'Warm-up after start. What RPM?',a:'800 to 1200 RPM',d:['As low as it will idle','1700 RPM until the oil is warm','2000 RPM'],e:'POH 4.5e Warm-Up: THROTTLE 800 to 1200 RPM. Avoid prolonged idling at low RPM, which may foul the spark plugs.'},
+ {p100:1,q:'Ground check. RPM and magneto limits?',a:'2000 RPM; 175 RPM maximum drop, 50 RPM maximum difference',d:['1700 RPM; 125 drop, 50 difference','2000 RPM; 50 drop, 175 difference','1800 RPM; 150 drop, 75 difference'],e:'POH 4.5g Ground Check: park brake SET, throttle 2000 RPM, left and right mag check, maximum drop 175 RPM, maximum difference 50 RPM. Operation on one magneto should not exceed 10 seconds.'},
+ {p100:1,q:'Ground check. What should the VOLTS indication read?',a:'28 volts, plus or minus 1',d:['14 volts, plus or minus 1','Anything above 24','12.5 volts'],e:'POH 4.5g: VOLTS indication CHECK BUS (28 +/- 1 volt), then ALT AMPS check normal.'},
+ {p100:1,q:'Ground check. You open ALT AIR. What are you looking for?',a:'An RPM drop; then close it',d:['An RPM rise','No change at all','A change in fuel flow only'],e:'POH 4.5g: ALT. AIR CHECK for RPM drop. Avoid prolonged ground operation with ALT AIR open, as the air is unfiltered.'},
+ {p100:1,q:'Fuel pump switch: ground check, then before takeoff?',a:'OFF in the ground check and verify the engine keeps running; ON for takeoff',d:['ON for both','OFF for takeoff so it does not flood','ON only above 3,000 ft'],e:'POH 4.5g Ground Check ends with FUEL PUMP OFF, verify engine operation, throttle retard. POH 4.5h Before Takeoff: FUEL PUMP switch ON.'},
+ {p100:1,q:'Transponder while taxiing?',a:'ALT mode, in the air and on the ground',d:['STBY until lined up','GRD mode while taxiing','OFF until airborne'],e:'POH section 4 note: this transponder has no GRD mode. In ALT mode it handles air and ground transmissions with no pilot action. Always use ALT in the air and on the ground unless ATC asks otherwise.'},
+ {p100:1,q:'Stopping the engine. Why are the flaps retracted?',a:'The flap is the step: it only supports weight when it is up',d:['To cool the brakes','To unload the flap motor','It is technique, not a checklist item'],e:'POH 4.5p Stopping Engine note: the flaps must be placed in the up position for the flap stop to support weight. FLAPS RETRACT is the second item, after PARK BRAKE SET.'},
+ {p100:1,q:'Stopping the engine. What is the order at the end?',a:'Throttle closed, mixture idle cut-off, mags OFF, lights OFF, battery master OFF',d:['Mags OFF first, then mixture','Battery master OFF, then mixture','Fuel selector OFF, then mags'],e:'POH 4.5p: park brake SET, flaps RETRACT, fuel pump OFF, electrical switches OFF, ALTR OFF, throttle CLOSED, mixture IDLE CUT-OFF, left and right mags OFF, interior and exterior lights OFF, battery master OFF.'},
+ {p100:1,q:'After shutdown the G5 standby is still on. So what?',a:'It runs down its own battery; hold its power button 5 seconds',d:['Nothing; it cannot be turned off','Pull the ADAHRS breaker','Leave it; the ship battery keeps it charged'],e:'POH 4.5p note: if the standby instrument remains ON after an improper shutdown it switches to its internal battery and depletes it. Press and hold the power button for five seconds to turn the G5 off.'},
+ {p100:1,q:'Mooring. How are the flight controls secured?',a:'Seat belt looped through the control wheel and pulled snug',d:['A gust-lock pin through the yoke shaft','Full nose-down trim','They are left free'],e:'POH 4.5q Mooring: park brake as required, flaps verify retracted, control wheel secured with belts, wheel chocks in place, tie downs secure. Tie-down rings are under each wing and at the tail skid.'},
+ {q:'Passenger briefing. What does the ACS expect it to cover?',a:'Who is PIC, belts and harnesses, doors, conduct, sterile aircraft, the propeller, emergencies',d:['Seat belts; the rest is optional','Route, fuel burn and alternates','Whatever the passenger asks about'],e:'ACS II.B.S2: identify the pilot in command, use of safety belts and shoulder harnesses, doors, passenger conduct, sterile aircraft, propeller blade avoidance, and emergency procedures.'},
+ {q:'Before engine start, what do you consider in positioning the airplane?',a:'Structures, other aircraft, wind, and people and property nearby',d:['Only the wind','Only the distance to the taxiway','Nothing; any ramp spot will do'],e:'ACS II.C.S1: position the airplane properly considering structures, other aircraft, wind, and the safety of nearby persons and property. The risk element for this task is propeller safety (II.C.R1).'},
+ {q:'Before takeoff check. Beyond the checklist, what does the ACS ask for?',a:'Review takeoff performance, position for wind and traffic, divide attention, verify engine and configuration',d:['A full-power static run-up','A second mag check on the runway','Nothing beyond the checklist'],e:'ACS II.F.S1 to S5: review takeoff performance; complete the checklist; position the airplane considering wind and other aircraft; divide attention inside and outside; verify engine parameters and configuration are suitable.'},
+ {q:'Which before-takeoff risks does the ACS name?',a:'A runway change from ATC, wake turbulence, and an engine failure on takeoff',d:['Bird strikes and icing','Fuel price and ramp fees','None; risk is for the oral only'],e:'ACS II.F.R1 to R4: division of attention during the checks, unexpected runway changes by ATC, wake turbulence, and potential powerplant failure during takeoff considering runway length, surface, conditions and obstructions.'},
+ {q:'Clear of the runway. Where do you park?',a:'An appropriate area, with the safety of nearby people and property in mind',d:['Wherever is closest to the door','On the taxiway, to save time','Anywhere marked in yellow'],e:'ACS XI.A.S2: park in an appropriate area, considering the safety of nearby persons and property. S3: complete the appropriate checklists. S5: secure the airplane.'},
+ {q:'Engine is off. Is there anything left to do with the airplane?',a:'A postflight inspection, and write up discrepancies and servicing needs',d:['No; the next pilot will preflight','Only refuel','Only if something felt wrong'],e:'ACS XI.A.S4: conduct a postflight inspection and document discrepancies and servicing requirements, if any. Knowledge element K2 is documenting in-flight and postflight discrepancies.'},
+ {q:'Passengers getting out on the ramp. What is your job?',a:'Get them off safely and keep watching where they go',d:['Nothing once the engine stops','Only at towered airports','Only at night'],e:'ACS XI.A.R4: disembarking passengers safely on the ramp and monitoring passenger movement while on the ramp. R1 is activities and distractions; R3 is airport-specific security procedures.'}
+];
+let goqd={},goqRecent=[];
+function goPool(){const p=getAC()===AIRCRAFT_PRESETS.p100i;return GO_Q.map((x,i)=>i).filter(i=>p||!GO_Q[i].p100);}
+function nwGOQ(){const ids=goPool(),half=Math.floor(ids.length/2),recent=goqRecent.slice(-half);let i,n=0;do{i=ids[ri(0,ids.length-1)];n++}while(recent.includes(i)&&n<40);
+  goqRecent.push(i);if(goqRecent.length>half)goqRecent.shift();const src=GO_Q[i],o=shuf([src.a].concat(src.d));goqd={q:src.q,o,c:o.indexOf(src.a),ch:null,e:src.e};si=0;}
+function updGOQ(){const n=goqd.o.length;if(J('ArrowUp')){si=(si-1+n)%n;sN()}if(J('ArrowDown')){si=(si+1)%n;sN()}
+  if(J('x')){goqd.ch=si;hs(sc.go,goqd.ch===goqd.c);st=S.GOQR}if(J('Shift')){st=S.ME;sN()}}
+function updGOQR(){if(J('x')||J('Enter')){nwGOQ();st=S.GOQ;sS()}if(J('Shift')){st=S.ME;sN()}}
+function drawGOQ(){drawMCQ(goqd,sc.go)}
+function drawGOQR(){drawQR(goqd.ch===goqd.c,goqd.q,goqd.o[goqd.c],goqd.o[goqd.ch],goqd.e)}
 // ── COMMERCIAL PRIVILEGES oral pack (Turn 18) ───────────────────────
 // Sources: 14 CFR 61.23, 61.133, 91.147, 91.207, 91.213, 91.409, 119.1(e); AC 120-12A.
 const CP_Q=[
@@ -28914,6 +28965,7 @@ case S.ME:if(J('ArrowUp')){mi=(mi-1+menuItems.length)%menuItems.length;sN();if(m
   ()=>{nwDKS();st=S.DKS},          // 0c DUCK ON A POND (Turn 17)
   ()=>{st=S.BOXS},                 // 0d STAY IN THE BOX (Turn 18)
   ()=>{nwCPQ();st=S.CPQ},          // 0e COMM. PRIVILEGES (Turn 18; indices below shift +4)
+  ()=>{nwGOQ();st=S.GOQ},          // 0e1 GROUND OPS (Turn 37)
   ()=>{srcPg=0;st=S.SRC},          // 0f SOURCES & LIMITS (Turn 20)
   ()=>{nwPCH();st=S.PCH},          // 1 POH CHARTS
   ()=>{nwAS();st=S.AS},            // 2 AIRSPACE
@@ -29108,6 +29160,8 @@ case S.POD:if(J('Shift')){st=S.POS;sN();break}updPOD();break;
 case S.PODR:if(J('x')||J('Enter')){if(pod.i+1>=POD_N)nwPOD();else{pod.i++;pod.tr=podTrial(pod.lvl)}st=S.POD;sS()}if(J('Shift')){st=S.POS;sN()}break;
 case S.POC:if(J('Shift')){st=S.POS;sN();break}updPOC();break;
 case S.POCR:if(J('x')||J('Enter')){nwPOC();st=S.POC;sS()}if(J('Shift')){st=S.POS;sN()}break;
+case S.GOQ:updGOQ();break;
+case S.GOQR:updGOQR();break;
 case S.SLS:updSLS();break;
 case S.SLF:updSLF();break;
 case S.NVS:updNVS();break;
@@ -31033,7 +31087,7 @@ function draw(){({[S.TI]:drawTitle,[S.DI]:drawDisc,[S.ME]:drawMenu,
   [S.WM]:drawWM,[S.WMR]:drawWMR,
   [S.SS]:drawSS,[S.SSR]:drawSSR,
   [S.VS]:drawVS,[S.VSR]:drawVSR,
-  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.SLS]:drawSLS,[S.SLF]:drawSLF,[S.NVS]:drawNVS,[S.NVQ]:drawNVQ,[S.PLS]:drawPLS,[S.PLF]:drawPLF,[S.HDS]:drawHDS,[S.HDF]:drawHDF,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
+  [S.AM]:drawAM,[S.AMR]:drawAMR,[S.ACN]:drawACN,[S.ACNR]:drawACNR,[S.PT]:drawPT,[S.PTR]:drawPTR,[S.P8S]:drawP8S,[S.P8]:drawP8,[S.P8R]:drawP8R,[S.SRC]:drawSRC,[S.POS]:drawPOS,[S.POD]:drawPOD,[S.PODR]:drawPODR,[S.POC]:drawPOC,[S.POCR]:drawPOCR,[S.SLS]:drawSLS,[S.SLF]:drawSLF,[S.NVS]:drawNVS,[S.NVQ]:drawNVQ,[S.PLS]:drawPLS,[S.PLF]:drawPLF,[S.HDS]:drawHDS,[S.HDF]:drawHDF,[S.WKS]:drawWKS,[S.WKM]:drawWKM,[S.WKF]:drawWKF,[S.GOQ]:drawGOQ,[S.GOQR]:drawGOQR,[S.WKO]:drawWKO,[S.BOXS]:drawBOXS,[S.BOXF]:drawBOX,[S.BOXR]:drawBOXR,[S.CPQ]:drawCPQ,[S.CPQR]:drawCPQR,[S.DKS]:drawDKS,[S.DKF]:drawDK,[S.DKR]:drawDKR,[S.DKQ]:drawDKQ,[S.DKQR]:drawDKQR,
   [S.UA]:drawUA,[S.UR]:drawUR,
   [S.CO]:drawCO,[S.CR]:drawCR,
   [S.PI]:drawPI,[S.PR]:drawPR,
